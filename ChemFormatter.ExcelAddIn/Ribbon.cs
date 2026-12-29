@@ -51,6 +51,8 @@ namespace ChemFormatter.ExcelAddIn
         {
             this.tabAddIns = this.Factory.CreateRibbonTab();
             this.groupChemFormatter = this.Factory.CreateRibbonGroup();
+            this.separatorAbout = this.Factory.CreateRibbonSeparator();
+            this.buttonAbout = this.Factory.CreateRibbonButton();
             this.buttonRDigitChanger = this.Factory.CreateRibbonButton();
             this.buttonChemFormula = this.Factory.CreateRibbonButton();
             this.buttonIonFormula = this.Factory.CreateRibbonButton();
@@ -79,6 +81,8 @@ namespace ChemFormatter.ExcelAddIn
             this.groupChemFormatter.Items.Add(this.buttonStyleCitation);
             this.groupChemFormatter.Items.Add(this.buttonAlphaD);
             this.groupChemFormatter.Items.Add(this.buttonStyleAsChar);
+            this.groupChemFormatter.Items.Add(this.separatorAbout);
+            this.groupChemFormatter.Items.Add(this.buttonAbout);
             this.groupChemFormatter.Label = "ChemFormatter";
             this.groupChemFormatter.Name = "groupChemFormatter";
 
@@ -174,6 +178,19 @@ namespace ChemFormatter.ExcelAddIn
             this.buttonStyleAsChar.ShowLabel = true;
             this.buttonStyleAsChar.ShowImage = true;
             // 
+            // separatorAbout
+            // 
+            this.separatorAbout.Name = "separatorAbout";
+            // 
+            // buttonAbout
+            // 
+            this.buttonAbout.Label = CommonResourceManager.TextAbout;
+            this.buttonAbout.Name = "buttonAbout";
+            this.buttonAbout.OfficeImageId = "Info";
+            this.buttonAbout.Click += (sender, e) => About.Show();
+            this.buttonAbout.ShowLabel = true;
+            this.buttonAbout.ShowImage = true;
+            // 
             // Ribbon
             // 
             this.Name = "Ribbon";
@@ -189,6 +206,8 @@ namespace ChemFormatter.ExcelAddIn
 
         internal Microsoft.Office.Tools.Ribbon.RibbonTab tabAddIns;
         internal Microsoft.Office.Tools.Ribbon.RibbonGroup groupChemFormatter;
+        internal Microsoft.Office.Tools.Ribbon.RibbonSeparator separatorAbout;
+        internal Microsoft.Office.Tools.Ribbon.RibbonButton buttonAbout;
         internal Microsoft.Office.Tools.Ribbon.RibbonButton buttonRDigitChanger;
         internal Microsoft.Office.Tools.Ribbon.RibbonButton buttonChemFormula;
         internal Microsoft.Office.Tools.Ribbon.RibbonButton buttonIonFormula;

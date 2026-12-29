@@ -29,7 +29,7 @@ namespace ChemFormatter.Properties {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Resources() {
+        public Resources() {
         }
         
         /// <summary>
@@ -57,6 +57,51 @@ namespace ChemFormatter.Properties {
             }
             set {
                 resourceCulture = value;
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About....
+        /// </summary>
+        public static string TextAbout {
+            get {
+                return ResourceManager.GetString("TextAbout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string TextAboutClose {
+            get {
+                return ResourceManager.GetString("TextAboutClose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Released under the MIT License..
+        /// </summary>
+        public static string TextAboutLicense {
+            get {
+                return ResourceManager.GetString("TextAboutLicense", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About ChemFormatter.
+        /// </summary>
+        public static string TextAboutTitle {
+            get {
+                return ResourceManager.GetString("TextAboutTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version {0} ({1}-bit).
+        /// </summary>
+        public static string TextAboutVersion {
+            get {
+                return ResourceManager.GetString("TextAboutVersion", resourceCulture);
             }
         }
         
