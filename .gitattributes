@@ -1,0 +1,11 @@
+# T4 fails on templates with LF line endings, so check them out with CRLF on every machine,
+# regardless of core.autocrlf.
+*.tt                text eol=crlf
+*.ttinclude         text eol=crlf
+
+# Generated from the templates with the same line endings.
+Ribbon.cs           text eol=crlf
+AutoCorrectSaver.cs text eol=crlf
+
+# Tools regenerate these files with CRLF.
+*.Designer.cs       text eol=crlf
