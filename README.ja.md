@@ -8,15 +8,15 @@ ChemFormatter は、化学式や化合物名などの書式を整える、Micros
 
 64 ビット版の Windows 10 バージョン 20H2 以降、Windows 11、または Windows Server 2022 以降と、デスクトップ版の Microsoft Office (64 ビット版または 32 ビット版) が必要です。Windows 10 LTSC 2019 や Windows Server 2019 などの古い Windows と、32 ビット版の Windows には対応していません。
 
-- https://github.com/k-ujihara/ChemFormatter/releases から `ChemFormatterSetup.exe` をダウンロードします。
+- https://github.com/k-ujihara/ChemFormatter/releases から `ChemFormatterSetup-<version>.exe` をダウンロードします。
 - Word、Excel、PowerPoint を終了してから実行します。
 
 .NET Framework 4.8.1 と Visual Studio 2010 Tools for Office Runtime がない場合は、Microsoft のサイトからダウンロードしてインストールします。すべてのユーザー用にインストールした ChemFormatter 3.0.x は、新しいバージョンに置き換わります。「このユーザーのみ」でインストールした場合は、先にアンインストールしてください。
 
-管理者が一括で配布する場合は、`ChemFormatter-x64.msi` を使います。上記の 2 つのランタイムを、あらかじめインストールしておく必要があります。インストールするアドインは `ADDLOCAL` で選べます。
+管理者が一括で配布する場合は、`ChemFormatter-<version>.msi` を使います。上記の 2 つのランタイムを、あらかじめインストールしておく必要があります。インストールするアドインは `ADDLOCAL` で選べます。
 
 ```
-msiexec /i ChemFormatter-x64.msi /qn ADDLOCAL=Main,Word,Excel
+msiexec /i ChemFormatter-<version>.msi /qn ADDLOCAL=Main,Word,Excel
 ```
 
 ## ビルド
