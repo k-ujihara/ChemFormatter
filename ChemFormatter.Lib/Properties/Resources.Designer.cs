@@ -124,6 +124,42 @@ namespace ChemFormatter.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string TextProgressCancel {
+            get {
+                return ResourceManager.GetString("TextProgressCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Canceling. Please wait....
+        /// </summary>
+        public static string TextProgressCancelling {
+            get {
+                return ResourceManager.GetString("TextProgressCancelling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Formatting....
+        /// </summary>
+        public static string TextProgressFormatting {
+            get {
+                return ResourceManager.GetString("TextProgressFormatting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading....
+        /// </summary>
+        public static string TextProgressLoading {
+            get {
+                return ResourceManager.GetString("TextProgressLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Style as char.
         /// </summary>
         public static string TextStyleAsChar {

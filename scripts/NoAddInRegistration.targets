@@ -1,0 +1,7 @@
+<Project>
+  <!--
+    Building a VSTO project normally registers the add-in for the current user so that it can be
+    debugged. Imported with /p:RegisterAddIn=false to build the installer without touching Office.
+  -->
+  <Target Name="RegisterOfficeAddin" />
+</Project>

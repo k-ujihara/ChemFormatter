@@ -6,9 +6,9 @@
 				<ColumnDefinition Width="Auto" />
 			</Grid.ColumnDefinitions>
 			<ProgressBar x:Name="ProgressBar" Grid.Column="0" IsIndeterminate="True" Height="22" />
-			<Button x:Name="CancelButton" Grid.Column="1" Margin="3,0,0,0" Width="70" Height="22" Content="Cancel" Visibility="Collapsed" HorizontalAlignment="Right" Click="OnCancelButtonClick" />
+			<Button x:Name="CancelButton" Grid.Column="1" Margin="3,0,0,0" Width="70" Height="22" Visibility="Collapsed" HorizontalAlignment="Right" Click="OnCancelButtonClick" />
 		</Grid>
-		<TextBlock x:Name="TextLabel" Text="Loading..." TextTrimming="CharacterEllipsis" DockPanel.Dock="Top" />
+		<TextBlock x:Name="TextLabel" TextTrimming="CharacterEllipsis" DockPanel.Dock="Top" />
 		<TextBlock x:Name="SubTextLabel" Text="..." FontStyle="Italic" Visibility="Collapsed" Margin="0,5,0,5" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
 	</DockPanel>
 </Window>

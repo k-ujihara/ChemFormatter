@@ -1,0 +1,70 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <Bundle Name="ChemFormatter for Office"
+          Manufacturer="Ujihara"
+          Version="$(ProductVersion)"
+          UpgradeCode="5B0E5C0B-7E0E-4F0F-9C0A-2B6C6A1D3F57"
+          IconSourceFile="$(AssetsDir)ChemFormatter.ico"
+          AboutUrl="https://github.com/k-ujihara/ChemFormatter"
+          HelpUrl="https://github.com/k-ujihara/ChemFormatter/issues">
+
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="rtfLicense"
+                                              LicenseFile="$(AssetsDir)License.rtf"
+                                              LogoFile="$(AssetsDir)Logo.png"
+                                              ShowVersion="yes" />
+      <Payload Name="1041\thm.wxl" SourceFile="1041\thm.wxl" />
+    </BootstrapperApplication>
+
+    <Variable Name="InstallFolder" Type="formatted" Value="[ProgramFiles64Folder]ChemFormatter" bal:Overridable="yes" />
+
+    <util:RegistrySearch Id="NetFxRelease" Variable="NetFxRelease" Root="HKLM" Bitness="always64"
+                         Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" Value="Release" />
+    <util:RegistrySearch Id="VstoR32" Variable="VstoR32" Root="HKLM" Bitness="always32"
+                         Key="SOFTWARE\Microsoft\VSTO Runtime Setup\v4R" Value="Version" />
+    <util:RegistrySearch Id="VstoR64" Variable="VstoR64" Root="HKLM" Bitness="always64"
+                         Key="SOFTWARE\Microsoft\VSTO Runtime Setup\v4R" Value="Version" />
+
+    <Chain>
+      <!-- Prerequisites are downloaded from Microsoft only when they are missing.
+           Cache="remove" matters: by default Burn also downloads the packages that are already installed. -->
+      <ExePackage Id="NetFx481" DisplayName="Microsoft .NET Framework 4.8.1"
+                  PerMachine="yes" Permanent="yes" Vital="yes" Cache="remove"
+                  DetectCondition="NetFxRelease &gt;= 533320"
+                  InstallArguments="/q /norestart /ChainingPackage ChemFormatter">
+        <ExitCode Value="1641" Behavior="forceReboot" />
+        <ExitCode Value="3010" Behavior="scheduleReboot" />
+        <ExitCode Value="0" Behavior="success" />
+        <ExitCode Behavior="error" />
+        <ExePackagePayload Name="NDP481-Web.exe"
+                           ProductName="Microsoft .NET Framework 4.8.1" Description="Microsoft .NET Framework 4.8.1 Setup"
+                           DownloadUrl="https://download.microsoft.com/download/4/b/2/cd00d4ed-ebdd-49ee-8a33-eabc3d1030e3/NDP481-Web.exe"
+                           Hash="4CF7F831FC1316DD36ED562A9BD1FDA8CCA223D64D662F3DA0ADE5FDDC04BE48C2D40333BA3320EE2D6C900E54C4F7E4F503897793E86666EAC7E242D8194F5B"
+                           Size="1466664" Version="4.8.9195.10" />
+      </ExePackage>
+
+      <!-- 10.0.60917. Runtimes before 10.0.60910 are updated. -->
+      <ExePackage Id="VstoRuntime" DisplayName="Visual Studio 2010 Tools for Office Runtime"
+                  PerMachine="yes" Permanent="yes" Vital="yes" Cache="remove"
+                  DetectCondition="VstoR32 &gt;= v10.0.60910 OR VstoR64 &gt;= v10.0.60910"
+                  InstallArguments="/q /norestart">
+        <ExitCode Value="1641" Behavior="scheduleReboot" />
+        <ExitCode Value="3010" Behavior="scheduleReboot" />
+        <ExitCode Value="0" Behavior="success" />
+        <ExitCode Behavior="error" />
+        <ExePackagePayload Name="vstor_redist.exe"
+                           ProductName="Visual Studio 2010 Tools for Office Runtime" Description="Visual Studio 2010 Tools for Office Runtime Setup"
+                           DownloadUrl="https://download.microsoft.com/download/5/d/2/5d24f8f8-efbb-4b63-aa33-3785e3104713/vstor_redist.exe"
+                           Hash="CF2C3D1AEE8D74C32A5AB1BA03826F6E4D5FE4A780349E3731DC83E5CACDFDFDE8D396CDA11D8444D094144C3AF60E6DE483CD37B4C0E97B6D0135E7A01816BD"
+                           Size="41828424" Version="10.0.60917.0" />
+      </ExePackage>
+
+      <MsiPackage Id="ChemFormatter" SourceFile="$(ChemFormatter.Msi.TargetPath)">
+        <MsiProperty Name="INSTALLFOLDER" Value="[InstallFolder]" />
+      </MsiPackage>
+    </Chain>
+  </Bundle>
+
+</Wix>

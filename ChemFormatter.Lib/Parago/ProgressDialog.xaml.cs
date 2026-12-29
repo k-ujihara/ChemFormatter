@@ -8,6 +8,7 @@
 // DEALINGS IN THE SOFTWARE.
 //
 
+using ChemFormatter;
 using System;
 using System.ComponentModel;
 using System.Threading;
@@ -40,6 +41,9 @@ namespace Parago.Windows
 		public ProgressDialog(ProgressDialogSettings settings)
 		{
 			InitializeComponent();
+
+			Label = CommonResourceManager.TextProgressLoading;
+			CancelButton.Content = CommonResourceManager.TextProgressCancel;
 
 			if(settings == null)
 				settings = ProgressDialogSettings.WithLabelOnly;
@@ -143,7 +147,7 @@ namespace Parago.Windows
 		{
 			if(_worker != null && _worker.WorkerSupportsCancellation)
 			{
-				SubLabel = "Please wait while process will be cancelled...";
+				SubLabel = CommonResourceManager.TextProgressCancelling;
 				CancelButton.IsEnabled = false;
 				_worker.CancelAsync();
 			}

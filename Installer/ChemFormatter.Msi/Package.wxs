@@ -1,0 +1,98 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <!-- The UpgradeCode is shared with the former 32-bit and 64-bit installers so that both are replaced. -->
+  <Package Name="ChemFormatter for Office"
+           Manufacturer="Ujihara"
+           Version="$(ProductVersion)"
+           UpgradeCode="27FCD77B-7336-4827-9CB9-32B558333476"
+           Scope="perMachine"
+           InstallerVersion="500">
+
+    <SummaryInformation Description="ChemFormatter for Microsoft Office" />
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="ProductIcon" SourceFile="$(AssetsDir)ChemFormatter.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ProductIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/k-ujihara/ChemFormatter" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/k-ujihara/ChemFormatter/issues" />
+
+    <!-- Prerequisites. ChemFormatterSetup.exe installs them when they are missing. -->
+    <Property Id="NETFXRELEASE" Secure="yes">
+      <RegistrySearch Id="NetFxRelease" Root="HKLM" Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full"
+                      Name="Release" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR NETFXRELEASE &gt;= &quot;#533320&quot;"
+            Message="[ProductName] requires .NET Framework 4.8.1. Run ChemFormatterSetup.exe, which installs it for you." />
+
+    <!-- The runtime may be registered by its own installer (v4R) or by Office (v4), in either registry view. -->
+    <Property Id="VSTORUNTIME" Secure="yes">
+      <RegistrySearch Id="VstoR32" Root="HKLM" Key="SOFTWARE\Microsoft\VSTO Runtime Setup\v4R" Name="Version" Type="raw" Bitness="always32" />
+      <RegistrySearch Id="VstoR64" Root="HKLM" Key="SOFTWARE\Microsoft\VSTO Runtime Setup\v4R" Name="Version" Type="raw" Bitness="always64" />
+      <RegistrySearch Id="VstoOffice32" Root="HKLM" Key="SOFTWARE\Microsoft\VSTO Runtime Setup\v4" Name="Version" Type="raw" Bitness="always32" />
+      <RegistrySearch Id="VstoOffice64" Root="HKLM" Key="SOFTWARE\Microsoft\VSTO Runtime Setup\v4" Name="Version" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR VSTORUNTIME"
+            Message="[ProductName] requires the Visual Studio 2010 Tools for Office Runtime. Run ChemFormatterSetup.exe, which installs it for you." />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="ChemFormatter">
+        <Directory Id="ItFolder" Name="it" />
+        <Directory Id="JaFolder" Name="ja" />
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="ChemFormatter" Description="ChemFormatter add-ins for Microsoft Office."
+             AllowAbsent="no" Display="expand" ConfigurableDirectory="INSTALLFOLDER">
+      <ComponentGroupRef Id="Shared" />
+      <Feature Id="Word" Title="Word add-in" Description="Adds ChemFormatter to Microsoft Word.">
+        <ComponentGroupRef Id="WordAddIn" />
+      </Feature>
+      <Feature Id="Excel" Title="Excel add-in" Description="Adds ChemFormatter to Microsoft Excel.">
+        <ComponentGroupRef Id="ExcelAddIn" />
+      </Feature>
+      <Feature Id="PowerPoint" Title="PowerPoint add-in" Description="Adds ChemFormatter to Microsoft PowerPoint.">
+        <ComponentGroupRef Id="PowerPointAddIn" />
+      </Feature>
+    </Feature>
+
+    <ui:WixUI Id="WixUI_FeatureTree" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(AssetsDir)License.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(AssetsDir)Banner.png" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(AssetsDir)Dialog.png" />
+  </Package>
+
+  <Fragment>
+    <!-- Identical in the output of every add-in project. -->
+    <ComponentGroup Id="Shared">
+      <File Source="$(SourceRoot)ChemFormatter.WordAddIn\bin\$(Configuration)\ChemFormatter.Lib.dll" Directory="INSTALLFOLDER" />
+      <File Source="$(SourceRoot)ChemFormatter.WordAddIn\bin\$(Configuration)\Microsoft.Office.Tools.Common.v4.0.Utilities.dll" Directory="INSTALLFOLDER" />
+      <File Id="LibResourcesIt" ShortName="LIBRESIT.DLL" Source="$(SourceRoot)ChemFormatter.WordAddIn\bin\$(Configuration)\it\ChemFormatter.Lib.resources.dll" Directory="ItFolder" />
+      <File Id="LibResourcesJa" ShortName="LIBRESJA.DLL" Source="$(SourceRoot)ChemFormatter.WordAddIn\bin\$(Configuration)\ja\ChemFormatter.Lib.resources.dll" Directory="JaFolder" />
+    </ComponentGroup>
+  </Fragment>
+
+  <?foreach App in Word;Excel;PowerPoint ?>
+  <Fragment>
+    <ComponentGroup Id="$(App)AddIn">
+      <File Source="$(SourceRoot)ChemFormatter.$(App)AddIn\bin\$(Configuration)\ChemFormatter.$(App)AddIn.dll" Directory="INSTALLFOLDER" />
+      <File Source="$(SourceRoot)ChemFormatter.$(App)AddIn\bin\$(Configuration)\ChemFormatter.$(App)AddIn.dll.manifest" Directory="INSTALLFOLDER" />
+      <File Source="$(SourceRoot)ChemFormatter.$(App)AddIn\bin\$(Configuration)\ChemFormatter.$(App)AddIn.vsto" Directory="INSTALLFOLDER" />
+
+      <!-- 64-bit Office reads the 64-bit registry view and 32-bit Office the 32-bit one. -->
+      <?foreach Bits in 64;32 ?>
+      <Component Id="$(App)Registration$(Bits)" Directory="TARGETDIR" Bitness="always$(Bits)">
+        <RegistryKey Root="HKLM" Key="SOFTWARE\Microsoft\Office\$(App)\Addins\ChemFormatter.$(App)AddIn">
+          <RegistryValue Name="Manifest" Type="string" Value="file:///[INSTALLFOLDER]ChemFormatter.$(App)AddIn.vsto|vstolocal" KeyPath="yes" />
+          <RegistryValue Name="FriendlyName" Type="string" Value="ChemFormatter for Office" />
+          <RegistryValue Name="Description" Type="string" Value="Chemical formatter for Microsoft $(App)" />
+          <RegistryValue Name="LoadBehavior" Type="integer" Value="3" />
+        </RegistryKey>
+      </Component>
+      <?endforeach ?>
+    </ComponentGroup>
+  </Fragment>
+  <?endforeach ?>
+
+</Wix>

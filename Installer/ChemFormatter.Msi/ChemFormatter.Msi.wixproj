@@ -1,0 +1,14 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!-- Packages the output of the add-in projects, which must be built first. See build.ps1. -->
+  <PropertyGroup>
+    <OutputName>ChemFormatter-x64</OutputName>
+    <Cultures>en-US</Cultures>
+    <DefineConstants>$(DefineConstants);SourceRoot=$(MSBuildThisFileDirectory)..\..\</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+</Project>
