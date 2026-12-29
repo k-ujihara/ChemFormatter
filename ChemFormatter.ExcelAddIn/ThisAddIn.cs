@@ -46,7 +46,7 @@ namespace ChemFormatter.ExcelAddIn
 
         private void FormatThem(object range, Func<string, IEnumerable<PCommand>> commandMaker, bool normalize)
         {
-            var result = ProgressDialog.Execute(null, "Formatting", () => _FormatThem(range, commandMaker, normalize), ProgressDialogSettings.WithSubLabelAndCancel);
+            var result = ProgressDialog.Execute(null, CommonResourceManager.TextProgressFormatting, () => _FormatThem(range, commandMaker, normalize), ProgressDialogSettings.WithSubLabelAndCancel);
         }
 
         private void _FormatThem(object _range, Func<string, IEnumerable<PCommand>> commandMaker, bool normalize)

@@ -141,7 +141,7 @@ namespace ChemFormatter.WordAddIn
 
         internal void Fire(Func<string, IEnumerable<PCommand>> makeCommand, bool normalize = true)
         {
-            var result = ProgressDialog.Execute(null, "Formatting", () => _Fire(makeCommand, normalize), ProgressDialogSettings.WithSubLabelAndCancel);
+            var result = ProgressDialog.Execute(null, CommonResourceManager.TextProgressFormatting, () => _Fire(makeCommand, normalize), ProgressDialogSettings.WithSubLabelAndCancel);
         }
 
         private void _Fire(Func<string, IEnumerable<PCommand>> makeCommand, bool normalize)

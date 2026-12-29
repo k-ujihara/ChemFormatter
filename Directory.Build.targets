@@ -1,0 +1,28 @@
+<Project>
+
+  <!--
+    VSTO manifests must be signed. The key is not in the repository, so a self-signed one
+    is created on the first build. To sign with your own certificate, pass
+    /p:ManifestCertificateThumbprint=<thumbprint> (certificate in the CurrentUser\My store).
+  -->
+  <PropertyGroup Condition="'$(OfficeApplication)' != '' And '$(ManifestCertificateThumbprint)' == ''">
+    <ManifestKeyFile>$(MSBuildThisFileDirectory)ChemFormatter_TemporaryKey.pfx</ManifestKeyFile>
+    <UseTemporaryManifestKey>true</UseTemporaryManifestKey>
+  </PropertyGroup>
+
+  <Target Name="CreateTemporaryManifestKey"
+          BeforeTargets="ResolveKeySource"
+          Condition="'$(UseTemporaryManifestKey)' == 'true' And !Exists('$(ManifestKeyFile)')">
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)scripts\New-ManifestKey.ps1&quot; -Path &quot;$(ManifestKeyFile)&quot;" />
+  </Target>
+
+  <!-- The Office targets read CertificateThumbprint, so hand them the one resolved from the key file. -->
+  <Target Name="UseTemporaryManifestKeyThumbprint"
+          AfterTargets="ResolveKeySource"
+          Condition="'$(UseTemporaryManifestKey)' == 'true'">
+    <PropertyGroup>
+      <CertificateThumbprint>$(_DeploymentResolvedManifestCertificateThumbprint)</CertificateThumbprint>
+    </PropertyGroup>
+  </Target>
+
+</Project>

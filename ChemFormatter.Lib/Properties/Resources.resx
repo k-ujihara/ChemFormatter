@@ -138,6 +138,18 @@
   <data name="TextOpticalRotation" xml:space="preserve">
     <value>Optical Rotation</value>
   </data>
+  <data name="TextProgressCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="TextProgressCancelling" xml:space="preserve">
+    <value>Canceling. Please wait...</value>
+  </data>
+  <data name="TextProgressFormatting" xml:space="preserve">
+    <value>Formatting...</value>
+  </data>
+  <data name="TextProgressLoading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
   <data name="TextStyleAsChar" xml:space="preserve">
     <value>Style as char</value>
   </data>

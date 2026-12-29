@@ -138,6 +138,18 @@
   <data name="TextOpticalRotation" xml:space="preserve">
     <value>比旋光度</value>
   </data>
+  <data name="TextProgressCancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="TextProgressCancelling" xml:space="preserve">
+    <value>キャンセルしています。お待ちください...</value>
+  </data>
+  <data name="TextProgressFormatting" xml:space="preserve">
+    <value>書式を設定しています...</value>
+  </data>
+  <data name="TextProgressLoading" xml:space="preserve">
+    <value>読み込んでいます...</value>
+  </data>
   <data name="TextStyleAsChar" xml:space="preserve">
     <value>文字でスタイル</value>
   </data>

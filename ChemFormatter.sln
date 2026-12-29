@@ -1,19 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio 15
-VisualStudioVersion = 15.0.27703.2047
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.0.0
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChemFormatter.Lib", "ChemFormatter.Lib\ChemFormatter.Lib.csproj", "{712011D8-7A97-4E63-8D40-3E238A1E8A91}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ChemFormatter.Lib", "ChemFormatter.Lib\ChemFormatter.Lib.csproj", "{712011D8-7A97-4E63-8D40-3E238A1E8A91}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChemFormatter.LibTests", "ChemFormatter.LibTests\ChemFormatter.LibTests.csproj", "{38E07080-6B05-452E-BFAA-C90D54CADA10}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{68407BF5-0324-484A-8F4C-621225A055D3}"
-	ProjectSection(SolutionItems) = preProject
-		Ribbon.ttinclude = Ribbon.ttinclude
-		Version.cs = Version.cs
-	EndProjectSection
-EndProject
-Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "Setup", "Setup\Setup.vdproj", "{E24BE749-361F-446B-8CA0-A239B214ED33}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ChemFormatter.LibTests", "ChemFormatter.LibTests\ChemFormatter.LibTests.csproj", "{38E07080-6B05-452E-BFAA-C90D54CADA10}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChemFormatter.ExcelAddIn", "ChemFormatter.ExcelAddIn\ChemFormatter.ExcelAddIn.csproj", "{3EDE7602-77AD-4DE3-9772-6108C672CB40}"
 EndProject
@@ -21,70 +13,49 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChemFormatter.WordAddIn", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChemFormatter.PowerPointAddIn", "ChemFormatter.PowerPointAddIn\ChemFormatter.PowerPointAddIn.csproj", "{0BE9C140-45AE-4C43-8BDE-95026A0E0624}"
 EndProject
-Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "Setup64", "Setup64\Setup64.vdproj", "{8F68C043-7B38-4160-BC16-C8028EDB9F2F}"
+Project("{B7DD6F7E-DEF8-4E67-B5B7-07EF123DB6F0}") = "ChemFormatter.Msi", "Installer\ChemFormatter.Msi\ChemFormatter.Msi.wixproj", "{6A2C7C1E-52C5-4B7B-9B0B-3B4B7C1F9D21}"
+EndProject
+Project("{B7DD6F7E-DEF8-4E67-B5B7-07EF123DB6F0}") = "ChemFormatter.Setup", "Installer\ChemFormatter.Setup\ChemFormatter.Setup.wixproj", "{D1E5B0A4-8C3F-4C52-A6E7-5F0C2E7B8A34}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{68407BF5-0324-484A-8F4C-621225A055D3}"
+	ProjectSection(SolutionItems) = preProject
+		build.ps1 = build.ps1
+		Directory.Build.targets = Directory.Build.targets
+		README.md = README.md
+		Ribbon.ttinclude = Ribbon.ttinclude
+		Version.cs = Version.cs
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
-		Debug|x86 = Debug|x86
 		Release|Any CPU = Release|Any CPU
-		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{712011D8-7A97-4E63-8D40-3E238A1E8A91}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{712011D8-7A97-4E63-8D40-3E238A1E8A91}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{712011D8-7A97-4E63-8D40-3E238A1E8A91}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{712011D8-7A97-4E63-8D40-3E238A1E8A91}.Debug|x86.Build.0 = Debug|Any CPU
 		{712011D8-7A97-4E63-8D40-3E238A1E8A91}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{712011D8-7A97-4E63-8D40-3E238A1E8A91}.Release|Any CPU.Build.0 = Release|Any CPU
-		{712011D8-7A97-4E63-8D40-3E238A1E8A91}.Release|x86.ActiveCfg = Release|Any CPU
-		{712011D8-7A97-4E63-8D40-3E238A1E8A91}.Release|x86.Build.0 = Release|Any CPU
 		{38E07080-6B05-452E-BFAA-C90D54CADA10}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{38E07080-6B05-452E-BFAA-C90D54CADA10}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{38E07080-6B05-452E-BFAA-C90D54CADA10}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{38E07080-6B05-452E-BFAA-C90D54CADA10}.Debug|x86.Build.0 = Debug|Any CPU
 		{38E07080-6B05-452E-BFAA-C90D54CADA10}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{38E07080-6B05-452E-BFAA-C90D54CADA10}.Release|Any CPU.Build.0 = Release|Any CPU
-		{38E07080-6B05-452E-BFAA-C90D54CADA10}.Release|x86.ActiveCfg = Release|Any CPU
-		{38E07080-6B05-452E-BFAA-C90D54CADA10}.Release|x86.Build.0 = Release|Any CPU
-		{E24BE749-361F-446B-8CA0-A239B214ED33}.Debug|Any CPU.ActiveCfg = Release
-		{E24BE749-361F-446B-8CA0-A239B214ED33}.Debug|x86.ActiveCfg = Release
-		{E24BE749-361F-446B-8CA0-A239B214ED33}.Debug|x86.Build.0 = Release
-		{E24BE749-361F-446B-8CA0-A239B214ED33}.Release|Any CPU.ActiveCfg = Release
-		{E24BE749-361F-446B-8CA0-A239B214ED33}.Release|Any CPU.Build.0 = Release
-		{E24BE749-361F-446B-8CA0-A239B214ED33}.Release|x86.ActiveCfg = Release
-		{E24BE749-361F-446B-8CA0-A239B214ED33}.Release|x86.Build.0 = Release
 		{3EDE7602-77AD-4DE3-9772-6108C672CB40}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{3EDE7602-77AD-4DE3-9772-6108C672CB40}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{3EDE7602-77AD-4DE3-9772-6108C672CB40}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{3EDE7602-77AD-4DE3-9772-6108C672CB40}.Debug|x86.Build.0 = Debug|Any CPU
 		{3EDE7602-77AD-4DE3-9772-6108C672CB40}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3EDE7602-77AD-4DE3-9772-6108C672CB40}.Release|Any CPU.Build.0 = Release|Any CPU
-		{3EDE7602-77AD-4DE3-9772-6108C672CB40}.Release|x86.ActiveCfg = Release|Any CPU
-		{3EDE7602-77AD-4DE3-9772-6108C672CB40}.Release|x86.Build.0 = Release|Any CPU
 		{BDD48BDE-191F-42E8-901D-A73B2267C5C4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{BDD48BDE-191F-42E8-901D-A73B2267C5C4}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{BDD48BDE-191F-42E8-901D-A73B2267C5C4}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{BDD48BDE-191F-42E8-901D-A73B2267C5C4}.Debug|x86.Build.0 = Debug|Any CPU
 		{BDD48BDE-191F-42E8-901D-A73B2267C5C4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BDD48BDE-191F-42E8-901D-A73B2267C5C4}.Release|Any CPU.Build.0 = Release|Any CPU
-		{BDD48BDE-191F-42E8-901D-A73B2267C5C4}.Release|x86.ActiveCfg = Release|Any CPU
-		{BDD48BDE-191F-42E8-901D-A73B2267C5C4}.Release|x86.Build.0 = Release|Any CPU
 		{0BE9C140-45AE-4C43-8BDE-95026A0E0624}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{0BE9C140-45AE-4C43-8BDE-95026A0E0624}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{0BE9C140-45AE-4C43-8BDE-95026A0E0624}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{0BE9C140-45AE-4C43-8BDE-95026A0E0624}.Debug|x86.Build.0 = Debug|Any CPU
 		{0BE9C140-45AE-4C43-8BDE-95026A0E0624}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0BE9C140-45AE-4C43-8BDE-95026A0E0624}.Release|Any CPU.Build.0 = Release|Any CPU
-		{0BE9C140-45AE-4C43-8BDE-95026A0E0624}.Release|x86.ActiveCfg = Release|Any CPU
-		{0BE9C140-45AE-4C43-8BDE-95026A0E0624}.Release|x86.Build.0 = Release|Any CPU
-		{8F68C043-7B38-4160-BC16-C8028EDB9F2F}.Debug|Any CPU.ActiveCfg = Release
-		{8F68C043-7B38-4160-BC16-C8028EDB9F2F}.Debug|x86.ActiveCfg = Release
-		{8F68C043-7B38-4160-BC16-C8028EDB9F2F}.Debug|x86.Build.0 = Release
-		{8F68C043-7B38-4160-BC16-C8028EDB9F2F}.Release|Any CPU.ActiveCfg = Release
-		{8F68C043-7B38-4160-BC16-C8028EDB9F2F}.Release|Any CPU.Build.0 = Release
-		{8F68C043-7B38-4160-BC16-C8028EDB9F2F}.Release|x86.ActiveCfg = Release
-		{8F68C043-7B38-4160-BC16-C8028EDB9F2F}.Release|x86.Build.0 = Release
+		{6A2C7C1E-52C5-4B7B-9B0B-3B4B7C1F9D21}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{6A2C7C1E-52C5-4B7B-9B0B-3B4B7C1F9D21}.Release|Any CPU.ActiveCfg = Release|x64
+		{D1E5B0A4-8C3F-4C52-A6E7-5F0C2E7B8A34}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{D1E5B0A4-8C3F-4C52-A6E7-5F0C2E7B8A34}.Release|Any CPU.ActiveCfg = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Platform>x64</Platform>
+    <!-- Version.cs is the single place where the version is defined. -->
+    <ProductVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\Version.cs')), 'const string Version = "(\d+\.\d+\.\d+)"').Groups[1].Value)</ProductVersion>
+    <DefineConstants>$(DefineConstants);ProductVersion=$(ProductVersion);AssetsDir=$(MSBuildThisFileDirectory)Assets\</DefineConstants>
+  </PropertyGroup>
+</Project>

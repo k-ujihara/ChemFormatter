@@ -4,11 +4,28 @@ ChemFormatter is a chemical formatter add-in for Microsoft Word, Excel, and Powe
 
 ## Install
 
-- Download installer from https://github.com/kazuyaujihara/ChemFormatter/releases .
-- Unzip ChemFormatter-#.#.#.zip
-- Install ChemFormatter-x86-3.0.1.msi for Microsoft Office 32-bit
-- Install ChemFormatter-x64-3.0.1.msi for Microsoft Office 64-bit
-- You can check you are using 32 or 64-bit by File --> Account --> About Word/Excel/PowerPoint and see title on the dialog.
+Requirements: 64-bit Windows 10 version 20H2 or later, Windows 11, or Windows Server 2022 or later, and the desktop version of Microsoft Office (64-bit or 32-bit). Older versions of Windows, such as Windows 10 LTSC 2019 and Windows Server 2019, and 32-bit Windows are not supported.
+
+- Download `ChemFormatterSetup.exe` from https://github.com/k-ujihara/ChemFormatter/releases .
+- Close Word, Excel, and PowerPoint, and run it.
+
+The setup downloads .NET Framework 4.8.1 and the Visual Studio 2010 Tools for Office Runtime from Microsoft if they are missing. It replaces ChemFormatter 3.0.x that was installed for all users. If the old version was installed for "Just me", uninstall it first.
+
+For managed deployment, use `ChemFormatter-x64.msi`, which requires both runtimes to be installed already. To choose the add-ins, set `ADDLOCAL`:
+
+```
+msiexec /i ChemFormatter-x64.msi /qn ADDLOCAL=Main,Word,Excel
+```
+
+## Build
+
+Visual Studio 2022 or later with the "Office/SharePoint development" workload and the .NET SDK are required.
+
+```
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+This runs the tests and creates the installers in `artifacts`. The version is defined in `Version.cs`. The VSTO manifests are signed with a self-signed certificate created on the first build; use `-CertificateThumbprint` to sign them with your own. The installers themselves are not signed.
 
 ## How to Use
 
@@ -16,7 +33,7 @@ Select text to format and click one of the below button in ChemFormatter tab wit
 
 [Demo Movie for Microsoft Word at YouTube](https://youtu.be/-__dqdZxyFU)
 
-![Snapshort in Word](https://kazuyaujihara.github.io/ChemFormatter/chemformatter-word.png)
+![ChemFormatter in Microsoft Word](docs/chemformatter-word.png)
 
 ### <img src="ChemFormatter.Lib/Resources/RDigitChanger.png?raw=true" width="32" height="32" border="1" /> Change sub-digit style to subscript/superscript.
 
@@ -122,7 +139,3 @@ Only Microsoft Word is supported.
 &nbsp;↓&nbsp;↑
 
 1.45 (1H, s), 1.55 (3H, d, <i>J</i> = 1.3 Hz), 1.95 (1.4H, dd, <i>J</i> = 7.3, 2.3 Hz, CH<sub>3</sub>), 2.2-3.2 (15H, m).
-
-## Old versions
-
-The old versions are available at [SourceForge](https://sourceforge.net/projects/chemformatter/). The Microsoft Word template version works on both Windows and Mac. Very old COM add-in version implemented by Visual Basic 6.0 works on Word, Excel, PowerPoint, Publisher, and Visio.
