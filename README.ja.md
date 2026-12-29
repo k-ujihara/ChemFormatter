@@ -141,3 +141,9 @@ Microsoft Word でのみ使えます。
 &nbsp;↓&nbsp;↑
 
 1.45 (1H, s), 1.55 (3H, d, <i>J</i> = 1.3 Hz), 1.95 (1.4H, dd, <i>J</i> = 7.3, 2.3 Hz, CH<sub>3</sub>), 2.2-3.2 (15H, m).
+
+## ライセンス
+
+Copyright © 2004-2026 Kazuya Ujihara
+
+[MIT License](LICENSE) で公開しています。

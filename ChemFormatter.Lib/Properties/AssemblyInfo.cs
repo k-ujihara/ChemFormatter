@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyProduct("ChemFormatter for Office")]
-[assembly: AssemblyCopyright("Copyright © 2018 Kazuya Ujihara")]
+[assembly: AssemblyCopyright("Copyright © 2004-2026 Kazuya Ujihara")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 [assembly: ComVisible(false)]
