@@ -1,0 +1,149 @@
+# ChemFormatter
+
+[English](README.md) | 日本語
+
+ChemFormatter は、化学式や化合物名などの書式を整える、Microsoft Word、Excel、PowerPoint 用のアドインです。VSTO で実装しています。
+
+## インストール
+
+64 ビット版の Windows 10 バージョン 20H2 以降、Windows 11、または Windows Server 2022 以降と、デスクトップ版の Microsoft Office (64 ビット版または 32 ビット版) が必要です。Windows 10 LTSC 2019 や Windows Server 2019 などの古い Windows と、32 ビット版の Windows には対応していません。
+
+- https://github.com/k-ujihara/ChemFormatter/releases から `ChemFormatterSetup.exe` をダウンロードします。
+- Word、Excel、PowerPoint を終了してから実行します。
+
+.NET Framework 4.8.1 と Visual Studio 2010 Tools for Office Runtime がない場合は、Microsoft のサイトからダウンロードしてインストールします。すべてのユーザー用にインストールした ChemFormatter 3.0.x は、新しいバージョンに置き換わります。「このユーザーのみ」でインストールした場合は、先にアンインストールしてください。
+
+管理者が一括で配布する場合は、`ChemFormatter-x64.msi` を使います。上記の 2 つのランタイムを、あらかじめインストールしておく必要があります。インストールするアドインは `ADDLOCAL` で選べます。
+
+```
+msiexec /i ChemFormatter-x64.msi /qn ADDLOCAL=Main,Word,Excel
+```
+
+## ビルド
+
+Visual Studio 2022 以降 (「Office/SharePoint 開発」ワークロードを含む) と .NET SDK が必要です。
+
+```
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+テストを実行し、`artifacts` にインストーラーを作成します。バージョンは `Version.cs` で定義しています。VSTO マニフェストには、最初のビルドで作成する自己署名証明書で署名します。自分の証明書を使うには `-CertificateThumbprint` を指定します。インストーラー自体には署名しません。
+
+## 使い方
+
+書式を整える文字列を選択し、リボンの「アドイン」タブにある ChemFormatter グループのボタンをクリックします。
+
+[Microsoft Word でのデモ動画 (YouTube)](https://youtu.be/-__dqdZxyFU)
+
+![Microsoft Word での ChemFormatter](docs/chemformatter-word.png)
+
+### <img src="ChemFormatter.Lib/Resources/RDigitChanger.png?raw=true" width="32" height="32" border="1" /> 添字の上下: 数字を下付き・上付きに切り替える
+
+R1 ⇒ R<sub>1</sub> ⇒ R<sup>1</sup> ⇒ R1
+
+R1-3 ⇒ R<sub>1-3</sub> ⇒ R<sup>1-3</sup> ⇒ R1-3
+
+### <img src="ChemFormatter.Lib/Resources/ChemFormula.png?raw=true" width="32" height="32" border="1" /> 化学式: 化学式の書式にする
+
+CH3OH ⇒ CH<sub>3</sub>OH
+
+HC#CCH2OH ⇒ HC≡CCH<sub>2</sub>OH
+
+(CH3)2CHOH ⇒ (CH<sub>3</sub>)<sub>2</sub>CHOH
+
+t-BuOH ⇒ <i>t</i>-BuOH
+
+### <img src="ChemFormatter.Lib/Resources/IonFormula.png?raw=true" width="32" height="32" border="1" /> イオン式: イオン式の書式にする
+
+Na+ + Cl- → NaCl ⇒ Na<sup>+</sup> + Cl<sup>-</sup> → NaCl
+
+Ca2+ + SO42- → CaSO4 ⇒ Ca<sup>2+</sup> + SO<sub>4</sub><sup>2-</sup> → CaSO<sub>4</sub>
+
+### <img src="ChemFormatter.Lib/Resources/ChemName.png?raw=true" width="32" height="32" border="1" /> 化合物名: 化合物名の書式にする
+
+tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
+
+(E)-olefine ⇒ (<i>E</i>)-olefine
+
+(2E,4Z)-hexa-2,4-diene ⇒ (2<i>E</i>,4<i>Z</i>)-hexa-2,4-diene
+
+L-phenylalanine ⇒ <small>L</small>-phenylalanine
+
+acetone O-ethyl S-methyl monothioketal ⇒ acetone <i>O</i>-ethyl <i>S</i>-methyl monothioketal
+
+dichloro(N,N,N',N'-tetramethylethylenediamine)zinc(II) ⇒ dichloro(<i>N</i>,<i>N</i>,<i>N</i>',<i>N</i>'-tetramethylethylenediamine)zinc(II)
+
+### <img src="ChemFormatter.Lib/Resources/Journal.png?raw=true" width="32" height="32" border="1" /> 文献引用: 引用文献の書式にする
+
+<i>J. Am. Chem. Soc.</i> <b>2017</b>, <i>123</i>, 1.
+
+<i>J. Am. Chem. Soc.</i> <b>2017</b>, <i>123</i>, 1-10.
+
+<i>J. Am. Chem. Soc.</i> <b>2017</b>, <i>123</i>(1), 1.
+
+<i>J. Am. Chem. Soc.</i> <b>2017</b>, <i>123</i>(1), 1-10.
+
+<i>Proc. Natl. Acad. Sci. USA</i> <b>104</b>, 1234-1235 (2007).
+
+<i>Proc. Natl. Acad. Sci. USA</i> <b>104</b>, 1234 (2007).
+
+<i>Proc. Natl. Acad. Sci. USA</i> <b>104</b>(10), 1234-1235 (2007).
+
+<i>Proc. Natl. Acad. Sci. USA</i> <b>104</b>, 1234–1235 (2007).
+
+<i>Phys. Rev.</i>, vol. 134, pp. A635-A646, Dec. 1965.
+
+<i>IEEE Trans. Electron. Devices</i>, vol. ED-11, pp. 34-39, Jan. 1959.
+
+<i>IEEE Trans. Comp.</i>, vol. 46, pp. 695-701, June 1997.
+
+<i>IEEE Transactions on Pattern Analysis and Machine Intelligence</i>, vol. 19, pp. 564-579, June 1997.
+
+<i>Microelectronics Reliability</i>, vol. 33, no. 9, pp. 1387-1395, Dec. 1993.
+
+<i>IEEE Transactions on Antennas and Propagation</i>, to be published.
+
+### <img src="ChemFormatter.Lib/Resources/alphaD.png?raw=true" width="32" height="32" border="1" /> 比旋光度: 比旋光度の書式にする
+
+[a]D +25.5 ⇒ [α]<sub>D</sub> +25.5
+
+[a]D20 +25.5 ⇒ [α]<sub>D</sub><sup>20</sup> +25.5
+
+[a]D20 +25.5 (c 1.5) ⇒ [α]<sub>D</sub><sup>20</sup> +25.5 (<i>c</i> 1.5)
+
+[a]D20 +25.5 (c 1.5, CHCl<sub>3</sub>) ⇒ [α]<sub>D</sub><sup>20</sup> +25.5 (<i>c</i> 1.5, CHCl<sub>3</sub>)
+
+[a]D20 -25.5 (c 1.5, CHCl<sub>3</sub>) ⇒ [α]<sub>D</sub><sup>20</sup> -25.5 (<i>c</i> 1.5, CHCl<sub>3</sub>)
+
+[a]D20 -25.5° (c 1.5, CHCl<sub>3</sub>) ⇒ [α]<sub>D</sub><sup>20</sup> -25.5° (<i>c</i> 1.5, CHCl<sub>3</sub>)
+
+### <img src="ChemFormatter.Lib/Resources/StyleAsChar.png?raw=true" width="32" height="32" border="1" /> 文字でスタイル: 下付き・上付きの文字を Unicode の文字に変換する
+
+Excel のセル参照のように、書式情報が失われる場所で役立ちます。
+
+<sup>13</sup>CHCl<sub>3</sub> ⇔ ¹³CHCl₃
+
+CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
+
+
+### <img src="ChemFormatter.Lib/Resources/NMRSpectrum.png?raw=true" width="32" height="32" border="1" /> NMR書式設定: タブ区切りの表から NMR スペクトルの記述を作る
+
+Microsoft Word でのみ使えます。
+
+1.45&nbsp;<font color="gray">␉</font>&nbsp;1H
+
+1.55&nbsp;<font color="gray">␉</font>&nbsp;3H&nbsp;<font color="gray">␉</font>&nbsp;d&nbsp;<font color="gray">␉</font>&nbsp;1.3
+
+1.95&nbsp;<font color="gray">␉</font>&nbsp;1.4H&nbsp;<font color="gray">␉</font>&nbsp;t&nbsp;<font color="gray">␉</font>&nbsp;7.3, 2.3&nbsp;<font color="gray">␉</font>&nbsp;CH<sub>3</sub>
+
+2.2-3.2&nbsp;<font color="gray">␉</font>&nbsp;15H&nbsp;<font color="gray">␉</font>&nbsp;m
+
+&nbsp;↓&nbsp;↑
+
+1.45 (1H, s), 1.55 (3H, d, <i>J</i> = 1.3 Hz), 1.95 (1.4H, dd, <i>J</i> = 7.3, 2.3 Hz, CH<sub>3</sub>), 2.2-3.2 (15H, m).
+
+## ライセンス
+
+Copyright © 2004-2026 Kazuya Ujihara
+
+[MIT License](LICENSE) で公開しています。

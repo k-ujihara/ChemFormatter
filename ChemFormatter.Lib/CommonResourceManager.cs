@@ -40,9 +40,12 @@ namespace ChemFormatter
         public const string NMRFormat_PlainIPJC = "NMR_PlainIPJC.png";
         public const string NMRFormat_PlainPJIC = "NMR_PlainPJIC.png";
 
+        internal static System.IO.Stream GetImageStream(string name)
+            => typeof(CommonResourceManager).Assembly.GetManifestResourceStream($"{nameof(ChemFormatter)}.Resources.{name}");
+
         public static System.Drawing.Image GetImage(string name)
         {
-            using (var stream = typeof(CommonResourceManager).Assembly.GetManifestResourceStream($"{nameof(ChemFormatter)}.Resources.{name}"))
+            using (var stream = GetImageStream(name))
             {
                 if (stream == null)
                 {
@@ -53,6 +56,11 @@ namespace ChemFormatter
             }
         }
 
+        public static string TextAbout => Resources.TextAbout;
+        public static string TextAboutClose => Resources.TextAboutClose;
+        public static string TextAboutLicense => Resources.TextAboutLicense;
+        public static string TextAboutTitle => Resources.TextAboutTitle;
+        public static string TextAboutVersion => Resources.TextAboutVersion;
         public static string TextSubDigitsChange { get { return Resources.TextSubDigitsChange; } }
         public static string TextChemFormula => Resources.TextChemFormula;
         public static string TextChemName => Resources.TextChemName;

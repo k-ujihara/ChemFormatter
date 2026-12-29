@@ -117,6 +117,21 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="TextAbout" xml:space="preserve">
+    <value>About...</value>
+  </data>
+  <data name="TextAboutClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="TextAboutLicense" xml:space="preserve">
+    <value>Released under the MIT License.</value>
+  </data>
+  <data name="TextAboutTitle" xml:space="preserve">
+    <value>About ChemFormatter</value>
+  </data>
+  <data name="TextAboutVersion" xml:space="preserve">
+    <value>Version {0} ({1}-bit)</value>
+  </data>
   <data name="TextChemFormula" xml:space="preserve">
     <value>Chem Formula</value>
   </data>

@@ -118,6 +118,8 @@
         {
             this.tabAddIns = this.Factory.CreateRibbonTab();
             this.groupChemFormatter = this.Factory.CreateRibbonGroup();
+            this.separatorAbout = this.Factory.CreateRibbonSeparator();
+            this.buttonAbout = this.Factory.CreateRibbonButton();
 <#+ foreach (var e in ribbonButtons) { #>
             this.<#= e.Name #> = this.Factory.CreateRibbonButton();
 <#+ } #>
@@ -147,6 +149,8 @@
 <#+ if (NMRSpecEnabled) { #>
             this.groupChemFormatter.Items.Add(this.dropDownNMRFormat);
 <#+ } #>
+            this.groupChemFormatter.Items.Add(this.separatorAbout);
+            this.groupChemFormatter.Items.Add(this.buttonAbout);
             this.groupChemFormatter.Label = "ChemFormatter";
             this.groupChemFormatter.Name = "groupChemFormatter";
 
@@ -196,6 +200,19 @@
 <#+ } #>
 <#+ } #>
             // 
+            // separatorAbout
+            // 
+            this.separatorAbout.Name = "separatorAbout";
+            // 
+            // buttonAbout
+            // 
+            this.buttonAbout.Label = CommonResourceManager.TextAbout;
+            this.buttonAbout.Name = "buttonAbout";
+            this.buttonAbout.OfficeImageId = "Info";
+            this.buttonAbout.Click += (sender, e) => About.Show();
+            this.buttonAbout.ShowLabel = true;
+            this.buttonAbout.ShowImage = true;
+            // 
             // Ribbon
             // 
             this.Name = "Ribbon";
@@ -211,6 +228,8 @@
 
         internal Microsoft.Office.Tools.Ribbon.RibbonTab tabAddIns;
         internal Microsoft.Office.Tools.Ribbon.RibbonGroup groupChemFormatter;
+        internal Microsoft.Office.Tools.Ribbon.RibbonSeparator separatorAbout;
+        internal Microsoft.Office.Tools.Ribbon.RibbonButton buttonAbout;
 <#+ foreach (var e in ribbonButtons) { #>
         internal Microsoft.Office.Tools.Ribbon.RibbonButton <#= e.Name #>;
 <#+ } #>

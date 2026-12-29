@@ -1,5 +1,7 @@
 # ChemFormatter
 
+English | [日本語](README.ja.md)
+
 ChemFormatter is a chemical formatter add-in for Microsoft Word, Excel, and PowerPoint. It is implemented using VSTO.
 
 ## Install
@@ -139,3 +141,9 @@ Only Microsoft Word is supported.
 &nbsp;↓&nbsp;↑
 
 1.45 (1H, s), 1.55 (3H, d, <i>J</i> = 1.3 Hz), 1.95 (1.4H, dd, <i>J</i> = 7.3, 2.3 Hz, CH<sub>3</sub>), 2.2-3.2 (15H, m).
+
+## License
+
+Copyright © 2004-2026 Kazuya Ujihara
+
+Released under the [MIT License](LICENSE).
