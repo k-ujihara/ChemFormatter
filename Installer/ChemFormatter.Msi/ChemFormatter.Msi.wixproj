@@ -2,7 +2,7 @@
 
   <!-- Packages the output of the add-in projects, which must be built first. See build.ps1. -->
   <PropertyGroup>
-    <OutputName>ChemFormatter-x64</OutputName>
+    <OutputName>ChemFormatter-$(ProductVersion)</OutputName>
     <Cultures>en-US</Cultures>
     <DefineConstants>$(DefineConstants);SourceRoot=$(MSBuildThisFileDirectory)..\..\</DefineConstants>
   </PropertyGroup>

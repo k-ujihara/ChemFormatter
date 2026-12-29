@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Bundle</OutputType>
-    <OutputName>ChemFormatterSetup</OutputName>
+    <OutputName>ChemFormatterSetup-$(ProductVersion)</OutputName>
     <!-- The .wxl files are run-time payloads of the setup UI, not build-time localization. -->
     <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
   </PropertyGroup>

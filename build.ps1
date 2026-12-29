@@ -32,11 +32,13 @@ if (-not $SkipTests) {
 }
 Invoke-Tool dotnet @('build', 'Installer\ChemFormatter.Setup', '-c', 'Release', '-v', 'minimal', '--nologo')
 
+# The file names contain the version from Version.cs.
+$version = Invoke-Tool dotnet @('msbuild', 'Installer\ChemFormatter.Setup', '-getProperty:ProductVersion')
 $artifacts = New-Item -ItemType Directory -Force artifacts
-Copy-Item 'Installer\ChemFormatter.Setup\bin\x64\Release\ChemFormatterSetup.exe',
-          'Installer\ChemFormatter.Msi\bin\x64\Release\ChemFormatter-x64.msi' $artifacts -Force
+$installers = Copy-Item "Installer\ChemFormatter.Setup\bin\x64\Release\ChemFormatterSetup-$version.exe",
+                        "Installer\ChemFormatter.Msi\bin\x64\Release\ChemFormatter-$version.msi" $artifacts -Force -PassThru
 # LF line endings, so that sha256sum -c can read the file.
-$sums = Get-ChildItem $artifacts -Include *.exe, *.msi -Recurse | Get-FileHash -Algorithm SHA256 |
+$sums = $installers | Get-FileHash -Algorithm SHA256 |
     ForEach-Object { "{0}  {1}`n" -f $_.Hash.ToLower(), (Split-Path $_.Path -Leaf) }
 [System.IO.File]::WriteAllText((Join-Path $artifacts SHA256SUMS.txt), -join $sums)
-Get-ChildItem $artifacts
+$installers + (Get-Item (Join-Path $artifacts SHA256SUMS.txt))

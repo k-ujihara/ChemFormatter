@@ -18,13 +18,13 @@
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/k-ujihara/ChemFormatter" />
     <Property Id="ARPHELPLINK" Value="https://github.com/k-ujihara/ChemFormatter/issues" />
 
-    <!-- Prerequisites. ChemFormatterSetup.exe installs them when they are missing. -->
+    <!-- Prerequisites. The setup program installs them when they are missing. -->
     <Property Id="NETFXRELEASE" Secure="yes">
       <RegistrySearch Id="NetFxRelease" Root="HKLM" Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full"
                       Name="Release" Type="raw" Bitness="always64" />
     </Property>
     <Launch Condition="Installed OR NETFXRELEASE &gt;= &quot;#533320&quot;"
-            Message="[ProductName] requires .NET Framework 4.8.1. On Windows 10 version 20H2 or later, or Windows Server 2022 or later, run ChemFormatterSetup.exe, which installs it for you. Older versions of Windows are not supported." />
+            Message="[ProductName] requires .NET Framework 4.8.1. On Windows 10 version 20H2 or later, or Windows Server 2022 or later, run ChemFormatterSetup-[ProductVersion].exe, which installs it for you. Older versions of Windows are not supported." />
 
     <!-- The runtime may be registered by its own installer (v4R) or by Office (v4), in either registry view. -->
     <Property Id="VSTORUNTIME" Secure="yes">
@@ -34,7 +34,7 @@
       <RegistrySearch Id="VstoOffice64" Root="HKLM" Key="SOFTWARE\Microsoft\VSTO Runtime Setup\v4" Name="Version" Type="raw" Bitness="always64" />
     </Property>
     <Launch Condition="Installed OR VSTORUNTIME"
-            Message="[ProductName] requires the Visual Studio 2010 Tools for Office Runtime. Run ChemFormatterSetup.exe, which installs it for you." />
+            Message="[ProductName] requires the Visual Studio 2010 Tools for Office Runtime. Run ChemFormatterSetup-[ProductVersion].exe, which installs it for you." />
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="ChemFormatter">
