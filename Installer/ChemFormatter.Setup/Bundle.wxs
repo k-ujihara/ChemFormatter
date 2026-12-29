@@ -27,6 +27,16 @@
     <util:RegistrySearch Id="VstoR64" Variable="VstoR64" Root="HKLM" Bitness="always64"
                          Key="SOFTWARE\Microsoft\VSTO Runtime Setup\v4R" Value="Version" />
 
+    <!--
+      .NET Framework 4.8.1 cannot be installed on Windows before 10 20H2 (build 19042).
+      Condition messages cannot refer to thm.wxl, so there is one condition per language (1041: Japanese).
+      The first one that is false is shown. They are not evaluated on uninstall.
+    -->
+    <bal:Condition Message="[WixBundleName] には、Windows 10 バージョン 20H2 以降、または Windows Server 2022 以降が必要です。この Windows には .NET Framework 4.8.1 をインストールできません。"
+                   Condition="NetFxRelease &gt;= 533320 OR WindowsBuildNumber &gt;= 19042 OR UserUILanguageID &lt;&gt; 1041" />
+    <bal:Condition Message="[WixBundleName] requires Windows 10 version 20H2 or later, or Windows Server 2022 or later. .NET Framework 4.8.1 cannot be installed on this version of Windows."
+                   Condition="NetFxRelease &gt;= 533320 OR WindowsBuildNumber &gt;= 19042" />
+
     <Chain>
       <!-- Prerequisites are downloaded from Microsoft only when they are missing.
            Cache="remove" matters: by default Burn also downloads the packages that are already installed. -->

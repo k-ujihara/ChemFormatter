@@ -4,7 +4,7 @@ ChemFormatter is a chemical formatter add-in for Microsoft Word, Excel, and Powe
 
 ## Install
 
-Requirements: 64-bit Windows and the desktop version of Microsoft Office (64-bit or 32-bit). 32-bit Windows is not supported.
+Requirements: 64-bit Windows 10 version 20H2 or later, Windows 11, or Windows Server 2022 or later, and the desktop version of Microsoft Office (64-bit or 32-bit). Older versions of Windows, such as Windows 10 LTSC 2019 and Windows Server 2019, and 32-bit Windows are not supported.
 
 - Download `ChemFormatterSetup.exe` from https://github.com/k-ujihara/ChemFormatter/releases .
 - Close Word, Excel, and PowerPoint, and run it.
