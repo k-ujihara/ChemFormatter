@@ -31,7 +31,7 @@ This runs the tests and creates the installers in `artifacts`. The version is de
 
 ## How to Use
 
-Select text to format and click one of the below button in ChemFormatter tab within Add-in ribbon.
+Select text to format and click one of the buttons below in the ChemFormatter group on the Add-ins tab of the ribbon.
 
 [Demo Movie for Microsoft Word at YouTube](https://youtu.be/-__dqdZxyFU)
 
