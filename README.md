@@ -1,5 +1,7 @@
 # ChemFormatter
 
+English | [日本語](README.ja.md)
+
 ChemFormatter is a chemical formatter add-in for Microsoft Word, Excel, and PowerPoint. It is implemented using VSTO.
 
 ## Install
