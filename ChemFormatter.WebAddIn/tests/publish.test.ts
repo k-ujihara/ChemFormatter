@@ -24,16 +24,26 @@ test("a published version never changes, and the site gives the latest one", asy
   assert.ok((await read("install.cmd")).includes('"https://k-ujihara.github.io/ChemFormatter/manifest.xml"'));
   assert.ok((await read("index.html")).includes(version));
   assert.ok(!(await read("index.html")).includes("{{"));
+  assert.ok(!(await read("index.html")).includes("Previous versions"));
 
   await writeFile(join(site, version, "taskpane.js"), "published");
   await writeFile(join(site, "index.html"), "old");
+  await rm(join(site, version, "install.cmd")); // 4.0.0 was published without it.
   assert.equal(await publish(site), false);
   assert.equal(await read(`${version}/taskpane.js`), "published");
   assert.notEqual(await read("index.html"), "old");
+  assert.ok((await read(`${version}/install.cmd`)).includes(`"https://k-ujihara.github.io/ChemFormatter/${version}/manifest.xml"`));
 
   // Another version is added beside it.
   assert.equal(await publish(site, "99.0.0"), true);
   assert.equal(await read(`${version}/taskpane.js`), "published");
   assert.ok((await read("manifest.xml")).includes("/ChemFormatter/99.0.0/taskpane.html"));
   assert.ok((await read("99.0.0/taskpane.js")).includes("99.0.0"));
+
+  // The page lists the previous versions, newest first, but not the latest one.
+  await publish(site, "100.0.0");
+  const page = await read("index.html");
+  assert.deepEqual([...page.matchAll(/href="([\d.]+)\/install\.cmd"/g)].map(m => m[1]), ["99.0.0", version]);
+  for (const [, url] of page.matchAll(/href="([\d.]+\/[^"]+)"/g))
+    await readFile(join(site, url!));
 });

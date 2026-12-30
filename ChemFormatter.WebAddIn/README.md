@@ -28,7 +28,7 @@ Open https://k-ujihara.github.io/ChemFormatter/ and use one of these ways.
 - Office on the web: download `manifest.xml` and upload it as described in [Microsoft's documentation](https://learn.microsoft.com/office/dev/add-ins/testing/sideload-office-add-ins-for-testing).
 - For an organization: the administrator adds `manifest.xml` in the Microsoft 365 admin center.
 
-The add-in is not updated automatically. It stays at the installed version until you install it again in the same way.
+The add-in is not updated automatically. It stays at the installed version until you install it again in the same way. The download page lists the previous versions, each with its own `install.cmd`, so that you can go back to one of them.
 
 ### Mac
 
@@ -72,7 +72,7 @@ To remove the add-in, run `npx office-addin-debugging stop dist/manifest.xml`. F
 
 ## Deployment
 
-To publish a new version, raise the version in `Version.cs` and merge it into `master`. `.github/workflows/web-addin.yml` then adds it to GitHub Pages as `https://k-ujihara.github.io/ChemFormatter/<version>/`. Published versions never change. If the version is not raised, only the download page is updated, and the run shows a warning when the add-in has unpublished changes.
+To publish a new version, raise the version in `Version.cs` and merge it into `master`. `.github/workflows/web-addin.yml` then adds it to GitHub Pages as `https://k-ujihara.github.io/ChemFormatter/<version>/`. Published versions never change, and the download page lists them. If the version is not raised, only the download page is updated, and the run shows a warning when the add-in has unpublished changes.
 
 The `gh-pages` branch keeps the files of all versions. Do not delete it, because installed add-ins load their files from there.
 
