@@ -2,12 +2,12 @@
 //
 //   index.html, style.css                     the download page, always updated
 //   manifest.xml, install.cmd, uninstall.cmd  for the latest version
-//   4.0.0/, 4.1.0/, ...                       the files of each version, never changed
+//   4.0.0/, 4.1.0/, ...                       the files of each version, never changed, and its install.cmd
 //
 // The manifest that a user has points to the folder of one version, so the add-in does not change
 // until the user installs a newer one. To publish changes, raise the version in Version.cs.
 import { existsSync } from "node:fs";
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,12 +32,33 @@ export async function publish(site, version = currentVersion) {
     await warnIfChanged(target, version);
   }
 
+  const versions = await getVersions(site);
+  for (const name of versions) {
+    const script = join(site, name, "install.cmd");
+    if (!existsSync(script))
+      await writeFile(script, createInstallScript(`${SITE_URL}${name}/`));
+  }
+
   const latest = /<Version>(\d+\.\d+\.\d+)\.0</.exec(await readFile(join(site, "manifest.xml"), "utf8"))[1];
   const page = await readFile(new URL("site/index.html", root), "utf8");
-  await writeFile(join(site, "index.html"), page.replaceAll("{{VERSION}}", latest));
+  await writeFile(join(site, "index.html"), page
+    .replaceAll("{{VERSION}}", latest)
+    .replace("{{PREVIOUS_VERSIONS}}", createPreviousVersions(versions.filter(name => name !== latest))));
   await cp(new URL("static/style.css", root), join(site, "style.css"));
   return isNew;
 }
+
+/** The published versions, newest first. */
+async function getVersions(site) {
+  const entries = await readdir(site, { withFileTypes: true });
+  return entries.filter(e => e.isDirectory() && /^\d+\.\d+\.\d+$/.test(e.name)).map(e => e.name)
+    .sort((a, b) => b.localeCompare(a, "en", { numeric: true }));
+}
+
+const createPreviousVersions = versions => versions.length === 0 ? "" : `<h2>Previous versions</h2>
+  <p>To go back to a previous version, install it in the same way. On a Mac, use the address of its manifest.xml in the command above.</p>
+  <ul>
+${versions.map(v => `    <li>${v}: <a href="${v}/install.cmd" download="install-${v}.cmd">install.cmd</a>, <a href="${v}/manifest.xml" download="manifest-${v}.xml">manifest.xml</a></li>\n`).join("")}  </ul>`;
 
 async function warnIfChanged(published, version) {
   const folder = await mkdtemp(join(tmpdir(), "chemformatter-"));

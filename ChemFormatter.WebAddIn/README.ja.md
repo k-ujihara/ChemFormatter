@@ -28,7 +28,7 @@ https://k-ujihara.github.io/ChemFormatter/ を開き、次のいずれかの方�
 - Web 版の Office: [Microsoft のドキュメント](https://learn.microsoft.com/ja-jp/office/dev/add-ins/testing/sideload-office-add-ins-for-testing)に従って `manifest.xml` をアップロードします。
 - 組織での配布: 管理者が Microsoft 365 管理センターで `manifest.xml` を追加します。
 
-アドインは自動では更新されません。同じ方法でもう一度インストールするまで、インストールしたときのバージョンのまま動きます。
+アドインは自動では更新されません。同じ方法でもう一度インストールするまで、インストールしたときのバージョンのまま動きます。ダウンロードのページには以前のバージョンの一覧があり、バージョンごとの `install.cmd` で元に戻せます。
 
 ### Mac
 
@@ -72,7 +72,7 @@ npx office-addin-debugging start dist/manifest.xml desktop --app word --no-debug
 
 ## 配布
 
-新しいバージョンを公開するには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/web-addin.yml` が、`https://k-ujihara.github.io/ChemFormatter/<version>/` として GitHub Pages に追加します。公開済みのバージョンは変わりません。バージョンを上げなかった場合は、ダウンロードのページだけを更新し、アドインに公開していない変更があれば実行結果に警告を表示します。
+新しいバージョンを公開するには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/web-addin.yml` が、`https://k-ujihara.github.io/ChemFormatter/<version>/` として GitHub Pages に追加します。公開済みのバージョンは変わらず、ダウンロードのページの一覧に載ります。バージョンを上げなかった場合は、ダウンロードのページだけを更新し、アドインに公開していない変更があれば実行結果に警告を表示します。
 
 `gh-pages` ブランチには、すべてのバージョンのファイルを保管しています。インストール済みのアドインがここのファイルを使うので、削除しないでください。
 
