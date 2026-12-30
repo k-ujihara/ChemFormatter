@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChemFormatter</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="taskpane.js" defer></script>
+</head>
+<body>
+  <main>
+    <button type="button" id="sub-digits" data-action="subDigits"><img src="icons/RDigitChanger-32.png" alt=""><span data-text="TextSubDigitsChange"></span></button>
+    <button type="button" id="chem-formula" data-action="chemFormula"><img src="icons/ChemFormula-32.png" alt=""><span data-text="TextChemFormula"></span></button>
+    <button type="button" id="ion-formula" data-action="ionFormula"><img src="icons/IonFormula-32.png" alt=""><span data-text="TextIonFormula"></span></button>
+    <button type="button" id="chem-name" data-action="chemName"><img src="icons/ChemName-32.png" alt=""><span data-text="TextChemName"></span></button>
+    <button type="button" id="citation" data-action="citation"><img src="icons/Journal-32.png" alt=""><span data-text="TextCitation"></span></button>
+    <button type="button" id="optical-rotation" data-action="opticalRotation"><img src="icons/alphaD-32.png" alt=""><span data-text="TextOpticalRotation"></span></button>
+    <button type="button" id="style-as-char" data-action="styleAsChar"><img src="icons/StyleAsChar-32.png" alt=""><span data-text="TextStyleAsChar"></span></button>
+    <div id="nmr" hidden>
+      <button type="button" data-action="nmr"><img src="icons/NMRSpectrum-32.png" alt=""><span data-text="TextNMRSpec"></span></button>
+      <label><span data-text="TextNMRFormat"></span> <select id="nmr-format"></select></label>
+    </div>
+  </main>
+  <p id="status" role="status"></p>
+  <footer>
+    <p id="version"></p>
+    <p>Copyright © 2004-2026 Kazuya Ujihara</p>
+    <p data-text="TextAboutLicense"></p>
+    <p><a href="https://github.com/k-ujihara/ChemFormatter" target="_blank" rel="noopener">github.com/k-ujihara/ChemFormatter</a></p>
+  </footer>
+</body>
+</html>

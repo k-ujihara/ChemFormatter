@@ -1,0 +1,71 @@
+# ChemFormatter Office Web アドイン
+
+[English](README.md) | 日本語
+
+Office.js で作った ChemFormatter です。VSTO アドインと違い、Windows に加えて Mac と Web 版の Office でも動くように設計しています。リボンに ChemFormatter タブを追加し、同じボタンを作業ウィンドウにも表示します。
+
+> [!NOTE]
+> 自動テストでは、Office の代わりに模擬オブジェクトを使っています。変更したときは、実際の Office でも動作を確認してください。
+
+## VSTO アドインとの違い
+
+| | Web アドイン |
+|---|---|
+| Word | すべての機能があります。小型大文字には WordApiDesktop 1.3 が必要で、使えない環境では文字を小さくします。 |
+| PowerPoint | 同じ機能があります。PowerPointApi 1.8 が必要です。 |
+| Excel | Office.js ではセル内の一部だけに書式を設定できないため、下付きと上付きは `CH₃OH` のような **Unicode の文字** に置き換えます。セルでは斜体、太字、小さい文字は設定せず、その旨を表示します。「文字でスタイル」のボタンはありません。 |
+| Excel のグラフ | グラフのタイトルには対応していません。 |
+| NMR (Word) | 表を文章にするとき、上の段落に続けるのは、選択範囲がその段落から始まる場合だけです。 |
+
+Word では段落ごとに解析します。NMR の書式は VSTO アドインと同じ文書プロパティに保存するので、同じ文書で両方を使えます。
+
+## インストール
+
+https://k-ujihara.github.io/ChemFormatter/ から `manifest.xml` をダウンロードし、次のどちらかの方法で追加します。
+
+- Web 版の Office: [Microsoft のドキュメント](https://learn.microsoft.com/ja-jp/office/dev/add-ins/testing/sideload-office-add-ins-for-testing)に従ってアップロードします。
+- 組織での配布: 管理者が Microsoft 365 管理センターで追加します。
+
+## 開発
+
+この手順は開発用です。公開されたアドインを使うだけなら必要ありません。Node.js 22.18 以降が必要です。Windows PowerShell で `npm` を実行できないときは、コマンドプロンプトを使ってください。
+
+```
+npm install
+npm test
+npm run typecheck
+npm start
+```
+
+`npm start` は `dist` を作成し、https://localhost:3000 で配信します。初回は開発用の証明書を作成し、信頼するかどうかを確認します。証明書を削除するには `npx office-addin-dev-certs uninstall` を実行します。
+
+起動したままにして、別のウィンドウから Word にアドインを追加します。ほかのアプリケーションでは `excel` か `powerpoint` を指定します。
+
+```
+npx office-addin-debugging start dist/manifest.xml desktop --app word --no-debug
+```
+
+アドインを外すには `npx office-addin-debugging stop dist/manifest.xml` を実行します。Web 版の Office では、[Microsoft のドキュメント](https://learn.microsoft.com/ja-jp/office/dev/add-ins/testing/sideload-office-add-ins-for-testing)に従って `dist/manifest.xml` をアップロードします。
+
+## 配布
+
+`master` に変更をマージすると、`.github/workflows/web-addin.yml` が GitHub Pages に公開します。ほかの場所に置く場合は、ファイルを置く場所の HTTPS の URL を指定してビルドします。
+
+```
+ADDIN_URL=https://example.com/chemformatter npm run build
+```
+
+PowerShell では、先に `$env:ADDIN_URL = 'https://example.com/chemformatter'` を実行します。`dist` をその URL にアップロードし、`dist/manifest.xml` を Microsoft 365 管理センターなどから配布します。マニフェストは `npx office-addin-manifest validate dist/manifest.xml` で検証できます。このコマンドは、マニフェストを Microsoft のサービスに送信します。
+
+## 構成
+
+| 場所 | 役割 |
+|---|---|
+| `src/core` | `ChemFormatter.Lib` から移植した解析。Office には依存しません。 |
+| `src/hosts` | 各アプリケーションへの適用 |
+| `src/commands.ts`、`src/taskpane.ts`、`src/message.ts` | リボンのボタン、作業ウィンドウ、メッセージのダイアログ |
+| `scripts` | ビルド、開発用サーバー、マニフェスト、アイコン |
+
+バージョンは `Version.cs` から、ボタンの表示名は `ChemFormatter.Lib/Properties/Resources*.resx` から取得します。解析の規則は C# のコードと共有していないので、変更するときは `ChemFormatter.Lib` と `src/core` の両方を直してください。
+
+Word のアドインでは、文字の位置を番号で指定できません。そのため `src/hosts/word-text.ts` では、文字を検索し、同じ順番で現れたものを使います。出現回数が合わないときは、文書を変更せずに中止します。

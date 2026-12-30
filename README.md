@@ -31,6 +31,8 @@ This runs the tests and creates the installers in `artifacts`. The version is de
 
 For the structure of the code, see [Architecture](docs/ARCHITECTURE.md).
 
+A version for Mac and Office on the web is being developed in [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md).
+
 ## How to Use
 
 Select text to format and click one of the buttons below in the ChemFormatter group on the Add-ins tab of the ribbon.
