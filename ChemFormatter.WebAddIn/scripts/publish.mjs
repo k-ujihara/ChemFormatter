@@ -43,7 +43,7 @@ export async function publish(site, version = currentVersion) {
   const page = await readFile(new URL("site/index.html", root), "utf8");
   await writeFile(join(site, "index.html"), page
     .replaceAll("{{VERSION}}", latest)
-    .replace("{{PREVIOUS_VERSIONS}}", createPreviousVersions(versions.filter(name => name !== latest))));
+    .replace("{{VERSIONS}}", () => versions.map(name => createVersionItem(name, name === latest)).join("\n")));
   await cp(new URL("static/style.css", root), join(site, "style.css"));
   return isNew;
 }
@@ -55,10 +55,16 @@ async function getVersions(site) {
     .sort((a, b) => b.localeCompare(a, "en", { numeric: true }));
 }
 
-const createPreviousVersions = versions => versions.length === 0 ? "" : `<h2>Previous versions</h2>
-  <p>To go back to a previous version, install it in the same way. On a Mac, use the address of its manifest.xml in the command above.</p>
-  <ul>
-${versions.map(v => `    <li>${v}: <a href="${v}/install.cmd" download="install-${v}.cmd">install.cmd</a>, <a href="${v}/manifest.xml" download="manifest-${v}.xml">manifest.xml</a></li>\n`).join("")}  </ul>`;
+const createVersionItem = (version, isLatest) => `    <li>
+      ${version}${isLatest ? " (latest)" : ""}: <a href="${version}/install.cmd" download="install-${version}.cmd">install.cmd</a>, <a href="${version}/manifest.xml" download="manifest-${version}.xml">manifest.xml</a>
+      <details>
+        <summary>Mac command</summary>
+        <pre>for app in Word Excel Powerpoint; do
+  dir="$HOME/Library/Containers/com.microsoft.$app/Data/Documents/wef"
+  mkdir -p "$dir" &amp;&amp; curl -fsSL -o "$dir/chemformatter.xml" ${SITE_URL}${version}/manifest.xml
+done</pre>
+      </details>
+    </li>`;
 
 async function warnIfChanged(published, version) {
   const folder = await mkdtemp(join(tmpdir(), "chemformatter-"));

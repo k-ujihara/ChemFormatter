@@ -28,7 +28,7 @@ https://k-ujihara.github.io/ChemFormatter/ を開き、次のいずれかの方�
 - Web 版の Office: [Microsoft のドキュメント](https://learn.microsoft.com/ja-jp/office/dev/add-ins/testing/sideload-office-add-ins-for-testing)に従って `manifest.xml` をアップロードします。
 - 組織での配布: 管理者が Microsoft 365 管理センターで `manifest.xml` を追加します。
 
-アドインは自動では更新されません。同じ方法でもう一度インストールするまで、インストールしたときのバージョンのまま動きます。ダウンロードのページには以前のバージョンの一覧があり、バージョンごとの `install.cmd` で元に戻せます。
+アドインは自動では更新されません。同じ方法でもう一度インストールするまで、インストールしたときのバージョンのまま動きます。古いバージョンを入れるには、ダウンロードのページの [Versions](https://k-ujihara.github.io/ChemFormatter/#versions) にある、そのバージョンの `install.cmd` または Mac 用のコマンドを使います。
 
 ### Mac
 

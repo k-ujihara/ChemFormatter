@@ -34,6 +34,11 @@ msiexec /i ChemFormatter-<version>.msi /qn ADDLOCAL=Main,Word,Excel
 
 Open https://k-ujihara.github.io/ChemFormatter/ and follow the instructions for your computer. For the differences from the VSTO add-in and for development, see [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md).
 
+### Older versions
+
+- VSTO add-in: uninstall the installed version in Windows Settings, and then download the installer of the older version from [Releases](https://github.com/k-ujihara/ChemFormatter/releases).
+- Web add-in: choose the version in [Versions](https://k-ujihara.github.io/ChemFormatter/#versions) on the web page. You do not need to remove the installed version first.
+
 ## Build
 
 Visual Studio 2022 or later with the "Office/SharePoint development" workload and the .NET SDK are required.
