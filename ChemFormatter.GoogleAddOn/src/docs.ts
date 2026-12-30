@@ -1,10 +1,15 @@
-import type { Analyzer, Command } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
+import { nextScript } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
+import type { Analyzer, Command, Script } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
+import { style, unstyle } from "../../ChemFormatter.WebAddIn/src/core/scripts.ts";
 
-type Text = GoogleAppsScript.Document.Text;
+export type Text = GoogleAppsScript.Document.Text;
 type Element = GoogleAppsScript.Document.Element;
 
 /** A part of a text element. Positions of commands count from start. */
-interface Part { text: Text; start: number; content: string }
+export interface Part { text: Text; start: number; content: string }
+
+/** The formatting of a character. */
+export interface Style { attributes: object; alignment: GoogleAppsScript.Document.TextAlignment | null }
 
 /** The font size of new documents, for text whose size cannot be read. */
 const DEFAULT_FONT_SIZE = 11;
@@ -25,7 +30,7 @@ export function format(analyze: Analyzer): "done" | "noSelection" | "nothingFoun
   return "done";
 }
 
-function selectedParts(): Part[] {
+export function selectedParts(): Part[] {
   const selection = DocumentApp.getActiveDocument().getSelection();
   if (!selection)
     return [];
@@ -53,7 +58,7 @@ function textsIn(element: Element): Text[] {
   return texts;
 }
 
-function apply({ text, start: offset }: Part, command: Command): void {
+function apply({ text, start: offset, content }: Part, command: Command): void {
   const start = offset + command.start;
   const end = start + command.length - 1; // inclusive
   switch (command.kind) {
@@ -68,26 +73,62 @@ function apply({ text, start: offset }: Part, command: Command): void {
       text.setFontSize(start, end, fontSizeAt(text, start) * 0.8);
       break;
     case "subscript":
-      text.setTextAlignment(start, end, DocumentApp.TextAlignment.SUBSCRIPT);
-      break;
     case "superscript":
-      text.setTextAlignment(start, end, DocumentApp.TextAlignment.SUPERSCRIPT);
+      setScript(text, start, end, command.kind);
       break;
-    case "replace": {
-      const attributes = text.getAttributes(start);
-      const alignment = text.getTextAlignment(start);
-      // Inserted first, because a text element must not become empty.
-      text.insertText(end + 1, command.text);
-      text.deleteText(start, end);
-      const newEnd = start + command.text.length - 1;
-      text.setAttributes(start, newEnd, attributes);
-      if (alignment)
-        text.setTextAlignment(start, newEnd, alignment);
+    case "changeScript":
+      setScript(text, start, end, nextScript(scriptAt(text, start)));
+      break;
+    case "replace":
+      replace(text, start, end, command.text);
+      break;
+    case "styleByChar": {
+      const script = scriptAt(text, start);
+      const char = script === "normal" ? undefined : style(content[command.start]!, script);
+      if (char !== undefined) {
+        replace(text, start, end, char);
+        setScript(text, start, end, "normal");
+      }
       break;
     }
-    default:
-      throw new Error(`Not supported in Google Docs yet: ${command.kind}`);
+    case "unstyleByChar": {
+      const plain = unstyle(content[command.start]!);
+      replace(text, start, end, plain.char);
+      setScript(text, start, end, plain.script);
+      break;
+    }
   }
+}
+
+function scriptAt(text: Text, offset: number): Script {
+  switch (text.getTextAlignment(offset)) {
+    case DocumentApp.TextAlignment.SUBSCRIPT: return "subscript";
+    case DocumentApp.TextAlignment.SUPERSCRIPT: return "superscript";
+    default: return "normal";
+  }
+}
+
+function setScript(text: Text, start: number, end: number, script: Script): void {
+  const { NORMAL, SUBSCRIPT, SUPERSCRIPT } = DocumentApp.TextAlignment;
+  text.setTextAlignment(start, end, { normal: NORMAL, subscript: SUBSCRIPT, superscript: SUPERSCRIPT }[script]);
+}
+
+/** Replaces characters with as many others, and keeps the formatting of the first one. */
+function replace(text: Text, start: number, end: number, replacement: string): void {
+  const style = copyStyle(text, start);
+  // Inserted first, because a text element must not become empty.
+  text.insertText(end + 1, replacement);
+  text.deleteText(start, end);
+  pasteStyle(text, start, end, style);
+}
+
+export const copyStyle = (text: Text, offset: number): Style =>
+  ({ attributes: text.getAttributes(offset), alignment: text.getTextAlignment(offset) });
+
+export function pasteStyle(text: Text, start: number, end: number, { attributes, alignment }: Style): void {
+  text.setAttributes(start, end, attributes);
+  if (alignment)
+    text.setTextAlignment(start, end, alignment);
 }
 
 function fontSizeAt(text: Text, offset: number): number {

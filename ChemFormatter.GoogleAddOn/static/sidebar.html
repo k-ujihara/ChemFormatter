@@ -10,23 +10,32 @@
     <? for (const [name, label] of buttons) { ?>
     <p><button data-feature="<?= name ?>"><?= label ?></button></p>
     <? } ?>
+    <p>
+      <label for="nmr-format"><?= nmrFormat ?></label>
+      <select id="nmr-format">
+        <? for (const label of nmrFormats) { ?>
+        <option<? if (label === currentNmrFormat) { ?> selected<? } ?>><?= label ?></option>
+        <? } ?>
+      </select>
+    </p>
     <p id="status" role="status" data-working="<?= working ?>"></p>
   </div>
   <script>
     const status = document.getElementById("status");
-    const buttons = document.querySelectorAll("button");
+    const nmrFormat = document.getElementById("nmr-format");
+    const controls = document.querySelectorAll("button, select");
     function finish(text) {
-      status.textContent = text;
-      buttons.forEach(button => { button.disabled = false; });
+      status.textContent = text || "";
+      controls.forEach(control => { control.disabled = false; });
     }
-    buttons.forEach(button => button.addEventListener("click", () => {
-      buttons.forEach(b => { b.disabled = true; });
-      status.textContent = status.dataset.working;
-      google.script.run
-        .withSuccessHandler(finish)
-        .withFailureHandler(error => finish(error.message))
-        .runFromSidebar(button.dataset.feature);
-    }));
+    function start(text) {
+      controls.forEach(control => { control.disabled = true; });
+      status.textContent = text;
+      return google.script.run.withSuccessHandler(finish).withFailureHandler(error => finish(error.message));
+    }
+    document.querySelectorAll("button").forEach(button =>
+      button.addEventListener("click", () => start(status.dataset.working).runFromSidebar(button.dataset.feature)));
+    nmrFormat.addEventListener("change", () => start("").setNmrFormat(nmrFormat.value));
   </script>
 </body>
 </html>

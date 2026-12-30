@@ -81,3 +81,34 @@ test("tells when there is nothing to do", () => {
   install([whole(new FakeText("abc"))]);
   assert.equal(format(FEATURES.chemFormula), "nothingFound");
 });
+
+test("sub-digits cycle", () => {
+  const text = new FakeText("R1-3");
+  install([whole(text)]);
+  for (const expected of ["R<sub>1-3</sub>", "R<sup>1-3</sup>", "R1-3"]) {
+    format(FEATURES.subDigits);
+    assert.equal(String(text), expected);
+  }
+});
+
+test("journal references and optical rotations", () => {
+  const reference = new FakeText("J. Am. Chem. Soc. 2017, 123, 1-10.");
+  install([whole(reference)]);
+  format(FEATURES.citation);
+  assert.equal(String(reference), "<i>J. Am. Chem. Soc.</i> <b>2017</b>, <i>123</i>, 1-10.");
+
+  const rotation = new FakeText("[a]D20 +25.5 (c 1.5)");
+  install([whole(rotation)]);
+  format(FEATURES.opticalRotation);
+  assert.equal(String(rotation), "[α]<sub>D</sub><sup>20</sup> +25.5 (<i>c</i> 1.5)");
+});
+
+test("style as characters and back", () => {
+  const text = new FakeText("SO42-");
+  install([whole(text)]);
+  format(FEATURES.ionFormula);
+  format(FEATURES.styleAsChar);
+  assert.equal(String(text), "SO₄²⁻");
+  format(FEATURES.styleAsChar);
+  assert.equal(String(text), "SO<sub>4</sub><sup>2-</sup>");
+});

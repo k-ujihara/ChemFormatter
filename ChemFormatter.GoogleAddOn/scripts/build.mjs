@@ -8,8 +8,10 @@ const path = name => fileURLToPath(new URL(name, root));
 
 // Apps Script finds functions only when they are declared at the top level.
 const FUNCTIONS = {
-  onOpen: "", onInstall: "", chemFormula: "", ionFormula: "", chemName: "",
-  showSidebar: "", runFromSidebar: "name", checkRuntime: "",
+  onOpen: "", onInstall: "",
+  subDigits: "", chemFormula: "", ionFormula: "", chemName: "", citation: "", opticalRotation: "", styleAsChar: "", nmr: "",
+  nmrFormatIPJC: "", nmrFormatPJIC: "", nmrFormatPlainIPJC: "", nmrFormatPlainPJIC: "",
+  showSidebar: "", runFromSidebar: "name", setNmrFormat: "label", checkRuntime: "",
 };
 
 await rm(path("dist"), { recursive: true, force: true });
