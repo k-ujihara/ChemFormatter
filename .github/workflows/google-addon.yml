@@ -1,0 +1,31 @@
+# Tests the Google Docs prototype. It uses the analysis code of the web add-in, so changes there are tested too.
+name: Google Docs add-on
+
+on:
+  push:
+    branches: [master]
+    paths: &paths
+      - ChemFormatter.GoogleAddOn/**
+      - ChemFormatter.WebAddIn/src/core/**
+      - .github/workflows/google-addon.yml
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ChemFormatter.GoogleAddOn
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test

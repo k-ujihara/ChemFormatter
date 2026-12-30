@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <link rel="stylesheet" href="https://ssl.gstatic.com/docs/script/css/add-ons1.css">
+</head>
+<body>
+  <div class="sidebar">
+    <p><?= instruction ?></p>
+    <? for (const [name, label] of buttons) { ?>
+    <p><button data-feature="<?= name ?>"><?= label ?></button></p>
+    <? } ?>
+    <p>
+      <label for="nmr-format"><?= nmrFormat ?></label>
+      <select id="nmr-format">
+        <? for (const label of nmrFormats) { ?>
+        <option<? if (label === currentNmrFormat) { ?> selected<? } ?>><?= label ?></option>
+        <? } ?>
+      </select>
+    </p>
+    <p id="status" role="status" data-working="<?= working ?>"></p>
+  </div>
+  <script>
+    const status = document.getElementById("status");
+    const nmrFormat = document.getElementById("nmr-format");
+    const controls = document.querySelectorAll("button, select");
+    function finish(text) {
+      status.textContent = text || "";
+      controls.forEach(control => { control.disabled = false; });
+    }
+    function start(text) {
+      controls.forEach(control => { control.disabled = true; });
+      status.textContent = text;
+      return google.script.run.withSuccessHandler(finish).withFailureHandler(error => finish(error.message));
+    }
+    document.querySelectorAll("button").forEach(button =>
+      button.addEventListener("click", () => start(status.dataset.working).runFromSidebar(button.dataset.feature)));
+    nmrFormat.addEventListener("change", () => start("").setNmrFormat(nmrFormat.value));
+  </script>
+</body>
+</html>
