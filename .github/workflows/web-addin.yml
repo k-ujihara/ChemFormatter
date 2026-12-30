@@ -1,6 +1,7 @@
 # Tests the web add-in, and publishes it to GitHub Pages from master.
 #
-# A version is published once, when Version.cs is raised, and never changes after that. The gh-pages
+# A version is published once, when Version.cs is raised, and never changes after that, unless
+# this workflow is run by hand with "replace". The gh-pages
 # branch keeps the files of all versions. Do not delete it: installed add-ins load their files from there.
 # Settings > Pages > Source must be "GitHub Actions".
 name: Web add-in
@@ -16,6 +17,11 @@ on:
   pull_request:
     paths: *paths
   workflow_dispatch:
+    inputs:
+      replace:
+        description: Publish the current version again, replacing its files
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -68,7 +74,7 @@ jobs:
             git -C "$RUNNER_TEMP/site" checkout --orphan gh-pages
             git -C "$RUNNER_TEMP/site" rm -rfq .
           fi
-      - run: node scripts/publish.mjs "$RUNNER_TEMP/site"
+      - run: node scripts/publish.mjs "$RUNNER_TEMP/site" ${{ inputs.replace && '--replace' || '' }}
       - name: Keep the published versions
         run: |
           cd "$RUNNER_TEMP/site"

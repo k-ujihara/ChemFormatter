@@ -270,9 +270,10 @@ The two share only `Version.cs`, the button labels in `Resources*.resx`, and the
 ### Differences in application
 
 - **Word**: Office.js cannot address text by position. `word-text.ts` searches for a character and takes the occurrence with the same number. If the numbers of occurrences do not match, it stops without formatting. Each paragraph is analyzed separately.
-- **Excel**: Office.js cannot format a part of a cell. `src/core/unicode.ts` replaces subscripts and superscripts with Unicode characters. Italic and bold are not applied in cells, and a message says so.
+- **Excel**: Office.js cannot format a part of a cell. `src/core/unicode.ts` replaces subscripts and superscripts with Unicode characters. Italic and bold are not applied in cells.
 - **PowerPoint**: `getSubstring` addresses text by position, as in the VSTO add-in.
 - **NMR**: instead of a list of editing commands, `src/core/nmr.ts` returns the converted text and the positions of the parts to copy with their formatting.
+- **Messages**: when a ribbon button cannot format the text, it shows the reason in a dialog only if the user turned this on in the task pane. The default is off. `src/settings.ts` saves the setting in `localStorage`, which the task pane and the page of the ribbon buttons share.
 
 ### Publishing
 
@@ -287,7 +288,7 @@ flowchart LR
     B --> G["GitHub Pages"]
 ```
 
-Each version has its own URL, such as `https://k-ujihara.github.io/ChemFormatter/4.0.0/`, and its files never change. `manifest.xml` tells Office the buttons and the URLs of the pages of one version, so an installed add-in stays at that version until the user installs it again. Only Office.js itself, which is loaded from Microsoft, is updated independently.
+Each version has its own URL, such as `https://k-ujihara.github.io/ChemFormatter/4.0.0/`, and its files do not change unless the workflow is run by hand to replace them. `manifest.xml` tells Office the buttons and the URLs of the pages of one version, so an installed add-in stays at that version until the user installs it again. Only Office.js itself, which is loaded from Microsoft, is updated independently.
 
 The `gh-pages` branch keeps the files of all versions. If it is deleted, add-ins of older versions stop working at the next deployment. For development and installation, see [ChemFormatter.WebAddIn](../ChemFormatter.WebAddIn/README.md).
 

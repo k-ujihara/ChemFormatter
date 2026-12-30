@@ -13,11 +13,15 @@ A version of ChemFormatter built with Office.js. Unlike the VSTO add-ins, it is 
 |---|---|
 | Word | All features. "Small capitals" need WordApiDesktop 1.3; elsewhere the letter is made smaller. |
 | PowerPoint | The same features. Requires PowerPointApi 1.8. |
-| Excel | Subscripts and superscripts become **Unicode characters**, such as `CH₃OH`, because Office.js cannot format a part of a cell. Italic, bold, and small letters are not applied in cells, and a message says so. There is no "Style as char" button. |
+| Excel | Subscripts and superscripts become **Unicode characters**, such as `CH₃OH`, because Office.js cannot format a part of a cell. Italic, bold, and small letters are not applied in cells. A [message](#messages) says so. There is no "Style as char" button. |
 | Excel charts | Chart titles are not supported. |
 | NMR (Word) | A table converted to text continues the paragraph above only when the selection starts in that paragraph. |
 
 Word paragraphs are analyzed one at a time. The NMR format is saved in the same document property as in the VSTO add-in, so both can be used with the same document.
+
+## Messages
+
+When a ribbon button cannot format the text, nothing is shown by default. To show the reason in a dialog, open the task pane with the ChemFormatter button and turn on the setting there. The setting is saved on each computer, and may be separate for Word, Excel, and PowerPoint. The buttons in the task pane always show the result in the task pane.
 
 ## Install
 
@@ -72,7 +76,15 @@ To remove the add-in, run `npx office-addin-debugging stop dist/manifest.xml`. F
 
 ## Deployment
 
-To publish a new version, raise the version in `Version.cs` and merge it into `master`. `.github/workflows/web-addin.yml` then adds it to GitHub Pages as `https://k-ujihara.github.io/ChemFormatter/<version>/`. Published versions never change, and the download page lists them. If the version is not raised, only the download page is updated, and the run shows a warning when the add-in has unpublished changes.
+To publish a new version, raise the version in `Version.cs` and merge it into `master`. `.github/workflows/web-addin.yml` then adds it to GitHub Pages as `https://k-ujihara.github.io/ChemFormatter/<version>/`. Merging does not change versions that are already published. The download page lists all versions. If the version is not raised, only the download page is updated, and the run shows a warning when the add-in has unpublished changes.
+
+To publish changes with the same version number:
+
+1. Merge the changes into `master` without changing `Version.cs`.
+2. On GitHub, open Actions > Web add-in and click "Run workflow".
+3. Select the `master` branch, turn on "Publish the current version again, replacing its files", and click "Run workflow".
+
+This replaces the files of the current version. Installed add-ins of that version use the new files without being installed again.
 
 The `gh-pages` branch keeps the files of all versions. Do not delete it, because installed add-ins load their files from there.
 
@@ -91,6 +103,7 @@ In PowerShell, run `$env:ADDIN_URL = 'https://example.com/chemformatter'` first.
 | `src/core` | Analysis, ported from `ChemFormatter.Lib`. Independent of Office. |
 | `src/hosts` | Applies the results in each application |
 | `src/commands.ts`, `src/taskpane.ts`, `src/message.ts` | Ribbon buttons, task pane, and message dialog |
+| `src/settings.ts` | Settings of the user |
 | `site` | Download page |
 | `scripts` | Build, publishing, development server, manifest, and icons |
 

@@ -2,6 +2,7 @@ import { NMR_FORMATS, nmrFormatFromLabel } from "./core/nmr.ts";
 import { getNmrFormat, setNmrFormat } from "./hosts/word.ts";
 import { attempt, runAction } from "./run.ts";
 import type { ActionName } from "./run.ts";
+import { getShowDialog, setShowDialog } from "./settings.ts";
 import { message, shared, version } from "./strings.ts";
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -16,6 +17,17 @@ void Office.onReady(async ({ host }) => {
     label.textContent = shared(label.dataset["text"]!, locale);
   element("version").textContent = `ChemFormatter ${version}`;
   status.textContent = message("instruction", locale);
+
+  const showDialog = element<HTMLInputElement>("show-dialog");
+  element("settings-label").textContent = message("settings", locale);
+  element("show-dialog-label").textContent = message("showDialog", locale);
+  showDialog.checked = getShowDialog();
+  showDialog.addEventListener("change", () => {
+    if (setShowDialog(showDialog.checked))
+      return;
+    showDialog.checked = getShowDialog();
+    status.textContent = message("settingNotSaved", locale);
+  });
 
   const isWord = host === Office.HostType.Word;
   element("nmr").hidden = !isWord;
