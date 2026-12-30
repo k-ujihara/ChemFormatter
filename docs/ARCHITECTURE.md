@@ -1,8 +1,8 @@
 # ChemFormatter Architecture
 
-ChemFormatter consists of three VSTO add-ins, for Word, Excel, and PowerPoint, and a library that they share. This document describes the overall structure for people who change the code. For usage, see [README.md](../README.md).
+ChemFormatter has two implementations: three VSTO add-ins for Word, Excel, and PowerPoint with a library that they share, and a web add-in written in TypeScript. This document describes the overall structure for people who change the code. For usage, see [README.md](../README.md).
 
-There is also a web add-in, a separate implementation in TypeScript. Up to "Build and installers", this document is about the VSTO add-ins. See [Web add-in](#web-add-in) for the other.
+The sections up to "Build and installers" are about the VSTO add-ins. The web add-in has the same basic idea and is described in [Web add-in](#web-add-in).
 
 ## Basic idea
 
@@ -11,7 +11,7 @@ Formatting is split into two stages.
 1. **Analysis**: examines a string and makes a list of commands, such as "make this many characters from this position subscript". It does not depend on Office.
 2. **Application**: applies the commands to the document through the API of each Office application.
 
-The chemical rules are written only once, in the shared library, and the differences between the applications stay on the application side. Because analysis works on plain strings, it can be tested without Office.
+For the three VSTO add-ins, the chemical rules are written only once, in the shared library, and the differences between the applications stay on the application side. Because analysis works on plain strings, it can be tested without Office.
 
 ```mermaid
 flowchart LR
@@ -58,7 +58,7 @@ flowchart TB
 | `Installer/ChemFormatter.Msi` | MSI package (WiX) |
 | `Installer/ChemFormatter.Setup` | Setup program that also installs the prerequisite runtimes (WiX Burn) |
 | `Ribbon.ttinclude` | T4 template of the ribbon, shared by the three add-ins |
-| `Version.cs` | The only place where the version is defined |
+| `Version.cs` | The only place where the version is defined, including that of the web add-in |
 | `ChemFormatter.WebAddIn` | Web add-in (Office.js). Not part of the solution. |
 
 Everything except the web add-in targets .NET Framework 4.8.1.
@@ -299,6 +299,6 @@ The `gh-pages` branch keeps the files of all versions. If it is deleted, add-ins
 4. Add an icon to `ChemFormatter.Lib/Resources` and texts to `Resources.resx` and `Resources.ja.resx`, and expose them in `CommonResourceManager`.
 5. Add the button to `Ribbon.ttinclude` and each `Ribbon.tt`, and regenerate `Ribbon.cs`.
 6. Add a click handler to each `ThisAddIn.cs` that passes the analysis function to `Fire`.
-7. For the web add-in, port the analysis to `src/core/analyzers.ts`, add it to `src/core/features.ts`, and add a button to `scripts/manifest.mjs` and `static/taskpane.html`. Add the icon to `scripts/New-Icons.ps1` and run it.
+7. For the web add-in, port the analysis to `src/core/analyzers.ts`, add it to `src/core/features.ts`, and add a button to `scripts/manifest.mjs` and `static/taskpane.html`. Add the icon to `scripts/New-Icons.ps1` and run it. The feature reaches users only after the version in `Version.cs` is raised and they install the add-in again.
 
 The applying classes and the ribbon of the VSTO add-ins have no automated tests, and the web add-in is tested with simulated Office objects, so check them in the actual Office applications.

@@ -1,8 +1,8 @@
 # ChemFormatter のアーキテクチャー
 
-ChemFormatter は、Word、Excel、PowerPoint 用の 3 つの VSTO アドインと、それらが共有するライブラリーで構成しています。この文書は、コードを変更する人に向けて全体の構造を説明します。使い方は [README.ja.md](../README.ja.md) を参照してください。
+ChemFormatter には 2 つの実装があります。Word、Excel、PowerPoint 用の 3 つの VSTO アドインとその共有ライブラリー、そして TypeScript で書いた Web アドインです。この文書は、コードを変更する人に向けて全体の構造を説明します。使い方は [README.ja.md](../README.ja.md) を参照してください。
 
-このほかに、TypeScript で別に実装した Web アドインがあります。「ビルドとインストーラー」までは VSTO アドインの説明です。Web アドインは「[Web アドイン](#web-アドイン)」で説明します。
+「ビルドとインストーラー」までは VSTO アドインの説明です。Web アドインも基本の考え方は同じで、「[Web アドイン](#web-アドイン)」で説明します。
 
 ## 基本の考え方
 
@@ -11,7 +11,7 @@ ChemFormatter は、Word、Excel、PowerPoint 用の 3 つの VSTO アドイン�
 1. **解析**: 文字列を調べ、「何文字目から何文字を下付きにする」といったコマンドの列を作ります。Office には依存しません。
 2. **適用**: コマンドの列を、各 Office アプリケーションの API で文書に反映します。
 
-化学の規則は共有ライブラリーに一度だけ書き、アプリケーションごとの違いは適用側に閉じ込めています。解析は文字列だけで動くため、Office がなくてもテストできます。
+3 つの VSTO アドインでは、化学の規則は共有ライブラリーに一度だけ書き、アプリケーションごとの違いは適用側に閉じ込めています。解析は文字列だけで動くため、Office がなくてもテストできます。
 
 ```mermaid
 flowchart LR
@@ -58,7 +58,7 @@ flowchart TB
 | `Installer/ChemFormatter.Msi` | MSI パッケージ (WiX) |
 | `Installer/ChemFormatter.Setup` | 前提ランタイムも導入するセットアップ (WiX Burn) |
 | `Ribbon.ttinclude` | 3 つのアドインで共有するリボンの T4 テンプレート |
-| `Version.cs` | バージョンを定義する唯一の場所 |
+| `Version.cs` | Web アドインも含めて、バージョンを定義する唯一の場所 |
 | `ChemFormatter.WebAddIn` | Web アドイン (Office.js)。ソリューションには含まれません。 |
 
 対象フレームワークは、Web アドインを除いてすべて .NET Framework 4.8.1 です。
@@ -299,6 +299,6 @@ flowchart LR
 4. アイコンを `ChemFormatter.Lib/Resources` に、文字列を `Resources.resx` と `Resources.ja.resx` に追加し、`CommonResourceManager` から参照できるようにします。
 5. `Ribbon.ttinclude` と各 `Ribbon.tt` にボタンを追加し、`Ribbon.cs` を再生成します。
 6. 各 `ThisAddIn.cs` にクリック時の処理を追加し、`Fire` に解析関数を渡します。
-7. Web アドインでは、解析を `src/core/analyzers.ts` に移植して `src/core/features.ts` に登録し、`scripts/manifest.mjs` と `static/taskpane.html` にボタンを追加します。アイコンは `scripts/New-Icons.ps1` に追加して実行します。
+7. Web アドインでは、解析を `src/core/analyzers.ts` に移植して `src/core/features.ts` に登録し、`scripts/manifest.mjs` と `static/taskpane.html` にボタンを追加します。アイコンは `scripts/New-Icons.ps1` に追加して実行します。利用者が新しい機能を使えるのは、`Version.cs` のバージョンを上げて公開し、利用者がアドインを入れ直した後です。
 
 VSTO アドインの適用クラスとリボンには自動テストがなく、Web アドインのテストは模擬オブジェクトを使っています。実際の Office で動作を確認してください。
