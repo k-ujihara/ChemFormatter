@@ -29,6 +29,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 テストを実行し、`artifacts` にインストーラーを作成します。バージョンは `Version.cs` で定義しています。VSTO マニフェストには、最初のビルドで作成する自己署名証明書で署名します。自分の証明書を使うには `-CertificateThumbprint` を指定します。インストーラー自体には署名しません。
 
+コードの構造は[アーキテクチャーの説明](docs/ARCHITECTURE.ja.md)を参照してください。
+
 ## 使い方
 
 書式を整える文字列を選択し、リボンの「アドイン」タブにある ChemFormatter グループのボタンをクリックします。
