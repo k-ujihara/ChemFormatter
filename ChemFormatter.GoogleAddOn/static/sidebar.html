@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <link rel="stylesheet" href="https://ssl.gstatic.com/docs/script/css/add-ons1.css">
+</head>
+<body>
+  <div class="sidebar">
+    <p><?= instruction ?></p>
+    <? for (const [name, label] of buttons) { ?>
+    <p><button data-feature="<?= name ?>"><?= label ?></button></p>
+    <? } ?>
+    <p id="status" role="status" data-working="<?= working ?>"></p>
+  </div>
+  <script>
+    const status = document.getElementById("status");
+    const buttons = document.querySelectorAll("button");
+    function finish(text) {
+      status.textContent = text;
+      buttons.forEach(button => { button.disabled = false; });
+    }
+    buttons.forEach(button => button.addEventListener("click", () => {
+      buttons.forEach(b => { b.disabled = true; });
+      status.textContent = status.dataset.working;
+      google.script.run
+        .withSuccessHandler(finish)
+        .withFailureHandler(error => finish(error.message))
+        .runFromSidebar(button.dataset.feature);
+    }));
+  </script>
+</body>
+</html>

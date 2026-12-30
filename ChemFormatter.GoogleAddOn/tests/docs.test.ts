@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { format } from "../src/docs.ts";
+import { FakeContainer, FakeText, image, install, partial, whole } from "./fake-docs.ts";
+
+test("formats whole paragraphs", () => {
+  const texts = [new FakeText("3 CH3OH 3"), new FakeText("t-BuOH")];
+  install(texts.map(t => whole(new FakeContainer("PARAGRAPH", [t]))));
+  assert.equal(format(FEATURES.chemFormula), "done");
+  assert.deepEqual(texts.map(String), ["3 CH<sub>3</sub>OH 3", "<i>t</i>-BuOH"]);
+});
+
+test("formats only the selected part", () => {
+  const text = new FakeText("CH3 CH3 CH3");
+  install([partial(text, 4, 6)]);
+  format(FEATURES.chemFormula);
+  assert.equal(String(text), "CH3 CH<sub>3</sub> CH3");
+});
+
+test("finds text in tables and between images", () => {
+  const [a, b, c] = [new FakeText("CH3"), new FakeText("CH4"), new FakeText("NH3")];
+  const cell = new FakeContainer("TABLE_CELL", [new FakeContainer("PARAGRAPH", [a])]);
+  install([
+    whole(new FakeContainer("TABLE", [new FakeContainer("TABLE_ROW", [cell])])),
+    whole(new FakeContainer("LIST_ITEM", [b, image, c])),
+    whole(image),
+  ]);
+  format(FEATURES.chemFormula);
+  assert.deepEqual([a, b, c].map(String), ["CH<sub>3</sub>", "CH<sub>4</sub>", "NH<sub>3</sub>"]);
+});
+
+test("superscript replaces subscript in ions", () => {
+  const text = new FakeText("Ca2+ + SO42- → CaSO4");
+  install([partial(text, 0, text.chars.length - 1)]);
+  format(FEATURES.ionFormula);
+  assert.equal(String(text), "Ca<sup>2+</sup> + SO<sub>4</sub><sup>2-</sup> → CaSO<sub>4</sub>");
+});
+
+test("chemical names", () => {
+  const text = new FakeText("(2E,4Z)-N,N-x");
+  install([whole(text)]);
+  format(FEATURES.chemName);
+  assert.equal(String(text), "(2<i>E</i>,4<i>Z</i>)-<i>N</i>,<i>N</i>-x");
+});
+
+test("replaced characters keep their formatting", () => {
+  const text = new FakeText("HC#CCH3");
+  Object.assign(text.chars[2]!, { color: "red", size: 20, align: "SUPERSCRIPT" });
+  install([whole(text)]);
+  format(FEATURES.chemFormula);
+  assert.equal(String(text), "HC<sup>≡</sup>CCH<sub>3</sub>");
+  assert.equal(text.chars[2]!.color, "red");
+  assert.equal(text.chars[2]!.size, 20);
+
+  const alone = new FakeText("#");
+  install([whole(alone)]);
+  format(FEATURES.chemFormula);
+  assert.equal(String(alone), "≡");
+});
+
+test("small capitals are made smaller, also when the size comes from the style", () => {
+  const sizeOf = (own: number | null, heading: string, sizes: Record<string, number>) => {
+    const text = new FakeText("L-Ala", own);
+    install([whole(new FakeContainer("PARAGRAPH", [text], heading))], sizes);
+    format(FEATURES.chemName);
+    assert.equal(text.chars[1]!.size, own);
+    return text.chars[0]!.size;
+  };
+  assert.equal(sizeOf(10, "NORMAL", {}), 8);
+  assert.equal(sizeOf(null, "HEADING1", { HEADING1: 20, NORMAL: 10 }), 16);
+  assert.equal(sizeOf(null, "HEADING1", { NORMAL: 10 }), 8);
+  assert.equal(sizeOf(null, "NORMAL", {}), 11 * 0.8);
+});
+
+test("tells when there is nothing to do", () => {
+  install(null);
+  assert.equal(format(FEATURES.chemFormula), "noSelection");
+  install([whole(image)]);
+  assert.equal(format(FEATURES.chemFormula), "noSelection");
+  install([whole(new FakeText("abc"))]);
+  assert.equal(format(FEATURES.chemFormula), "nothingFound");
+});

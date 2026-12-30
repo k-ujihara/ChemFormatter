@@ -1,0 +1,20 @@
+{
+  "name": "chemformatter-google-addon",
+  "private": true,
+  "description": "Prototype of ChemFormatter for Google Docs",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/google-apps-script": "^2.0.19",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
