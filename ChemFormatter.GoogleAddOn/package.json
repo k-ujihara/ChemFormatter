@@ -9,10 +9,12 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "push": "npm run build && clasp push --force",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/*.test.ts\""
   },
   "devDependencies": {
+    "@google/clasp": "^3.4.1",
     "@types/google-apps-script": "^2.0.19",
     "esbuild": "^0.28.2",
     "typescript": "^7.1.2"
