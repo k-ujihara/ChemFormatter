@@ -5,7 +5,7 @@ English | [日本語](README.ja.md)
 A prototype of ChemFormatter built with Google Apps Script. It has three features: Chem Formula, Ion Formula, and Chem Name.
 
 > [!NOTE]
-> The automated tests use simulated Google Docs objects. It has not been tried in the actual Google Docs yet.
+> The automated tests use simulated Google Docs objects. It also works in the actual Google Docs, but check changes there too.
 
 ## Try it
 
