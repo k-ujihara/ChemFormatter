@@ -23,14 +23,16 @@ Word では段落ごとに解析します。NMR の書式は VSTO アドイン�
 
 https://k-ujihara.github.io/ChemFormatter/ を開き、次のいずれかの方法で追加します。
 
-- Windows: `install.cmd` をダウンロードし、ダブルクリックします。`manifest.xml` を `%LOCALAPPDATA%\ChemFormatter` に保存し、現在のユーザーに登録します。管理者権限は不要です。ボタンが追加・変更されたときは、もう一度実行してください。アドインを外すには `uninstall.cmd` を使います。
+- Windows: `install.cmd` をダウンロードし、ダブルクリックします。`manifest.xml` を `%LOCALAPPDATA%\ChemFormatter` に保存し、現在のユーザーに登録します。管理者権限は不要です。アドインを外すには `uninstall.cmd` を使います。
 - Mac: [下のコマンド](#mac)を使います。
 - Web 版の Office: [Microsoft のドキュメント](https://learn.microsoft.com/ja-jp/office/dev/add-ins/testing/sideload-office-add-ins-for-testing)に従って `manifest.xml` をアップロードします。
 - 組織での配布: 管理者が Microsoft 365 管理センターで `manifest.xml` を追加します。
 
+アドインは自動では更新されません。同じ方法でもう一度インストールするまで、インストールしたときのバージョンのまま動きます。
+
 ### Mac
 
-Mac ではまだ動作を確認していません。次をターミナルに貼り付けて実行します。ほかのアプリのデータへのアクセスを確認されたら、許可してください。
+次をターミナルに貼り付けて実行します。ほかのアプリのデータへのアクセスを確認されたら、許可してください。
 
 ```
 for app in Word Excel Powerpoint; do
@@ -70,7 +72,11 @@ npx office-addin-debugging start dist/manifest.xml desktop --app word --no-debug
 
 ## 配布
 
-`master` に変更をマージすると、`.github/workflows/web-addin.yml` が GitHub Pages に公開します。ほかの場所に置く場合は、ファイルを置く場所の HTTPS の URL を指定してビルドします。
+新しいバージョンを公開するには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/web-addin.yml` が、`https://k-ujihara.github.io/ChemFormatter/<version>/` として GitHub Pages に追加します。公開済みのバージョンは変わりません。バージョンを上げなかった場合は、ダウンロードのページだけを更新し、アドインに公開していない変更があれば実行結果に警告を表示します。
+
+`gh-pages` ブランチには、すべてのバージョンのファイルを保管しています。インストール済みのアドインがここのファイルを使うので、削除しないでください。
+
+ほかの場所に置く場合は、ファイルを置く場所の HTTPS の URL を指定してビルドします。
 
 ```
 ADDIN_URL=https://example.com/chemformatter npm run build
@@ -85,7 +91,8 @@ PowerShell では、先に `$env:ADDIN_URL = 'https://example.com/chemformatter'
 | `src/core` | `ChemFormatter.Lib` から移植した解析。Office には依存しません。 |
 | `src/hosts` | 各アプリケーションへの適用 |
 | `src/commands.ts`、`src/taskpane.ts`、`src/message.ts` | リボンのボタン、作業ウィンドウ、メッセージのダイアログ |
-| `scripts` | ビルド、開発用サーバー、マニフェスト、アイコン |
+| `site` | ダウンロードのページ |
+| `scripts` | ビルド、公開、開発用サーバー、マニフェスト、アイコン |
 
 バージョンは `Version.cs` から、ボタンの表示名は `ChemFormatter.Lib/Properties/Resources*.resx` から取得します。解析の規則は C# のコードと共有していないので、変更するときは `ChemFormatter.Lib` と `src/core` の両方を直してください。
 
