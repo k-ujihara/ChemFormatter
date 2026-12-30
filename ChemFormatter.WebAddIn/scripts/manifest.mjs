@@ -1,5 +1,5 @@
 // Creates the add-in only manifest. It is generated because it repeats the texts and buttons for each application.
-const ID = "8f0a3c52-6d1e-4b7a-9c35-2e7f41b8d960";
+export const ID = "8f0a3c52-6d1e-4b7a-9c35-2e7f41b8d960";
 const REPOSITORY = "https://github.com/k-ujihara/ChemFormatter";
 const LOCALES = { ja: "ja-JP", it: "it-IT" };
 

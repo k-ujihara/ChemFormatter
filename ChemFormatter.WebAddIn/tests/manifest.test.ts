@@ -4,7 +4,9 @@ import { test } from "node:test";
 import { FEATURES } from "../src/core/features.ts";
 import { NMR_FORMATS } from "../src/core/nmr.ts";
 // @ts-ignore: plain JavaScript
-import { createManifest } from "../scripts/manifest.mjs";
+import { ID, createManifest } from "../scripts/manifest.mjs";
+// @ts-ignore: plain JavaScript
+import { createInstallScript, createUninstallScript } from "../scripts/installer.mjs";
 
 const en = new Proxy({}, { get: (_, key) => `<${String(key)}>` });
 const manifest: string = createManifest({ baseUrl: "https://example.com/sub/", version: "1.2.3", strings: { en, ja: { TextChemName: "化合物名" } } });
@@ -41,4 +43,15 @@ test("every translation the add-in uses is in the resources", () => {
   const sources = ["../static/taskpane.html", "../scripts/manifest.mjs"].map(f => readFileSync(new URL(f, import.meta.url), "utf8")).join();
   for (const [key] of sources.matchAll(/\bText[A-Z]\w+/g))
     assert.ok(resx.includes(`name="${key}"`), key);
+});
+
+test("the scripts for Windows", () => {
+  const install: string = createInstallScript("https://example.com/sub/");
+  const uninstall: string = createUninstallScript();
+  assert.ok(install.includes('"https://example.com/sub/manifest.xml"'));
+  for (const script of [install, uninstall]) {
+    assert.ok(script.includes(ID));
+    assert.ok(manifest.includes(`<Id>${ID}</Id>`));
+    assert.match(script, /^(?:[\x20-\x7e]*\r\n)+$/);
+  }
 });

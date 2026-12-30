@@ -21,10 +21,31 @@ Word paragraphs are analyzed one at a time. The NMR format is saved in the same 
 
 ## Install
 
-Download `manifest.xml` from https://k-ujihara.github.io/ChemFormatter/ and add it in one of these ways.
+Open https://k-ujihara.github.io/ChemFormatter/ and use one of these ways.
 
-- Office on the web: upload it as described in [Microsoft's documentation](https://learn.microsoft.com/office/dev/add-ins/testing/sideload-office-add-ins-for-testing).
-- For an organization: the administrator adds it in the Microsoft 365 admin center.
+- Windows: download `install.cmd` and double-click it. It saves `manifest.xml` in `%LOCALAPPDATA%\ChemFormatter` and registers it for the current user. Administrator rights are not required. Run it again if buttons are added or changed. `uninstall.cmd` removes the add-in.
+- Mac: use the commands [below](#mac).
+- Office on the web: download `manifest.xml` and upload it as described in [Microsoft's documentation](https://learn.microsoft.com/office/dev/add-ins/testing/sideload-office-add-ins-for-testing).
+- For an organization: the administrator adds `manifest.xml` in the Microsoft 365 admin center.
+
+### Mac
+
+This has not been tested on a Mac yet. Paste this into Terminal. If macOS asks for access to data from other apps, allow it.
+
+```
+for app in Word Excel Powerpoint; do
+  dir="$HOME/Library/Containers/com.microsoft.$app/Data/Documents/wef"
+  mkdir -p "$dir" && curl -fsSL -o "$dir/chemformatter.xml" https://k-ujihara.github.io/ChemFormatter/manifest.xml
+done
+```
+
+Then quit Word, Excel, and PowerPoint, open them again, and choose Home > Add-ins > ChemFormatter. To remove the add-in:
+
+```
+for app in Word Excel Powerpoint; do
+  rm -f "$HOME/Library/Containers/com.microsoft.$app/Data/Documents/wef/chemformatter.xml"
+done
+```
 
 ## Development
 

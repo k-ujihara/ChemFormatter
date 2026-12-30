@@ -21,10 +21,31 @@ Word では段落ごとに解析します。NMR の書式は VSTO アドイン�
 
 ## インストール
 
-https://k-ujihara.github.io/ChemFormatter/ から `manifest.xml` をダウンロードし、次のどちらかの方法で追加します。
+https://k-ujihara.github.io/ChemFormatter/ を開き、次のいずれかの方法で追加します。
 
-- Web 版の Office: [Microsoft のドキュメント](https://learn.microsoft.com/ja-jp/office/dev/add-ins/testing/sideload-office-add-ins-for-testing)に従ってアップロードします。
-- 組織での配布: 管理者が Microsoft 365 管理センターで追加します。
+- Windows: `install.cmd` をダウンロードし、ダブルクリックします。`manifest.xml` を `%LOCALAPPDATA%\ChemFormatter` に保存し、現在のユーザーに登録します。管理者権限は不要です。ボタンが追加・変更されたときは、もう一度実行してください。アドインを外すには `uninstall.cmd` を使います。
+- Mac: [下のコマンド](#mac)を使います。
+- Web 版の Office: [Microsoft のドキュメント](https://learn.microsoft.com/ja-jp/office/dev/add-ins/testing/sideload-office-add-ins-for-testing)に従って `manifest.xml` をアップロードします。
+- 組織での配布: 管理者が Microsoft 365 管理センターで `manifest.xml` を追加します。
+
+### Mac
+
+Mac ではまだ動作を確認していません。次をターミナルに貼り付けて実行します。ほかのアプリのデータへのアクセスを確認されたら、許可してください。
+
+```
+for app in Word Excel Powerpoint; do
+  dir="$HOME/Library/Containers/com.microsoft.$app/Data/Documents/wef"
+  mkdir -p "$dir" && curl -fsSL -o "$dir/chemformatter.xml" https://k-ujihara.github.io/ChemFormatter/manifest.xml
+done
+```
+
+その後、Word、Excel、PowerPoint を終了して開き直し、「ホーム」→「アドイン」から ChemFormatter を選びます。アドインを外すには、次を実行します。
+
+```
+for app in Word Excel Powerpoint; do
+  rm -f "$HOME/Library/Containers/com.microsoft.$app/Data/Documents/wef/chemformatter.xml"
+done
+```
 
 ## 開発
 
