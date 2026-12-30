@@ -1,5 +1,7 @@
 # ChemFormatter for Google Docs (prototype)
 
+English | [日本語](README.ja.md)
+
 A prototype of ChemFormatter built with Google Apps Script. It has three features: Chem Formula, Ion Formula, and Chem Name.
 
 > [!NOTE]
