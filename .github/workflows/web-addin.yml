@@ -1,0 +1,57 @@
+# Tests the web add-in, and publishes it to GitHub Pages from master.
+# Pages must be enabled once: Settings > Pages > Source: GitHub Actions.
+name: Web add-in
+
+on:
+  push:
+    branches: [master]
+    paths: &paths
+      - ChemFormatter.WebAddIn/**
+      - ChemFormatter.Lib/Properties/Resources*.resx
+      - Version.cs
+      - .github/workflows/web-addin.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ChemFormatter.WebAddIn
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          ADDIN_URL: https://k-ujihara.github.io/ChemFormatter
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/master'
+        with:
+          path: ChemFormatter.WebAddIn/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

@@ -1,0 +1,22 @@
+{
+  "name": "chemformatter-web-addin",
+  "private": true,
+  "description": "ChemFormatter as an Office Web Add-in for Word, Excel, and PowerPoint",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node scripts/serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/office-js": "^1.0.618",
+    "esbuild": "^0.28.2",
+    "office-addin-dev-certs": "^3.0.1",
+    "typescript": "^7.1.2"
+  }
+}

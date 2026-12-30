@@ -1,0 +1,136 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { FEATURES } from "../src/core/features.ts";
+import { NMR_FORMATS } from "../src/core/nmr.ts";
+import * as excel from "../src/hosts/excel.ts";
+import * as powerpoint from "../src/hosts/powerpoint.ts";
+import * as word from "../src/hosts/word.ts";
+import { FakeWord } from "./fake-word.ts";
+
+const rejects = (promise: Promise<unknown>, key: string) => assert.rejects(promise, { key });
+
+test("Word: formats the right occurrences in several paragraphs", async () => {
+  const doc = new FakeWord("3 CH3OH 3\nHC#CCH3 ３");
+  doc.install();
+  await word.format(FEATURES.chemFormula);
+  assert.equal(doc.toString(), "3 CH<sub>3</sub>OH 3\nHC≡CCH<sub>3</sub> ３");
+});
+
+test("Word: formats only the selection", async () => {
+  const doc = new FakeWord("CH3 CH3 CH3");
+  doc.install();
+  doc.select(4, 7);
+  await word.format(FEATURES.chemFormula);
+  assert.equal(doc.toString(), "CH3 CH<sub>3</sub> CH3");
+});
+
+test("Word: sub-digits cycle", async () => {
+  const doc = new FakeWord("R1-3");
+  doc.install();
+  for (const expected of ["R<sub>1-3</sub>", "R<sup>1-3</sup>", "R1-3"]) {
+    await word.format(FEATURES.subDigits);
+    assert.equal(doc.toString(), expected);
+  }
+});
+
+test("Word: superscript replaces subscript in ions", async () => {
+  const doc = new FakeWord("SO42-");
+  doc.install();
+  await word.format(FEATURES.ionFormula);
+  assert.equal(doc.toString(), "SO<sub>4</sub><sup>2-</sup>");
+});
+
+test("Word: style as characters and back", async () => {
+  const doc = new FakeWord("CHCl3");
+  doc.install();
+  await word.format(FEATURES.chemFormula);
+  await word.format(FEATURES.styleAsChar);
+  assert.equal(doc.toString(), "CHCl₃");
+  await word.format(FEATURES.styleAsChar);
+  assert.equal(doc.toString(), "CHCl<sub>3</sub>");
+});
+
+test("Word: small capitals, or a smaller size without the API", async () => {
+  const desktop = new FakeWord("L-Ala");
+  desktop.install(["WordApiDesktop"]);
+  await word.format(FEATURES.chemName);
+  assert.equal(desktop.toString(), "<small>l</small>-Ala");
+
+  const web = new FakeWord("L-Ala");
+  web.install();
+  await word.format(FEATURES.chemName);
+  assert.equal(web.toString(), "L-Ala");
+  assert.equal(web.chars[0]!.font.size, 8);
+});
+
+test("Word: NMR to a table and back keeps comments and surrounding text", async () => {
+  const doc = new FakeWord("NMR δ 1.4 (1H, s), 1.9 (3H, d, J = 7.3 Hz, CH3). End");
+  doc.install();
+  const text = doc.toPlain();
+  doc.chars[text.indexOf("CH3") + 2]!.font.subscript = true;
+  doc.chars[text.indexOf("J")]!.font.italic = true;
+  const original = doc.toString();
+
+  doc.select(text.indexOf("δ"), text.indexOf(". End"));
+  await word.formatNmr();
+  assert.equal(doc.toString(), "NMR δ \n1.4\t1H\ts\t\t\n1.9\t3H\td\t7.3\tCH<sub>3</sub>\n. End");
+
+  await word.formatNmr();
+  // As in the VSTO add-in, the text after the table stays in its own paragraph.
+  assert.equal(doc.toString().replace("\n", ""), original);
+});
+
+test("Word: the NMR format is saved in the document", async () => {
+  const doc = new FakeWord("1.4\t1H\td\t7");
+  doc.install();
+  assert.equal(await word.getNmrFormat(), NMR_FORMATS.IPJC);
+  await word.setNmrFormat(NMR_FORMATS.PlainPJIC);
+  assert.equal(doc.properties.get("NMR Format"), "d, J = 7.3 Hz, 1H");
+  await word.formatNmr();
+  assert.equal(doc.toString(), "1.4 (d, J = 7 Hz, 1H)");
+});
+
+test("Word: messages, without changing the document", async () => {
+  const doc = new FakeWord("hello");
+  doc.install();
+  await rejects(word.format(FEATURES.chemFormula), "nothingFound");
+  await rejects(word.formatNmr(), "nmrNotRecognized");
+  doc.select(0, 0);
+  await rejects(word.format(FEATURES.chemFormula), "noSelection");
+  assert.equal(doc.toString(), "hello");
+});
+
+test("PowerPoint", async () => {
+  // The same text model works, with positions instead of searches.
+  const doc = new FakeWord("t-BuOH, H2O, HC#CH");
+  doc.install();
+  const selected = Object.assign(doc.selection, {
+    getSubstring(start: number, length: number) {
+      const range = doc.selection.between(start, start + length);
+      return { load() {}, font: range.font, get text() { return range.text; }, set text(value) { range.insertText(value); } };
+    },
+  });
+  Object.assign(globalThis, {
+    PowerPoint: { run: (f: (c: unknown) => unknown) => f({ sync: async () => {}, presentation: { getSelectedTextRangeOrNullObject: () => selected } }) },
+  });
+  await powerpoint.format(FEATURES.chemFormula);
+  assert.equal(doc.toString(), "<i>t</i>-BuOH, H<sub>2</sub>O, HC≡CH");
+});
+
+test("Excel: cells", async () => {
+  const values: unknown[][] = [["CH3OH", 12], ["=A1", "R¹"]];
+  const formulas = [["CH3OH", 12], ["=A1&\"\"", "R¹"]];
+  const writes: string[] = [];
+  const used = {
+    load() {}, isNullObject: false, values, formulas,
+    getCell: (r: number, c: number) => ({ set values(v: string[][]) { writes.push(`${r},${c}:${v[0]![0]}`); } }),
+  };
+  const areas = { load() {}, items: [{ getUsedRangeOrNullObject: () => used }] };
+  Object.assign(globalThis, {
+    Office: { context: { requirements: { isSetSupported: () => false } } },
+    Excel: { run: (f: (c: unknown) => unknown) => f({ sync: async () => {}, workbook: { getSelectedRanges: () => ({ areas }) } }) },
+  });
+  await excel.format(FEATURES.subDigits);
+  assert.deepEqual(writes, ["0,0:CH₃OH", "1,1:'R1"]);
+  await rejects(excel.format(FEATURES.chemName), "nothingFound");
+});

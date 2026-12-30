@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Command } from "../src/core/commands.ts";
+import { FEATURES } from "../src/core/features.ts";
+import type { FeatureName } from "../src/core/features.ts";
+import { NMR_FORMATS, convertNmr, parseTableLine, parseTextItem, splitItems } from "../src/core/nmr.ts";
+import type { NmrFormat, Peak } from "../src/core/nmr.ts";
+import { normalize } from "../src/core/normalize.ts";
+import { formatWithUnicode } from "../src/core/unicode.ts";
+
+const TAGS: Partial<Record<Command["kind"], string>> = { italic: "i", bold: "b", smallCaps: "small", subscript: "sub", superscript: "sup" };
+
+/** Shows the result in the notation of README.md. */
+function render(feature: FeatureName, text: string): string {
+  const chars = text.split("").map(char => ({ char, tag: "" }));
+  for (const c of FEATURES[feature](text))
+    for (let i = c.start; i < c.start + c.length; i++) {
+      if (c.kind === "replace")
+        chars[i]!.char = c.text[i - c.start]!;
+      else
+        chars[i]!.tag = TAGS[c.kind]!;
+    }
+  return chars.map(({ char, tag }) => tag ? `<${tag}>${char}</${tag}>` : char).join("").replace(/<\/(\w+)><\1>/g, "");
+}
+
+test("examples in README.md", () => {
+  const cases: [FeatureName, string, string][] = [
+    ["chemFormula", "CH3OH", "CH<sub>3</sub>OH"],
+    ["chemFormula", "HC#CCH2OH", "HC≡CCH<sub>2</sub>OH"],
+    ["chemFormula", "(CH3)2CHOH", "(CH<sub>3</sub>)<sub>2</sub>CHOH"],
+    ["chemFormula", "t-BuOH", "<i>t</i>-BuOH"],
+    ["ionFormula", "Na+ + Cl- → NaCl", "Na<sup>+</sup> + Cl<sup>-</sup> → NaCl"],
+    ["ionFormula", "Ca2+ + SO42- → CaSO4", "Ca<sup>2+</sup> + SO<sub>4</sub><sup>2-</sup> → CaSO<sub>4</sub>"],
+    ["chemName", "tert-butyldimethylsilane", "<i>tert</i>-butyldimethylsilane"],
+    ["chemName", "(2E,4Z)-hexa-2,4-diene", "(2<i>E</i>,4<i>Z</i>)-hexa-2,4-diene"],
+    ["chemName", "L-phenylalanine", "<small>L</small>-phenylalanine"],
+    ["chemName", "acetone O-ethyl S-methyl monothioketal", "acetone <i>O</i>-ethyl <i>S</i>-methyl monothioketal"],
+    ["chemName", "dichloro(N,N,N',N'-x)zinc(II)", "dichloro(<i>N</i>,<i>N</i>,<i>N</i>',<i>N</i>'-x)zinc(II)"],
+    ["citation", "J. Am. Chem. Soc. 2017, 123(1), 1-10.", "<i>J. Am. Chem. Soc.</i> <b>2017</b>, <i>123</i>(1), 1-10."],
+    ["citation", "Proc. Natl. Acad. Sci. USA 104, 1234–1235 (2007).", "<i>Proc. Natl. Acad. Sci. USA</i> <b>104</b>, 1234–1235 (2007)."],
+    ["citation", "Phys. Rev., vol. 134, pp. A635-A646, Dec. 1965.", "<i>Phys. Rev.</i>, vol. 134, pp. A635-A646, Dec. 1965."],
+    ["citation", "IEEE Transactions on Antennas and Propagation, to be published.", "<i>IEEE Transactions on Antennas and Propagation</i>, to be published."],
+    ["opticalRotation", "[a]D20 -25.5° (c 1.5, CHCl3)", "[α]<sub>D</sub><sup>20</sup> -25.5° (<i>c</i> 1.5, CHCl3)"],
+  ];
+  for (const [feature, text, expected] of cases)
+    assert.equal(render(feature, text), expected);
+});
+
+test("things that are not formatted", () => {
+  assert.equal(render("chemFormula", "F-F"), "F-F");
+  assert.equal(render("chemName", "(II)"), "(II)");
+});
+
+test("letters of any language are word characters, as in .NET", () => {
+  assert.equal(render("chemFormula", "化合物t-BuOH"), "化合物t-BuOH");
+  assert.equal(render("citation", "日本化学会誌 2001, 12, 3."), "<i>日本化学会誌</i> <b>2001</b>, <i>12</i>, 3.");
+});
+
+test("normalize keeps the length", () => {
+  assert.equal(normalize("０１２３４５６７８９，．"), "0123456789,.");
+  const all = Array.from({ length: 0x10000 }, (_, i) => String.fromCharCode(i)).join("");
+  assert.equal(normalize(all).length, all.length);
+});
+
+test("formatting with Unicode characters", () => {
+  const f = (feature: FeatureName, text: string) => formatWithUnicode(text, FEATURES[feature]).text;
+  assert.equal(f("chemFormula", "CH3OH"), "CH₃OH");
+  assert.equal(f("chemFormula", "¹³CHCl₃"), "¹³CHCl₃");
+  assert.equal(f("ionFormula", "SO42-"), "SO₄²⁻");
+  assert.equal(f("ionFormula", "ＳＯ４"), "ＳＯ₄");
+  assert.equal(f("subDigits", "R1-3"), "R₁₋₃");
+  assert.equal(f("subDigits", "R₁₋₃"), "R¹⁻³");
+  assert.equal(f("subDigits", "R¹⁻³"), "R1-3");
+  assert.deepEqual(formatWithUnicode("t-BuOH", FEATURES.chemFormula).rest, [{ kind: "italic", start: 0, length: 1 }]);
+  // There is no subscript D.
+  const rotation = formatWithUnicode("[a]D20 +25.5", FEATURES.opticalRotation);
+  assert.equal(rotation.text, "[α]D²⁰ +25.5");
+  assert.equal(rotation.rest.length, 1);
+});
+
+test("splitItems", () => {
+  const texts = (text: string) => splitItems(text)?.map(i => i.text);
+  assert.deepEqual(texts("1,2"), ["1", "2"]);
+  assert.deepEqual(texts("1(c,d), 2"), ["1(c,d)", "2"]);
+  assert.equal(texts("1(c,d,2"), undefined);
+});
+
+test("NMR lines", () => {
+  type Expected = [text: string, integration: string | undefined, pattern: string | undefined, couplings: string | undefined, comment: number];
+  const check = (parse: (text: string) => Peak | undefined, cases: Expected[]) => {
+    for (const [text, integration, pattern, couplings, comment] of cases) {
+      const peak = parse(text);
+      assert.deepEqual(
+        [peak?.integration, peak?.pattern, peak?.couplings?.join(", "), peak?.comment?.length ?? 0],
+        [integration, pattern, couplings, comment], text);
+    }
+  };
+  check(parseTableLine, [
+    ["1.23\t\t\t", undefined, undefined, undefined, 0],
+    ["1.23\ts", undefined, "s", undefined, 0],
+    ["1.23\t1H\tbr s", "1H", "br s", undefined, 0],
+    ["1.23\t1H\tdd\t4.5, 1.3\tCH", "1H", "dd", "4.5, 1.3", 2],
+    ["1.23-1.55\t1H\tm\t\tCH", "1H", "m", undefined, 2],
+    ["1.23\tdd\t4.5, 1.3\t1H\tCH", "1H", "dd", "4.5, 1.3", 2],
+    ["1.23\ts\t1H\tCH", "1H", "s", undefined, 2],
+  ]);
+  check(parseTextItem, [
+    ["1.00 (comment)", undefined, undefined, undefined, 7],
+    ["1.00 (1H, d, J = 7.3, 1.0 Hz)", "1H", "d", "7.3, 1.0", 0],
+    ["1.00 (1H, comment)", "1H", undefined, undefined, 7],
+    ["1.00 (d, J = 7.3, 1.0, 1H, comment)", "1H", "d", "7.3, 1.0", 7],
+  ]);
+});
+
+test("NMR conversion", () => {
+  const convert = (text: string, format: NmrFormat = NMR_FORMATS.IPJC) => {
+    const c = convertNmr(text, format);
+    return c && c.segments.map(s => "copyFrom" in s ? text.slice(s.copyFrom, s.copyFrom + s.length) : s.italic ? `<i>${s.text}</i>` : s.text).join("");
+  };
+  const table = "1.45\t1H\t\t\t\n1.55\t3H\td\t1.3\t\n1.95\t1.4H\tdd\t7.3, 2.3\tCH3";
+  const text = "1.45 (1H), 1.55 (3H, d, J = 1.3 Hz), 1.95 (1.4H, dd, J = 7.3, 2.3 Hz, CH3)";
+  assert.equal(convert(table), text.replaceAll("J", "<i>J</i>"));
+  assert.equal(convert(table, NMR_FORMATS.PlainIPJC), text);
+  assert.equal(convert(`δ ${text}.`), table);
+  assert.equal(convert(table, NMR_FORMATS.PlainPJIC), "1.45 (1H), 1.55 (d, J = 1.3 Hz, 3H), 1.95 (dd, J = 7.3, 2.3 Hz, 1.4H, CH3)");
+  assert.equal(convert("hello"), undefined);
+  assert.equal(convert("δ "), undefined);
+});

@@ -31,6 +31,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 コードの構造は[アーキテクチャーの説明](docs/ARCHITECTURE.ja.md)を参照してください。
 
+Mac と Web 版の Office に向けたバージョンを、[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) で開発しています。
+
 ## 使い方
 
 書式を整える文字列を選択し、リボンの「アドイン」タブにある ChemFormatter グループのボタンをクリックします。
