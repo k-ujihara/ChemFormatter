@@ -56,11 +56,11 @@ export function createManifest({ baseUrl, version, strings }) {
             <CustomTab id="CF.Tab">
               <Group id="CF.Group">
                 <Label resid="App.Name"/>
-                ${icon("ChemFormula")}${BUTTONS.filter(b => !b.except?.includes(type)).map(button).join("")}${type === "Document" ? nmrFormatMenu : ""}
+                ${icon("ChemFormatter")}${BUTTONS.filter(b => !b.except?.includes(type)).map(button).join("")}${type === "Document" ? nmrFormatMenu : ""}
                 <Control xsi:type="Button" id="CF.taskpane">
                   <Label resid="App.Name"/>
                   ${supertip("App.Name", "App.Tip")}
-                  ${icon("ChemFormula")}
+                  ${icon("ChemFormatter")}
                   <Action xsi:type="ShowTaskpane"><TaskpaneId>CF.Taskpane</TaskpaneId><SourceLocation resid="Taskpane.Url"/></Action>
                 </Control>
               </Group>
@@ -90,8 +90,8 @@ export function createManifest({ baseUrl, version, strings }) {
   <Description DefaultValue="Formats chemical formulas, compound names, journal references, and NMR data.">
     <Override Locale="ja-JP" Value="化学式、化合物名、文献、NMR データの書式を整えます。"/>
   </Description>
-  <IconUrl DefaultValue="${url("icons/ChemFormula-32.png")}"/>
-  <HighResolutionIconUrl DefaultValue="${url("icons/ChemFormula-64.png")}"/>
+  <IconUrl DefaultValue="${url("icons/ChemFormatter-32.png")}"/>
+  <HighResolutionIconUrl DefaultValue="${url("icons/ChemFormatter-64.png")}"/>
   <SupportUrl DefaultValue="${REPOSITORY}/issues"/>
   <Hosts>${HOSTS.map(name => `
     <Host Name="${name}"/>`).join("")}
@@ -104,7 +104,7 @@ export function createManifest({ baseUrl, version, strings }) {
     <Hosts>${HOSTS.map(host).join("")}
     </Hosts>
     <Resources>
-      <bt:Images>${BUTTONS.flatMap(({ icon: name }) => [16, 32, 80].map(size => `
+      <bt:Images>${["ChemFormatter", ...BUTTONS.map(b => b.icon)].flatMap(name => [16, 32, 80].map(size => `
         <bt:Image id="${name}.${size}" DefaultValue="${url(`icons/${name}-${size}.png`)}"/>`)).join("")}
       </bt:Images>
       <bt:Urls>
