@@ -28,7 +28,7 @@ Open https://k-ujihara.github.io/ChemFormatter/ and use one of these ways.
 - Office on the web: download `manifest.xml` and upload it as described in [Microsoft's documentation](https://learn.microsoft.com/office/dev/add-ins/testing/sideload-office-add-ins-for-testing).
 - For an organization: the administrator adds `manifest.xml` in the Microsoft 365 admin center.
 
-The add-in is not updated automatically. It stays at the installed version until you install it again in the same way. The download page lists the previous versions, each with its own `install.cmd`, so that you can go back to one of them.
+The add-in is not updated automatically. It stays at the installed version until you install it again in the same way. To install an older version, use its `install.cmd` or Mac command in [Versions](https://k-ujihara.github.io/ChemFormatter/#versions) on the download page.
 
 ### Mac
 

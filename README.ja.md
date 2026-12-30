@@ -34,6 +34,11 @@ msiexec /i ChemFormatter-<version>.msi /qn ADDLOCAL=Main,Word,Excel
 
 https://k-ujihara.github.io/ChemFormatter/ を開き、お使いの環境の手順に従ってください。VSTO アドインとの違いと開発方法は、[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) を参照してください。
 
+### 古いバージョン
+
+- VSTO アドイン: Windows の「設定」でインストール済みのバージョンをアンインストールしてから、[Releases](https://github.com/k-ujihara/ChemFormatter/releases) で古いバージョンのインストーラーをダウンロードします。
+- Web アドイン: Web ページの [Versions](https://k-ujihara.github.io/ChemFormatter/#versions) でバージョンを選びます。インストール済みのバージョンを先に外す必要はありません。
+
 ## ビルド
 
 Visual Studio 2022 以降 (「Office/SharePoint 開発」ワークロードを含む) と .NET SDK が必要です。

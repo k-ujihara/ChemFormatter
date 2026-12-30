@@ -24,7 +24,7 @@ test("a published version never changes, and the site gives the latest one", asy
   assert.ok((await read("install.cmd")).includes('"https://k-ujihara.github.io/ChemFormatter/manifest.xml"'));
   assert.ok((await read("index.html")).includes(version));
   assert.ok(!(await read("index.html")).includes("{{"));
-  assert.ok(!(await read("index.html")).includes("Previous versions"));
+  assert.ok((await read("index.html")).includes(`${version} (latest)`));
 
   await writeFile(join(site, version, "taskpane.js"), "published");
   await writeFile(join(site, "index.html"), "old");
@@ -40,10 +40,12 @@ test("a published version never changes, and the site gives the latest one", asy
   assert.ok((await read("manifest.xml")).includes("/ChemFormatter/99.0.0/taskpane.html"));
   assert.ok((await read("99.0.0/taskpane.js")).includes("99.0.0"));
 
-  // The page lists the previous versions, newest first, but not the latest one.
+  // The page lists all versions, newest first.
   await publish(site, "100.0.0");
   const page = await read("index.html");
-  assert.deepEqual([...page.matchAll(/href="([\d.]+)\/install\.cmd"/g)].map(m => m[1]), ["99.0.0", version]);
+  assert.deepEqual([...page.matchAll(/href="([\d.]+)\/install\.cmd"/g)].map(m => m[1]), ["100.0.0", "99.0.0", version]);
+  assert.deepEqual(page.match(/[\d.]+ \(latest\)/g), ["100.0.0 (latest)"]);
+  assert.ok(page.includes(` https://k-ujihara.github.io/ChemFormatter/${version}/manifest.xml\ndone`));
   for (const [, url] of page.matchAll(/href="([\d.]+\/[^"]+)"/g))
     await readFile(join(site, url!));
 });
