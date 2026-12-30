@@ -13,11 +13,15 @@ Office.js で作った ChemFormatter です。VSTO アドインと違い、Windo
 |---|---|
 | Word | すべての機能があります。小型大文字には WordApiDesktop 1.3 が必要で、使えない環境では文字を小さくします。 |
 | PowerPoint | 同じ機能があります。PowerPointApi 1.8 が必要です。 |
-| Excel | Office.js ではセル内の一部だけに書式を設定できないため、下付きと上付きは `CH₃OH` のような **Unicode の文字** に置き換えます。セルでは斜体、太字、小さい文字は設定せず、その旨を表示します。「文字でスタイル」のボタンはありません。 |
+| Excel | Office.js ではセル内の一部だけに書式を設定できないため、下付きと上付きは `CH₃OH` のような **Unicode の文字** に置き換えます。セルでは斜体、太字、小さい文字は設定しません。その旨は[メッセージ](#メッセージ)で確認できます。「文字でスタイル」のボタンはありません。 |
 | Excel のグラフ | グラフのタイトルには対応していません。 |
 | NMR (Word) | 表を文章にするとき、上の段落に続けるのは、選択範囲がその段落から始まる場合だけです。 |
 
 Word では段落ごとに解析します。NMR の書式は VSTO アドインと同じ文書プロパティに保存するので、同じ文書で両方を使えます。
+
+## メッセージ
+
+リボンのボタンで書式を設定できなかったとき、初期設定では何も表示しません。理由をダイアログで表示するには、ChemFormatter ボタンで作業ウィンドウを開き、「設定」のチェックボックスをオンにします。設定はコンピューターごとに保存され、Word、Excel、PowerPoint で別々になることがあります。作業ウィンドウのボタンを使ったときは、結果を常に作業ウィンドウに表示します。
 
 ## インストール
 
@@ -72,7 +76,15 @@ npx office-addin-debugging start dist/manifest.xml desktop --app word --no-debug
 
 ## 配布
 
-新しいバージョンを公開するには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/web-addin.yml` が、`https://k-ujihara.github.io/ChemFormatter/<version>/` として GitHub Pages に追加します。公開済みのバージョンは変わらず、ダウンロードのページの一覧に載ります。バージョンを上げなかった場合は、ダウンロードのページだけを更新し、アドインに公開していない変更があれば実行結果に警告を表示します。
+新しいバージョンを公開するには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/web-addin.yml` が、`https://k-ujihara.github.io/ChemFormatter/<version>/` として GitHub Pages に追加します。マージしても、公開済みのバージョンは変わりません。ダウンロードのページには、すべてのバージョンの一覧が載ります。バージョンを上げなかった場合は、ダウンロードのページだけを更新し、アドインに公開していない変更があれば実行結果に警告を表示します。
+
+同じバージョン番号で変更を公開する手順は、次のとおりです。
+
+1. `Version.cs` を変えずに、変更を `master` にマージします。
+2. GitHub で Actions > Web add-in を開き、「Run workflow」をクリックします。
+3. `master` ブランチを選び、「Publish the current version again, replacing its files」をオンにして、「Run workflow」をクリックします。
+
+現在のバージョンのファイルが置き換わります。そのバージョンをインストール済みのアドインは、入れ直さなくても新しいファイルを使います。
 
 `gh-pages` ブランチには、すべてのバージョンのファイルを保管しています。インストール済みのアドインがここのファイルを使うので、削除しないでください。
 
@@ -91,6 +103,7 @@ PowerShell では、先に `$env:ADDIN_URL = 'https://example.com/chemformatter'
 | `src/core` | `ChemFormatter.Lib` から移植した解析。Office には依存しません。 |
 | `src/hosts` | 各アプリケーションへの適用 |
 | `src/commands.ts`、`src/taskpane.ts`、`src/message.ts` | リボンのボタン、作業ウィンドウ、メッセージのダイアログ |
+| `src/settings.ts` | 利用者の設定 |
 | `site` | ダウンロードのページ |
 | `scripts` | ビルド、公開、開発用サーバー、マニフェスト、アイコン |
 

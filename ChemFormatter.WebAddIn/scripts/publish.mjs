@@ -1,4 +1,4 @@
-// Updates the folder of the public site: node scripts/publish.mjs <folder>
+// Updates the folder of the public site: node scripts/publish.mjs <folder> [--replace]
 //
 //   index.html, style.css                     the download page, always updated
 //   manifest.xml, install.cmd, uninstall.cmd  for the latest version
@@ -6,6 +6,7 @@
 //
 // The manifest that a user has points to the folder of one version, so the add-in does not change
 // until the user installs a newer one. To publish changes, raise the version in Version.cs.
+// --replace publishes the current version again.
 import { existsSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -17,15 +18,18 @@ import { createInstallScript, createUninstallScript } from "./installer.mjs";
 const SITE_URL = "https://k-ujihara.github.io/ChemFormatter/";
 const root = new URL("../", import.meta.url);
 
-/** Returns whether the version was added. */
-export async function publish(site, version = currentVersion) {
+/** Returns whether the files of the version were written. */
+export async function publish(site, version = currentVersion, replace = false) {
   await mkdir(site, { recursive: true });
   const target = join(site, version);
   const isNew = !existsSync(target);
+  const isWritten = isNew || replace;
 
-  if (isNew) {
+  if (isWritten) {
     await buildAddin(`${SITE_URL}${version}/`, target, version);
-    await cp(join(target, "manifest.xml"), join(site, "manifest.xml"));
+    // Replacing an older version does not make it the latest one.
+    if (isNew || await getLatest(site) === version)
+      await cp(join(target, "manifest.xml"), join(site, "manifest.xml"));
     await writeFile(join(site, "install.cmd"), createInstallScript(SITE_URL));
     await writeFile(join(site, "uninstall.cmd"), createUninstallScript());
   } else {
@@ -39,14 +43,16 @@ export async function publish(site, version = currentVersion) {
       await writeFile(script, createInstallScript(`${SITE_URL}${name}/`));
   }
 
-  const latest = /<Version>(\d+\.\d+\.\d+)\.0</.exec(await readFile(join(site, "manifest.xml"), "utf8"))[1];
+  const latest = await getLatest(site);
   const page = await readFile(new URL("site/index.html", root), "utf8");
   await writeFile(join(site, "index.html"), page
     .replaceAll("{{VERSION}}", latest)
     .replace("{{VERSIONS}}", () => versions.map(name => createVersionItem(name, name === latest)).join("\n")));
   await cp(new URL("static/style.css", root), join(site, "style.css"));
-  return isNew;
+  return isWritten;
 }
+
+const getLatest = async site => /<Version>(\d+\.\d+\.\d+)\.0</.exec(await readFile(join(site, "manifest.xml"), "utf8"))[1];
 
 /** The published versions, newest first. */
 async function getVersions(site) {
@@ -85,7 +91,7 @@ async function warnIfChanged(published, version) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!process.argv[2])
-    throw new Error("Usage: node scripts/publish.mjs <folder>");
-  const added = await publish(resolve(process.argv[2]));
-  console.log(added ? `Added ${currentVersion}.` : `${currentVersion} was already published. Only the download page was updated.`);
+    throw new Error("Usage: node scripts/publish.mjs <folder> [--replace]");
+  const written = await publish(resolve(process.argv[2]), currentVersion, process.argv[3] === "--replace");
+  console.log(written ? `Published ${currentVersion}.` : `${currentVersion} was already published. Only the download page was updated.`);
 }

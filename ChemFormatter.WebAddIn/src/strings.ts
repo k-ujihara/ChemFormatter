@@ -6,10 +6,13 @@ declare const VERSION: string;
 
 export const version = VERSION;
 
-const EN: Record<MessageKey | "done" | "working" | "instruction", string> = {
+const EN: Record<MessageKey | "done" | "working" | "instruction" | "settings" | "showDialog" | "settingNotSaved", string> = {
   done: "Done.",
   working: "Formatting...",
   instruction: "Select text and click a button.",
+  settings: "Settings",
+  showDialog: "Show a dialog when a ribbon button could not format the text",
+  settingNotSaved: "The setting could not be saved.",
   unsupported: "This version of Office does not support this feature.",
   noSelection: "Select the text to format.",
   nothingFound: "There was nothing to format in the selection.",
@@ -23,6 +26,9 @@ const JA: typeof EN = {
   done: "完了しました。",
   working: "書式を設定しています...",
   instruction: "文字列を選択し、ボタンをクリックしてください。",
+  settings: "設定",
+  showDialog: "リボンのボタンで書式を設定できなかったときに、ダイアログを表示する",
+  settingNotSaved: "設定を保存できませんでした。",
   unsupported: "このバージョンの Office では、この機能を使えません。",
   noSelection: "書式を整える文字列を選択してください。",
   nothingFound: "選択範囲に、書式を整える対象がありませんでした。",

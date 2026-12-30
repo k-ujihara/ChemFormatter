@@ -5,6 +5,7 @@ import { NMR_FORMATS } from "./core/nmr.ts";
 import type { MessageKey } from "./errors.ts";
 import { setNmrFormat } from "./hosts/word.ts";
 import { attempt, runAction } from "./run.ts";
+import { getShowDialog } from "./settings.ts";
 
 function showMessage(key: MessageKey): Promise<void> {
   const url = new URL("message.html", location.href);
@@ -19,7 +20,7 @@ function associate(name: string, run: () => Promise<MessageKey | undefined>) {
   Office.actions.associate(name, async (event: Office.AddinCommands.Event) => {
     try {
       const key = await run();
-      if (key)
+      if (key && getShowDialog())
         await showMessage(key);
     } finally {
       event.completed();
