@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created by scripts/manifest.mjs. -->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
+  <Id>8f0a3c52-6d1e-4b7a-9c35-2e7f41b8d960</Id>
+  <Version>4.0.0.0</Version>
+  <ProviderName>Ujihara</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="ChemFormatter"/>
+  <Description DefaultValue="Formats chemical formulas, compound names, journal references, and NMR data.">
+    <Override Locale="ja-JP" Value="化学式、化合物名、文献、NMR データの書式を整えます。"/>
+  </Description>
+  <IconUrl DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormatter-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormatter-64.png"/>
+  <SupportUrl DefaultValue="https://github.com/k-ujihara/ChemFormatter/issues"/>
+  <Hosts>
+    <Host Name="Document"/>
+    <Host Name="Workbook"/>
+    <Host Name="Presentation"/>
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <FunctionFile resid="Commands.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <CustomTab id="CF.Tab">
+              <Group id="CF.Group">
+                <Label resid="App.Name"/>
+                <Icon><bt:Image size="16" resid="ChemFormatter.16"/><bt:Image size="32" resid="ChemFormatter.32"/><bt:Image size="80" resid="ChemFormatter.80"/></Icon>
+                  <Control xsi:type="Button" id="CF.subDigits">
+                    <Label resid="subDigits.Label"/>
+                    <Supertip><Title resid="subDigits.Label"/><Description resid="subDigits.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="RDigitChanger.16"/><bt:Image size="32" resid="RDigitChanger.32"/><bt:Image size="80" resid="RDigitChanger.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>subDigits</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.chemFormula">
+                    <Label resid="chemFormula.Label"/>
+                    <Supertip><Title resid="chemFormula.Label"/><Description resid="chemFormula.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="ChemFormula.16"/><bt:Image size="32" resid="ChemFormula.32"/><bt:Image size="80" resid="ChemFormula.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>chemFormula</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.ionFormula">
+                    <Label resid="ionFormula.Label"/>
+                    <Supertip><Title resid="ionFormula.Label"/><Description resid="ionFormula.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="IonFormula.16"/><bt:Image size="32" resid="IonFormula.32"/><bt:Image size="80" resid="IonFormula.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>ionFormula</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.chemName">
+                    <Label resid="chemName.Label"/>
+                    <Supertip><Title resid="chemName.Label"/><Description resid="chemName.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="ChemName.16"/><bt:Image size="32" resid="ChemName.32"/><bt:Image size="80" resid="ChemName.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>chemName</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.citation">
+                    <Label resid="citation.Label"/>
+                    <Supertip><Title resid="citation.Label"/><Description resid="citation.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="Journal.16"/><bt:Image size="32" resid="Journal.32"/><bt:Image size="80" resid="Journal.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>citation</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.opticalRotation">
+                    <Label resid="opticalRotation.Label"/>
+                    <Supertip><Title resid="opticalRotation.Label"/><Description resid="opticalRotation.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="alphaD.16"/><bt:Image size="32" resid="alphaD.32"/><bt:Image size="80" resid="alphaD.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>opticalRotation</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.styleAsChar">
+                    <Label resid="styleAsChar.Label"/>
+                    <Supertip><Title resid="styleAsChar.Label"/><Description resid="styleAsChar.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="StyleAsChar.16"/><bt:Image size="32" resid="StyleAsChar.32"/><bt:Image size="80" resid="StyleAsChar.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>styleAsChar</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.nmr">
+                    <Label resid="nmr.Label"/>
+                    <Supertip><Title resid="nmr.Label"/><Description resid="nmr.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="NMRSpectrum.16"/><bt:Image size="32" resid="NMRSpectrum.32"/><bt:Image size="80" resid="NMRSpectrum.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>nmr</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Menu" id="CF.nmrFormat">
+                    <Label resid="nmrFormat.Label"/>
+                    <Supertip><Title resid="nmrFormat.Label"/><Description resid="nmrFormat.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="NMRSpectrum.16"/><bt:Image size="32" resid="NMRSpectrum.32"/><bt:Image size="80" resid="NMRSpectrum.80"/></Icon>
+                    <Items>
+                      <Item id="CF.nmrFormatIPJC">
+                        <Label resid="IPJC.Label"/>
+                        <Supertip><Title resid="IPJC.Label"/><Description resid="nmrFormat.Tip"/></Supertip>
+                        <Action xsi:type="ExecuteFunction"><FunctionName>nmrFormatIPJC</FunctionName></Action>
+                      </Item>
+                      <Item id="CF.nmrFormatPJIC">
+                        <Label resid="PJIC.Label"/>
+                        <Supertip><Title resid="PJIC.Label"/><Description resid="nmrFormat.Tip"/></Supertip>
+                        <Action xsi:type="ExecuteFunction"><FunctionName>nmrFormatPJIC</FunctionName></Action>
+                      </Item>
+                      <Item id="CF.nmrFormatPlainIPJC">
+                        <Label resid="PlainIPJC.Label"/>
+                        <Supertip><Title resid="PlainIPJC.Label"/><Description resid="nmrFormat.Tip"/></Supertip>
+                        <Action xsi:type="ExecuteFunction"><FunctionName>nmrFormatPlainIPJC</FunctionName></Action>
+                      </Item>
+                      <Item id="CF.nmrFormatPlainPJIC">
+                        <Label resid="PlainPJIC.Label"/>
+                        <Supertip><Title resid="PlainPJIC.Label"/><Description resid="nmrFormat.Tip"/></Supertip>
+                        <Action xsi:type="ExecuteFunction"><FunctionName>nmrFormatPlainPJIC</FunctionName></Action>
+                      </Item>
+                    </Items>
+                  </Control>
+                <Control xsi:type="Button" id="CF.taskpane">
+                  <Label resid="App.Name"/>
+                  <Supertip><Title resid="App.Name"/><Description resid="App.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="ChemFormatter.16"/><bt:Image size="32" resid="ChemFormatter.32"/><bt:Image size="80" resid="ChemFormatter.80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>CF.Taskpane</TaskpaneId><SourceLocation resid="Taskpane.Url"/></Action>
+                </Control>
+              </Group>
+              <Label resid="App.Name"/>
+            </CustomTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+      <Host xsi:type="Workbook">
+        <DesktopFormFactor>
+          <FunctionFile resid="Commands.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <CustomTab id="CF.Tab">
+              <Group id="CF.Group">
+                <Label resid="App.Name"/>
+                <Icon><bt:Image size="16" resid="ChemFormatter.16"/><bt:Image size="32" resid="ChemFormatter.32"/><bt:Image size="80" resid="ChemFormatter.80"/></Icon>
+                  <Control xsi:type="Button" id="CF.subDigits">
+                    <Label resid="subDigits.Label"/>
+                    <Supertip><Title resid="subDigits.Label"/><Description resid="subDigits.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="RDigitChanger.16"/><bt:Image size="32" resid="RDigitChanger.32"/><bt:Image size="80" resid="RDigitChanger.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>subDigits</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.chemFormula">
+                    <Label resid="chemFormula.Label"/>
+                    <Supertip><Title resid="chemFormula.Label"/><Description resid="chemFormula.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="ChemFormula.16"/><bt:Image size="32" resid="ChemFormula.32"/><bt:Image size="80" resid="ChemFormula.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>chemFormula</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.ionFormula">
+                    <Label resid="ionFormula.Label"/>
+                    <Supertip><Title resid="ionFormula.Label"/><Description resid="ionFormula.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="IonFormula.16"/><bt:Image size="32" resid="IonFormula.32"/><bt:Image size="80" resid="IonFormula.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>ionFormula</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.chemName">
+                    <Label resid="chemName.Label"/>
+                    <Supertip><Title resid="chemName.Label"/><Description resid="chemName.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="ChemName.16"/><bt:Image size="32" resid="ChemName.32"/><bt:Image size="80" resid="ChemName.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>chemName</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.citation">
+                    <Label resid="citation.Label"/>
+                    <Supertip><Title resid="citation.Label"/><Description resid="citation.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="Journal.16"/><bt:Image size="32" resid="Journal.32"/><bt:Image size="80" resid="Journal.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>citation</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.opticalRotation">
+                    <Label resid="opticalRotation.Label"/>
+                    <Supertip><Title resid="opticalRotation.Label"/><Description resid="opticalRotation.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="alphaD.16"/><bt:Image size="32" resid="alphaD.32"/><bt:Image size="80" resid="alphaD.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>opticalRotation</FunctionName></Action>
+                  </Control>
+                <Control xsi:type="Button" id="CF.taskpane">
+                  <Label resid="App.Name"/>
+                  <Supertip><Title resid="App.Name"/><Description resid="App.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="ChemFormatter.16"/><bt:Image size="32" resid="ChemFormatter.32"/><bt:Image size="80" resid="ChemFormatter.80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>CF.Taskpane</TaskpaneId><SourceLocation resid="Taskpane.Url"/></Action>
+                </Control>
+              </Group>
+              <Label resid="App.Name"/>
+            </CustomTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+      <Host xsi:type="Presentation">
+        <DesktopFormFactor>
+          <FunctionFile resid="Commands.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <CustomTab id="CF.Tab">
+              <Group id="CF.Group">
+                <Label resid="App.Name"/>
+                <Icon><bt:Image size="16" resid="ChemFormatter.16"/><bt:Image size="32" resid="ChemFormatter.32"/><bt:Image size="80" resid="ChemFormatter.80"/></Icon>
+                  <Control xsi:type="Button" id="CF.subDigits">
+                    <Label resid="subDigits.Label"/>
+                    <Supertip><Title resid="subDigits.Label"/><Description resid="subDigits.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="RDigitChanger.16"/><bt:Image size="32" resid="RDigitChanger.32"/><bt:Image size="80" resid="RDigitChanger.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>subDigits</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.chemFormula">
+                    <Label resid="chemFormula.Label"/>
+                    <Supertip><Title resid="chemFormula.Label"/><Description resid="chemFormula.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="ChemFormula.16"/><bt:Image size="32" resid="ChemFormula.32"/><bt:Image size="80" resid="ChemFormula.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>chemFormula</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.ionFormula">
+                    <Label resid="ionFormula.Label"/>
+                    <Supertip><Title resid="ionFormula.Label"/><Description resid="ionFormula.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="IonFormula.16"/><bt:Image size="32" resid="IonFormula.32"/><bt:Image size="80" resid="IonFormula.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>ionFormula</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.chemName">
+                    <Label resid="chemName.Label"/>
+                    <Supertip><Title resid="chemName.Label"/><Description resid="chemName.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="ChemName.16"/><bt:Image size="32" resid="ChemName.32"/><bt:Image size="80" resid="ChemName.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>chemName</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.citation">
+                    <Label resid="citation.Label"/>
+                    <Supertip><Title resid="citation.Label"/><Description resid="citation.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="Journal.16"/><bt:Image size="32" resid="Journal.32"/><bt:Image size="80" resid="Journal.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>citation</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.opticalRotation">
+                    <Label resid="opticalRotation.Label"/>
+                    <Supertip><Title resid="opticalRotation.Label"/><Description resid="opticalRotation.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="alphaD.16"/><bt:Image size="32" resid="alphaD.32"/><bt:Image size="80" resid="alphaD.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>opticalRotation</FunctionName></Action>
+                  </Control>
+                  <Control xsi:type="Button" id="CF.styleAsChar">
+                    <Label resid="styleAsChar.Label"/>
+                    <Supertip><Title resid="styleAsChar.Label"/><Description resid="styleAsChar.Tip"/></Supertip>
+                    <Icon><bt:Image size="16" resid="StyleAsChar.16"/><bt:Image size="32" resid="StyleAsChar.32"/><bt:Image size="80" resid="StyleAsChar.80"/></Icon>
+                    <Action xsi:type="ExecuteFunction"><FunctionName>styleAsChar</FunctionName></Action>
+                  </Control>
+                <Control xsi:type="Button" id="CF.taskpane">
+                  <Label resid="App.Name"/>
+                  <Supertip><Title resid="App.Name"/><Description resid="App.Tip"/></Supertip>
+                  <Icon><bt:Image size="16" resid="ChemFormatter.16"/><bt:Image size="32" resid="ChemFormatter.32"/><bt:Image size="80" resid="ChemFormatter.80"/></Icon>
+                  <Action xsi:type="ShowTaskpane"><TaskpaneId>CF.Taskpane</TaskpaneId><SourceLocation resid="Taskpane.Url"/></Action>
+                </Control>
+              </Group>
+              <Label resid="App.Name"/>
+            </CustomTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="ChemFormatter.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormatter-16.png"/>
+        <bt:Image id="ChemFormatter.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormatter-32.png"/>
+        <bt:Image id="ChemFormatter.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormatter-80.png"/>
+        <bt:Image id="RDigitChanger.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/RDigitChanger-16.png"/>
+        <bt:Image id="RDigitChanger.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/RDigitChanger-32.png"/>
+        <bt:Image id="RDigitChanger.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/RDigitChanger-80.png"/>
+        <bt:Image id="ChemFormula.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormula-16.png"/>
+        <bt:Image id="ChemFormula.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormula-32.png"/>
+        <bt:Image id="ChemFormula.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormula-80.png"/>
+        <bt:Image id="IonFormula.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/IonFormula-16.png"/>
+        <bt:Image id="IonFormula.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/IonFormula-32.png"/>
+        <bt:Image id="IonFormula.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/IonFormula-80.png"/>
+        <bt:Image id="ChemName.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemName-16.png"/>
+        <bt:Image id="ChemName.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemName-32.png"/>
+        <bt:Image id="ChemName.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemName-80.png"/>
+        <bt:Image id="Journal.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/Journal-16.png"/>
+        <bt:Image id="Journal.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/Journal-32.png"/>
+        <bt:Image id="Journal.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/Journal-80.png"/>
+        <bt:Image id="alphaD.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/alphaD-16.png"/>
+        <bt:Image id="alphaD.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/alphaD-32.png"/>
+        <bt:Image id="alphaD.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/alphaD-80.png"/>
+        <bt:Image id="StyleAsChar.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/StyleAsChar-16.png"/>
+        <bt:Image id="StyleAsChar.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/StyleAsChar-32.png"/>
+        <bt:Image id="StyleAsChar.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/StyleAsChar-80.png"/>
+        <bt:Image id="NMRSpectrum.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/NMRSpectrum-16.png"/>
+        <bt:Image id="NMRSpectrum.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/NMRSpectrum-32.png"/>
+        <bt:Image id="NMRSpectrum.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/NMRSpectrum-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Commands.Url" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/commands.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/taskpane.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="App.Name" DefaultValue="ChemFormatter"/>
+        <bt:String id="subDigits.Label" DefaultValue="Sub. Digit Change"><bt:Override Locale="ja-JP" Value="添字の上下"/><bt:Override Locale="it-IT" Value="Cambia posizione del numero"/></bt:String>
+        <bt:String id="chemFormula.Label" DefaultValue="Chem Formula"><bt:Override Locale="ja-JP" Value="化学式"/><bt:Override Locale="it-IT" Value="Formula chimica"/></bt:String>
+        <bt:String id="ionFormula.Label" DefaultValue="Ion Formula"><bt:Override Locale="ja-JP" Value="イオン式"/><bt:Override Locale="it-IT" Value="Formula dello ione"/></bt:String>
+        <bt:String id="chemName.Label" DefaultValue="Chem Name"><bt:Override Locale="ja-JP" Value="化合物名"/><bt:Override Locale="it-IT" Value="Nome chimico"/></bt:String>
+        <bt:String id="citation.Label" DefaultValue="Citation"><bt:Override Locale="ja-JP" Value="文献引用"/><bt:Override Locale="it-IT" Value="Citazione"/></bt:String>
+        <bt:String id="opticalRotation.Label" DefaultValue="Optical Rotation"><bt:Override Locale="ja-JP" Value="比旋光度"/><bt:Override Locale="it-IT" Value="Rotazione ottica"/></bt:String>
+        <bt:String id="styleAsChar.Label" DefaultValue="Style as char"><bt:Override Locale="ja-JP" Value="文字でスタイル"/><bt:Override Locale="it-IT" Value="Formatta come char"/></bt:String>
+        <bt:String id="nmr.Label" DefaultValue="NMR Spec"><bt:Override Locale="ja-JP" Value="NMR書式設定"/><bt:Override Locale="it-IT" Value="Specifiche NMR"/></bt:String>
+        <bt:String id="nmrFormat.Label" DefaultValue="NMR Format"><bt:Override Locale="ja-JP" Value="NMR書式"/><bt:Override Locale="it-IT" Value="Formato NMR"/></bt:String>
+        <bt:String id="IPJC.Label" DefaultValue="1H, d, 𝐽 = 7.3 Hz"/>
+        <bt:String id="PJIC.Label" DefaultValue="d, 𝐽 = 7.3 Hz, 1H"/>
+        <bt:String id="PlainIPJC.Label" DefaultValue="1H, d, J = 7.3 Hz"/>
+        <bt:String id="PlainPJIC.Label" DefaultValue="d, J = 7.3 Hz, 1H"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="App.Tip" DefaultValue="About ChemFormatter"><bt:Override Locale="ja-JP" Value="ChemFormatter のバージョン情報"/></bt:String>
+        <bt:String id="subDigits.Tip" DefaultValue="R1 → R₁ → R¹ → R1"/>
+        <bt:String id="chemFormula.Tip" DefaultValue="CH3OH → CH₃OH"/>
+        <bt:String id="ionFormula.Tip" DefaultValue="SO42- → SO₄²⁻"/>
+        <bt:String id="chemName.Tip" DefaultValue="tert-butyl, (E)-, L-"/>
+        <bt:String id="citation.Tip" DefaultValue="J. Am. Chem. Soc. 2017, 123, 1."/>
+        <bt:String id="opticalRotation.Tip" DefaultValue="[a]D20 +25.5 (c 1.5)"/>
+        <bt:String id="styleAsChar.Tip" DefaultValue="CHCl₃, ¹³C"/>
+        <bt:String id="nmr.Tip" DefaultValue="1.55 (3H, d, J = 1.3 Hz)"/>
+        <bt:String id="nmrFormat.Tip" DefaultValue="NMR Format"><bt:Override Locale="ja-JP" Value="NMR書式"/><bt:Override Locale="it-IT" Value="Formato NMR"/></bt:String>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

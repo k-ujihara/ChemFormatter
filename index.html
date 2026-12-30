@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChemFormatter Office Web Add-in</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>ChemFormatter Office Web Add-in</h1>
+  <p>Latest version: 4.0.0. The add-in is not updated automatically. To update it, install it again.</p>
+  <h2>Windows</h2>
+  <p>Download <a href="install.cmd" download>install.cmd</a> and double-click it. If Windows shows a warning, choose "More info" and then "Run anyway". To remove the add-in, use <a href="uninstall.cmd" download>uninstall.cmd</a>.</p>
+  <h2>Mac</h2>
+  <p>Paste this into Terminal. If macOS asks for access to data from other apps, allow it. Then quit Word, Excel, and PowerPoint, open them again, and choose Home &gt; Add-ins &gt; ChemFormatter.</p>
+  <pre>for app in Word Excel Powerpoint; do
+  dir="$HOME/Library/Containers/com.microsoft.$app/Data/Documents/wef"
+  mkdir -p "$dir" &amp;&amp; curl -fsSL -o "$dir/chemformatter.xml" https://k-ujihara.github.io/ChemFormatter/manifest.xml
+done</pre>
+  <p>To remove the add-in:</p>
+  <pre>for app in Word Excel Powerpoint; do
+  rm -f "$HOME/Library/Containers/com.microsoft.$app/Data/Documents/wef/chemformatter.xml"
+done</pre>
+  <h2>Office on the web and organizations</h2>
+  <p>Download <a href="manifest.xml" download>manifest.xml</a>. See <a href="https://github.com/k-ujihara/ChemFormatter/blob/master/ChemFormatter.WebAddIn/README.md#install">how to install</a>.</p>
+</body>
+</html>
