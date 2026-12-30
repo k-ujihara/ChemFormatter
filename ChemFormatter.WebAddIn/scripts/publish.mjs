@@ -1,0 +1,64 @@
+// Updates the folder of the public site: node scripts/publish.mjs <folder>
+//
+//   index.html, style.css                     the download page, always updated
+//   manifest.xml, install.cmd, uninstall.cmd  for the latest version
+//   4.0.0/, 4.1.0/, ...                       the files of each version, never changed
+//
+// The manifest that a user has points to the folder of one version, so the add-in does not change
+// until the user installs a newer one. To publish changes, raise the version in Version.cs.
+import { existsSync } from "node:fs";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildAddin, version as currentVersion } from "./build.mjs";
+import { createInstallScript, createUninstallScript } from "./installer.mjs";
+
+const SITE_URL = "https://k-ujihara.github.io/ChemFormatter/";
+const root = new URL("../", import.meta.url);
+
+/** Returns whether the version was added. */
+export async function publish(site, version = currentVersion) {
+  await mkdir(site, { recursive: true });
+  const target = join(site, version);
+  const isNew = !existsSync(target);
+
+  if (isNew) {
+    await buildAddin(`${SITE_URL}${version}/`, target, version);
+    await cp(join(target, "manifest.xml"), join(site, "manifest.xml"));
+    await writeFile(join(site, "install.cmd"), createInstallScript(SITE_URL));
+    await writeFile(join(site, "uninstall.cmd"), createUninstallScript());
+  } else {
+    await warnIfChanged(target, version);
+  }
+
+  const latest = /<Version>(\d+\.\d+\.\d+)\.0</.exec(await readFile(join(site, "manifest.xml"), "utf8"))[1];
+  const page = await readFile(new URL("site/index.html", root), "utf8");
+  await writeFile(join(site, "index.html"), page.replaceAll("{{VERSION}}", latest));
+  await cp(new URL("static/style.css", root), join(site, "style.css"));
+  return isNew;
+}
+
+async function warnIfChanged(published, version) {
+  const folder = await mkdtemp(join(tmpdir(), "chemformatter-"));
+  try {
+    await buildAddin(`${SITE_URL}${version}/`, folder, version);
+    const names = ["manifest.xml", "commands.js", "message.js", "taskpane.js", "commands.html", "message.html", "taskpane.html", "style.css"];
+    const changed = [];
+    for (const name of names)
+      if (await readFile(join(folder, name), "utf8") !== await readFile(join(published, name), "utf8"))
+        changed.push(name);
+    // GitHub Actions shows this on the page of the run.
+    if (changed.length > 0)
+      console.log(`::warning::${version} is already published, so the changes to ${changed.join(", ")} were not. Raise the version in Version.cs to publish them.`);
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (!process.argv[2])
+    throw new Error("Usage: node scripts/publish.mjs <folder>");
+  const added = await publish(resolve(process.argv[2]));
+  console.log(added ? `Added ${currentVersion}.` : `${currentVersion} was already published. Only the download page was updated.`);
+}

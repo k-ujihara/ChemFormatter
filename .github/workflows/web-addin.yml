@@ -1,5 +1,8 @@
 # Tests the web add-in, and publishes it to GitHub Pages from master.
-# Pages must be enabled once: Settings > Pages > Source: GitHub Actions.
+#
+# A version is published once, when Version.cs is raised, and never changes after that. The gh-pages
+# branch keeps the files of all versions. Do not delete it: installed add-ins load their files from there.
+# Settings > Pages > Source must be "GitHub Actions".
 name: Web add-in
 
 on:
@@ -17,12 +20,13 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: ChemFormatter.WebAddIn
+
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ChemFormatter.WebAddIn
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,19 +35,13 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
-        env:
-          ADDIN_URL: https://k-ujihara.github.io/ChemFormatter
-      - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/master'
-        with:
-          path: ChemFormatter.WebAddIn/dist
 
-  deploy:
+  publish:
     if: github.ref == 'refs/heads/master'
-    needs: build
+    needs: test
     runs-on: ubuntu-latest
     permissions:
+      contents: write
       pages: write
       id-token: write
     environment:
@@ -53,5 +51,38 @@ jobs:
       group: pages
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Get the published versions
+        # Fails when the branch cannot be read, instead of publishing a site without the old versions.
+        run: |
+          branch=$(git ls-remote origin refs/heads/gh-pages)
+          if [ -n "$branch" ]; then
+            git fetch --depth=1 origin gh-pages
+            git worktree add --detach "$RUNNER_TEMP/site" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/site"
+            git -C "$RUNNER_TEMP/site" checkout --orphan gh-pages
+            git -C "$RUNNER_TEMP/site" rm -rfq .
+          fi
+      - run: node scripts/publish.mjs "$RUNNER_TEMP/site"
+      - name: Keep the published versions
+        run: |
+          cd "$RUNNER_TEMP/site"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -q -m "Publish from $GITHUB_SHA"
+            commit=$(git rev-parse HEAD)
+            # The credentials are set up for the main working tree.
+            git -C "$GITHUB_WORKSPACE" push origin "$commit:refs/heads/gh-pages"
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
       - uses: actions/deploy-pages@v5
         id: deployment

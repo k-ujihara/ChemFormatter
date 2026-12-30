@@ -21,10 +21,33 @@ Word paragraphs are analyzed one at a time. The NMR format is saved in the same 
 
 ## Install
 
-Download `manifest.xml` from https://k-ujihara.github.io/ChemFormatter/ and add it in one of these ways.
+Open https://k-ujihara.github.io/ChemFormatter/ and use one of these ways.
 
-- Office on the web: upload it as described in [Microsoft's documentation](https://learn.microsoft.com/office/dev/add-ins/testing/sideload-office-add-ins-for-testing).
-- For an organization: the administrator adds it in the Microsoft 365 admin center.
+- Windows: download `install.cmd` and double-click it. It saves `manifest.xml` in `%LOCALAPPDATA%\ChemFormatter` and registers it for the current user. Administrator rights are not required. `uninstall.cmd` removes the add-in.
+- Mac: use the commands [below](#mac).
+- Office on the web: download `manifest.xml` and upload it as described in [Microsoft's documentation](https://learn.microsoft.com/office/dev/add-ins/testing/sideload-office-add-ins-for-testing).
+- For an organization: the administrator adds `manifest.xml` in the Microsoft 365 admin center.
+
+The add-in is not updated automatically. It stays at the installed version until you install it again in the same way.
+
+### Mac
+
+Paste this into Terminal. If macOS asks for access to data from other apps, allow it.
+
+```
+for app in Word Excel Powerpoint; do
+  dir="$HOME/Library/Containers/com.microsoft.$app/Data/Documents/wef"
+  mkdir -p "$dir" && curl -fsSL -o "$dir/chemformatter.xml" https://k-ujihara.github.io/ChemFormatter/manifest.xml
+done
+```
+
+Then quit Word, Excel, and PowerPoint, open them again, and choose Home > Add-ins > ChemFormatter. To remove the add-in:
+
+```
+for app in Word Excel Powerpoint; do
+  rm -f "$HOME/Library/Containers/com.microsoft.$app/Data/Documents/wef/chemformatter.xml"
+done
+```
 
 ## Development
 
@@ -49,7 +72,11 @@ To remove the add-in, run `npx office-addin-debugging stop dist/manifest.xml`. F
 
 ## Deployment
 
-When a change is merged into `master`, `.github/workflows/web-addin.yml` publishes the add-in to GitHub Pages. To host it elsewhere, build with the HTTPS URL where the files will be hosted:
+To publish a new version, raise the version in `Version.cs` and merge it into `master`. `.github/workflows/web-addin.yml` then adds it to GitHub Pages as `https://k-ujihara.github.io/ChemFormatter/<version>/`. Published versions never change. If the version is not raised, only the download page is updated, and the run shows a warning when the add-in has unpublished changes.
+
+The `gh-pages` branch keeps the files of all versions. Do not delete it, because installed add-ins load their files from there.
+
+To host it elsewhere, build with the HTTPS URL where the files will be hosted:
 
 ```
 ADDIN_URL=https://example.com/chemformatter npm run build
@@ -64,7 +91,8 @@ In PowerShell, run `$env:ADDIN_URL = 'https://example.com/chemformatter'` first.
 | `src/core` | Analysis, ported from `ChemFormatter.Lib`. Independent of Office. |
 | `src/hosts` | Applies the results in each application |
 | `src/commands.ts`, `src/taskpane.ts`, `src/message.ts` | Ribbon buttons, task pane, and message dialog |
-| `scripts` | Build, development server, manifest, and icons |
+| `site` | Download page |
+| `scripts` | Build, publishing, development server, manifest, and icons |
 
 The version comes from `Version.cs`, and the button labels from `ChemFormatter.Lib/Properties/Resources*.resx`. The rules are not shared with the C# code, so change both `ChemFormatter.Lib` and `src/core`.
 

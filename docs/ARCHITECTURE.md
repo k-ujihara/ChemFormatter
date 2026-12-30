@@ -1,6 +1,8 @@
 # ChemFormatter Architecture
 
-ChemFormatter consists of three VSTO add-ins, for Word, Excel, and PowerPoint, and a library that they share. This document describes the overall structure for people who change the code. For usage, see [README.md](../README.md).
+ChemFormatter has two implementations: three VSTO add-ins for Word, Excel, and PowerPoint with a library that they share, and a web add-in written in TypeScript. This document describes the overall structure for people who change the code. For usage, see [README.md](../README.md).
+
+The sections up to "Build and installers" are about the VSTO add-ins. The web add-in has the same basic idea and is described in [Web add-in](#web-add-in).
 
 ## Basic idea
 
@@ -9,7 +11,7 @@ Formatting is split into two stages.
 1. **Analysis**: examines a string and makes a list of commands, such as "make this many characters from this position subscript". It does not depend on Office.
 2. **Application**: applies the commands to the document through the API of each Office application.
 
-The chemical rules are written only once, in the shared library, and the differences between the applications stay on the application side. Because analysis works on plain strings, it can be tested without Office.
+For the three VSTO add-ins, the chemical rules are written only once, in the shared library, and the differences between the applications stay on the application side. Because analysis works on plain strings, it can be tested without Office.
 
 ```mermaid
 flowchart LR
@@ -56,9 +58,10 @@ flowchart TB
 | `Installer/ChemFormatter.Msi` | MSI package (WiX) |
 | `Installer/ChemFormatter.Setup` | Setup program that also installs the prerequisite runtimes (WiX Burn) |
 | `Ribbon.ttinclude` | T4 template of the ribbon, shared by the three add-ins |
-| `Version.cs` | The only place where the version is defined |
+| `Version.cs` | The only place where the version is defined, including that of the web add-in |
+| `ChemFormatter.WebAddIn` | Web add-in (Office.js). Not part of the solution. |
 
-Everything targets .NET Framework 4.8.1.
+Everything except the web add-in targets .NET Framework 4.8.1.
 
 ## From a click to formatted text
 
@@ -235,6 +238,59 @@ flowchart LR
 
 The MSI writes to both registry views so that both 64-bit and 32-bit Office can find the add-ins.
 
+## Web add-in
+
+`ChemFormatter.WebAddIn` runs on Windows, Mac, and Office on the web. It is a web page that Office loads, so it cannot use `ChemFormatter.Lib`. It has the same two stages, analysis and application, ported to TypeScript.
+
+```mermaid
+flowchart LR
+    subgraph Office["Office"]
+        R["Ribbon"]
+        T["Task pane"]
+    end
+    R --> C["commands.ts"]
+    T --> P["taskpane.ts"]
+    C --> D["run.ts<br/>selects the application"]
+    P --> D
+    D --> K["src/core<br/>analysis"]
+    D --> H["src/hosts<br/>word.ts, excel.ts, powerpoint.ts"]
+    H -->|"Office.js"| O["Document"]
+```
+
+| | VSTO add-ins | Web add-in |
+|---|---|---|
+| Analysis | `ChemFormatter.Lib` | `src/core` |
+| Commands | Classes derived from `PCommand` | `Command` union type |
+| Application | `WordApplyer`, `Applyer` | `src/hosts` |
+| Ribbon | T4 templates | `manifest.xml`, created by `scripts/manifest.mjs` |
+| Distribution | MSI and setup program | GitHub Pages |
+
+The two share only `Version.cs`, the button labels in `Resources*.resx`, and the images of the icons. **The analysis rules are written twice**, so change both. The NMR format is saved in the same document property, so both can be used with the same document.
+
+### Differences in application
+
+- **Word**: Office.js cannot address text by position. `word-text.ts` searches for a character and takes the occurrence with the same number. If the numbers of occurrences do not match, it stops without formatting. Each paragraph is analyzed separately.
+- **Excel**: Office.js cannot format a part of a cell. `src/core/unicode.ts` replaces subscripts and superscripts with Unicode characters. Italic and bold are not applied in cells, and a message says so.
+- **PowerPoint**: `getSubstring` addresses text by position, as in the VSTO add-in.
+- **NMR**: instead of a list of editing commands, `src/core/nmr.ts` returns the converted text and the positions of the parts to copy with their formatting.
+
+### Publishing
+
+```mermaid
+flowchart LR
+    M["Merge into master"] --> A["GitHub Actions<br/>type check, tests"]
+    A --> Q{"Is the version in<br/>Version.cs new?"}
+    Q -->|"Yes"| N["Build and add<br/>the folder of the version"]
+    Q -->|"No"| L["Update only<br/>the download page"]
+    N --> B["gh-pages branch<br/>all versions"]
+    L --> B
+    B --> G["GitHub Pages"]
+```
+
+Each version has its own URL, such as `https://k-ujihara.github.io/ChemFormatter/4.0.0/`, and its files never change. `manifest.xml` tells Office the buttons and the URLs of the pages of one version, so an installed add-in stays at that version until the user installs it again. Only Office.js itself, which is loaded from Microsoft, is updated independently.
+
+The `gh-pages` branch keeps the files of all versions. If it is deleted, add-ins of older versions stop working at the next deployment. For development and installation, see [ChemFormatter.WebAddIn](../ChemFormatter.WebAddIn/README.md).
+
 ## Adding a feature
 
 1. Add an analysis class with `MakeCommand` to `ChemFormatter.Lib`.
@@ -243,5 +299,6 @@ The MSI writes to both registry views so that both 64-bit and 32-bit Office can 
 4. Add an icon to `ChemFormatter.Lib/Resources` and texts to `Resources.resx` and `Resources.ja.resx`, and expose them in `CommonResourceManager`.
 5. Add the button to `Ribbon.ttinclude` and each `Ribbon.tt`, and regenerate `Ribbon.cs`.
 6. Add a click handler to each `ThisAddIn.cs` that passes the analysis function to `Fire`.
+7. For the web add-in, port the analysis to `src/core/analyzers.ts`, add it to `src/core/features.ts`, and add a button to `scripts/manifest.mjs` and `static/taskpane.html`. Add the icon to `scripts/New-Icons.ps1` and run it. The feature reaches users only after the version in `Version.cs` is raised and they install the add-in again.
 
-The applying classes and the ribbon have no automated tests, so check them in the actual Office applications.
+The applying classes and the ribbon of the VSTO add-ins have no automated tests, and the web add-in is tested with simulated Office objects, so check them in the actual Office applications.

@@ -1,6 +1,8 @@
 # ChemFormatter のアーキテクチャー
 
-ChemFormatter は、Word、Excel、PowerPoint 用の 3 つの VSTO アドインと、それらが共有するライブラリーで構成しています。この文書は、コードを変更する人に向けて全体の構造を説明します。使い方は [README.ja.md](../README.ja.md) を参照してください。
+ChemFormatter には 2 つの実装があります。Word、Excel、PowerPoint 用の 3 つの VSTO アドインとその共有ライブラリー、そして TypeScript で書いた Web アドインです。この文書は、コードを変更する人に向けて全体の構造を説明します。使い方は [README.ja.md](../README.ja.md) を参照してください。
+
+「ビルドとインストーラー」までは VSTO アドインの説明です。Web アドインも基本の考え方は同じで、「[Web アドイン](#web-アドイン)」で説明します。
 
 ## 基本の考え方
 
@@ -9,7 +11,7 @@ ChemFormatter は、Word、Excel、PowerPoint 用の 3 つの VSTO アドイン�
 1. **解析**: 文字列を調べ、「何文字目から何文字を下付きにする」といったコマンドの列を作ります。Office には依存しません。
 2. **適用**: コマンドの列を、各 Office アプリケーションの API で文書に反映します。
 
-化学の規則は共有ライブラリーに一度だけ書き、アプリケーションごとの違いは適用側に閉じ込めています。解析は文字列だけで動くため、Office がなくてもテストできます。
+3 つの VSTO アドインでは、化学の規則は共有ライブラリーに一度だけ書き、アプリケーションごとの違いは適用側に閉じ込めています。解析は文字列だけで動くため、Office がなくてもテストできます。
 
 ```mermaid
 flowchart LR
@@ -56,9 +58,10 @@ flowchart TB
 | `Installer/ChemFormatter.Msi` | MSI パッケージ (WiX) |
 | `Installer/ChemFormatter.Setup` | 前提ランタイムも導入するセットアップ (WiX Burn) |
 | `Ribbon.ttinclude` | 3 つのアドインで共有するリボンの T4 テンプレート |
-| `Version.cs` | バージョンを定義する唯一の場所 |
+| `Version.cs` | Web アドインも含めて、バージョンを定義する唯一の場所 |
+| `ChemFormatter.WebAddIn` | Web アドイン (Office.js)。ソリューションには含まれません。 |
 
-対象フレームワークは、すべて .NET Framework 4.8.1 です。
+対象フレームワークは、Web アドインを除いてすべて .NET Framework 4.8.1 です。
 
 ## ボタンを押してから書式が付くまで
 
@@ -235,6 +238,59 @@ flowchart LR
 
 MSI は、64 ビット版と 32 ビット版のどちらの Office からも見えるように、両方のレジストリービューに登録します。
 
+## Web アドイン
+
+`ChemFormatter.WebAddIn` は、Windows、Mac、Web 版の Office で動きます。Office が読み込む Web ページなので、`ChemFormatter.Lib` は使えません。解析と適用の 2 段階に分ける構造はそのままに、TypeScript に移植しています。
+
+```mermaid
+flowchart LR
+    subgraph Office["Office"]
+        R["リボン"]
+        T["作業ウィンドウ"]
+    end
+    R --> C["commands.ts"]
+    T --> P["taskpane.ts"]
+    C --> D["run.ts<br/>アプリケーションを選ぶ"]
+    P --> D
+    D --> K["src/core<br/>解析"]
+    D --> H["src/hosts<br/>word.ts、excel.ts、powerpoint.ts"]
+    H -->|"Office.js"| O["文書"]
+```
+
+| | VSTO アドイン | Web アドイン |
+|---|---|---|
+| 解析 | `ChemFormatter.Lib` | `src/core` |
+| コマンド | `PCommand` の派生クラス | 共用体型の `Command` |
+| 適用 | `WordApplyer`、`Applyer` | `src/hosts` |
+| リボン | T4 テンプレート | `scripts/manifest.mjs` で作る `manifest.xml` |
+| 配布 | MSI とセットアップ | GitHub Pages |
+
+両者で共有しているのは、`Version.cs`、`Resources*.resx` のボタンの表示名、アイコンの元の画像だけです。**解析の規則は 2 か所に書かれている**ので、変更するときは両方を直してください。NMR の書式は同じ文書プロパティに保存するため、同じ文書で両方を使えます。
+
+### 適用の違い
+
+- **Word**: Office.js では、文字の位置を番号で指定できません。`word-text.ts` は文字を検索し、同じ順番で現れたものを使います。出現回数が合わないときは、書式を付けずに中止します。解析は段落ごとに行います。
+- **Excel**: Office.js では、セル内の一部だけに書式を付けられません。`src/core/unicode.ts` が、下付きと上付きを Unicode の文字に置き換えます。セルでは斜体と太字を設定せず、その旨を表示します。
+- **PowerPoint**: VSTO アドインと同じく、`getSubstring` で位置を指定します。
+- **NMR**: `src/core/nmr.ts` は、編集操作のコマンドの列ではなく、変換後の文字列と、書式ごとコピーする部分の位置を返します。
+
+### 公開
+
+```mermaid
+flowchart LR
+    M["master へのマージ"] --> A["GitHub Actions<br/>型チェック、テスト"]
+    A --> Q{"Version.cs の<br/>バージョンは新しいか"}
+    Q -->|"はい"| N["ビルドして、バージョンの<br/>フォルダーを追加"]
+    Q -->|"いいえ"| L["ダウンロードの<br/>ページだけを更新"]
+    N --> B["gh-pages ブランチ<br/>全バージョン"]
+    L --> B
+    B --> G["GitHub Pages"]
+```
+
+バージョンごとに `https://k-ujihara.github.io/ChemFormatter/4.0.0/` のような別の URL があり、公開したファイルは変わりません。`manifest.xml` は、ボタンと、あるバージョンのページの URL を Office に伝えます。そのため、インストール済みのアドインは、利用者がもう一度インストールするまで同じバージョンのまま動きます。Microsoft から読み込む Office.js 本体だけは、別に更新されます。
+
+`gh-pages` ブランチには、すべてのバージョンのファイルを保管しています。削除すると、次に公開したときに、古いバージョンのアドインが動かなくなります。開発とインストールの方法は [ChemFormatter.WebAddIn](../ChemFormatter.WebAddIn/README.ja.md) を参照してください。
+
 ## 機能を追加するとき
 
 1. `ChemFormatter.Lib` に、`MakeCommand` を持つ解析クラスを追加します。
@@ -243,5 +299,6 @@ MSI は、64 ビット版と 32 ビット版のどちらの Office からも見�
 4. アイコンを `ChemFormatter.Lib/Resources` に、文字列を `Resources.resx` と `Resources.ja.resx` に追加し、`CommonResourceManager` から参照できるようにします。
 5. `Ribbon.ttinclude` と各 `Ribbon.tt` にボタンを追加し、`Ribbon.cs` を再生成します。
 6. 各 `ThisAddIn.cs` にクリック時の処理を追加し、`Fire` に解析関数を渡します。
+7. Web アドインでは、解析を `src/core/analyzers.ts` に移植して `src/core/features.ts` に登録し、`scripts/manifest.mjs` と `static/taskpane.html` にボタンを追加します。アイコンは `scripts/New-Icons.ps1` に追加して実行します。利用者が新しい機能を使えるのは、`Version.cs` のバージョンを上げて公開し、利用者がアドインを入れ直した後です。
 
-適用クラスとリボンには自動テストがないので、実際の Office で動作を確認してください。
+VSTO アドインの適用クラスとリボンには自動テストがなく、Web アドインのテストは模擬オブジェクトを使っています。実際の Office で動作を確認してください。

@@ -2,9 +2,20 @@
 
 [English](README.md) | 日本語
 
-ChemFormatter は、化学式や化合物名などの書式を整える、Microsoft Word、Excel、PowerPoint 用のアドインです。VSTO で実装しています。
+ChemFormatter は、化学式や化合物名などの書式を整える、Microsoft Word、Excel、PowerPoint 用のアドインです。次の 2 種類があります。
+
+| | VSTO アドイン | Web アドイン |
+|---|---|---|
+| 動作環境 | Windows | Windows、Mac、Web 版の Office |
+| Excel のセルの下付き・上付き | 書式を設定 | CH₃OH のような Unicode の文字に置き換え |
+| Excel のセルの斜体・太字 | 対応 | 非対応 |
+| インストール | [インストーラー](#インストール) | [Web ページ](https://k-ujihara.github.io/ChemFormatter/) |
+
+Windows では VSTO アドインをお勧めします。
 
 ## インストール
+
+### VSTO アドイン
 
 64 ビット版の Windows 10 バージョン 20H2 以降、Windows 11、または Windows Server 2022 以降と、デスクトップ版の Microsoft Office (64 ビット版または 32 ビット版) が必要です。Windows 10 LTSC 2019 や Windows Server 2019 などの古い Windows と、32 ビット版の Windows には対応していません。
 
@@ -19,6 +30,10 @@ ChemFormatter は、化学式や化合物名などの書式を整える、Micros
 msiexec /i ChemFormatter-<version>.msi /qn ADDLOCAL=Main,Word,Excel
 ```
 
+### Web アドイン
+
+https://k-ujihara.github.io/ChemFormatter/ を開き、お使いの環境の手順に従ってください。VSTO アドインとの違いと開発方法は、[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) を参照してください。
+
 ## ビルド
 
 Visual Studio 2022 以降 (「Office/SharePoint 開発」ワークロードを含む) と .NET SDK が必要です。
@@ -31,11 +46,11 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 コードの構造は[アーキテクチャーの説明](docs/ARCHITECTURE.ja.md)を参照してください。
 
-Mac と Web 版の Office に向けたバージョンを、[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) で開発しています。
+Web アドインは別にビルドします。[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) を参照してください。
 
 ## 使い方
 
-書式を整える文字列を選択し、リボンの「アドイン」タブにある ChemFormatter グループのボタンをクリックします。
+書式を整える文字列を選択し、リボンの「アドイン」タブにある ChemFormatter グループのボタンをクリックします。Web アドインでは、ボタンは「ChemFormatter」タブにあります。
 
 [Microsoft Word でのデモ動画 (YouTube)](https://youtu.be/-__dqdZxyFU)
 

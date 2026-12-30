@@ -2,9 +2,20 @@
 
 English | [日本語](README.ja.md)
 
-ChemFormatter is a chemical formatter add-in for Microsoft Word, Excel, and PowerPoint. It is implemented using VSTO.
+ChemFormatter is a chemical formatter add-in for Microsoft Word, Excel, and PowerPoint. There are two versions.
+
+| | VSTO add-in | Web add-in |
+|---|---|---|
+| Runs on | Windows | Windows, Mac, and Office on the web |
+| Subscripts and superscripts in Excel cells | Formatting | Unicode characters, such as CH₃OH |
+| Italic and bold in Excel cells | Yes | No |
+| Install | [Installer](#install) | [Web page](https://k-ujihara.github.io/ChemFormatter/) |
+
+On Windows, the VSTO add-in is recommended.
 
 ## Install
+
+### VSTO add-in
 
 Requirements: 64-bit Windows 10 version 20H2 or later, Windows 11, or Windows Server 2022 or later, and the desktop version of Microsoft Office (64-bit or 32-bit). Older versions of Windows, such as Windows 10 LTSC 2019 and Windows Server 2019, and 32-bit Windows are not supported.
 
@@ -19,6 +30,10 @@ For managed deployment, use `ChemFormatter-<version>.msi`, which requires both r
 msiexec /i ChemFormatter-<version>.msi /qn ADDLOCAL=Main,Word,Excel
 ```
 
+### Web add-in
+
+Open https://k-ujihara.github.io/ChemFormatter/ and follow the instructions for your computer. For the differences from the VSTO add-in and for development, see [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md).
+
 ## Build
 
 Visual Studio 2022 or later with the "Office/SharePoint development" workload and the .NET SDK are required.
@@ -31,11 +46,11 @@ This runs the tests and creates the installers in `artifacts`. The version is de
 
 For the structure of the code, see [Architecture](docs/ARCHITECTURE.md).
 
-A version for Mac and Office on the web is being developed in [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md).
+The web add-in is built separately. See [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md).
 
 ## How to Use
 
-Select text to format and click one of the buttons below in the ChemFormatter group on the Add-ins tab of the ribbon.
+Select text to format and click one of the buttons below in the ChemFormatter group on the Add-ins tab of the ribbon. In the web add-in, the buttons are on the ChemFormatter tab.
 
 [Demo Movie for Microsoft Word at YouTube](https://youtu.be/-__dqdZxyFU)
 
