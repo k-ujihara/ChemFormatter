@@ -1,0 +1,249 @@
+# ChemFormatter のアーキテクチャー
+
+[English](ARCHITECTURE.md) | 日本語
+
+ChemFormatter は、Word、Excel、PowerPoint 用の 3 つの VSTO アドインと、それらが共有するライブラリーで構成しています。この文書は、コードを変更する人に向けて全体の構造を説明します。使い方は [README.ja.md](../README.ja.md) を参照してください。
+
+## 基本の考え方
+
+書式を整える処理を、次の 2 段階に分けています。
+
+1. **解析**: 文字列を調べ、「何文字目から何文字を下付きにする」といったコマンドの列を作ります。Office には依存しません。
+2. **適用**: コマンドの列を、各 Office アプリケーションの API で文書に反映します。
+
+化学の規則は共有ライブラリーに一度だけ書き、アプリケーションごとの違いは適用側に閉じ込めています。解析は文字列だけで動くため、Office がなくてもテストできます。
+
+```mermaid
+flowchart LR
+    A["選択された文字列<br/>CH3OH"] --> B["正規化<br/>Utility.Normalize"]
+    B --> C["解析<br/>ChemFormulaQuery.MakeCommand"]
+    C --> D["コマンドの列<br/>SubscriptCommand(2, 1)"]
+    D --> E["適用<br/>WordApplyer / Applyer"]
+    E --> F["書式付きの文字列<br/>CH₃OH"]
+```
+
+## プロジェクトの構成
+
+矢印は「依存する側 → 依存される側」を表します。
+
+```mermaid
+flowchart TB
+    subgraph Host["Office アプリケーション"]
+        W["Word"]
+        X["Excel"]
+        P["PowerPoint"]
+    end
+    subgraph AddIns["VSTO アドイン"]
+        WA["ChemFormatter.WordAddIn"]
+        XA["ChemFormatter.ExcelAddIn"]
+        PA["ChemFormatter.PowerPointAddIn"]
+    end
+    Lib["ChemFormatter.Lib<br/>解析、コマンド、共通 UI、リソース"]
+    Tests["ChemFormatter.LibTests<br/>MSTest"]
+
+    WA -->|"Interop"| W
+    XA -->|"Interop"| X
+    PA -->|"Interop"| P
+    WA --> Lib
+    XA --> Lib
+    PA --> Lib
+    Tests --> Lib
+```
+
+| 場所 | 役割 |
+|---|---|
+| `ChemFormatter.Lib` | 解析、コマンドの定義、進捗と About のダイアログ (WPF)、アイコン、翻訳 |
+| `ChemFormatter.WordAddIn` など 3 つ | リボン、選択範囲の取得、コマンドの適用 |
+| `ChemFormatter.LibTests` | 共有ライブラリーの単体テスト |
+| `Installer/ChemFormatter.Msi` | MSI パッケージ (WiX) |
+| `Installer/ChemFormatter.Setup` | 前提ランタイムも導入するセットアップ (WiX Burn) |
+| `Ribbon.ttinclude` | 3 つのアドインで共有するリボンの T4 テンプレート |
+| `Version.cs` | バージョンを定義する唯一の場所 |
+
+対象フレームワークは、すべて .NET Framework 4.8.1 です。
+
+## ボタンを押してから書式が付くまで
+
+Word で「化学式」のボタンを押したときの流れです。
+
+```mermaid
+sequenceDiagram
+    actor User as ユーザー
+    participant R as Ribbon
+    participant T as ThisAddIn
+    participant D as ProgressDialog
+    participant Q as ChemFormulaQuery
+    participant A as WordApplyer
+    participant W as Word
+
+    User->>R: ボタンをクリック
+    R->>T: ButtonChemFormular_Click
+    T->>D: Execute(処理)
+    Note over D: 処理は BackgroundWorker で実行
+    D->>T: _Fire
+    T->>W: Selection.Text を取得
+    W-->>T: 文字列
+    T->>T: Utility.Normalize
+    T->>Q: MakeCommand(文字列)
+    Q-->>T: コマンドの列
+    T->>A: Apply(コマンドの列)
+    loop コマンドごと
+        A->>W: 範囲を選択して書式を設定
+    end
+    A->>W: 選択範囲を復元
+    D-->>T: 完了
+```
+
+入り口は、どのアドインでも `ThisAddIn.Fire` です。解析関数を `Func<string, IEnumerable<PCommand>>` として受け取るので、ボタンごとの違いは渡す関数だけです。例外は NMR のボタンで、進捗ダイアログを使わず、解析と `WordApplyer` を直接呼びます。
+
+## 解析
+
+解析クラスの多くは静的な `MakeCommand(string)` を持ち、正規表現の名前付きグループの位置からコマンドを作ります。`NMRSpectrumQuery` だけは出力形式の設定を持つため、インスタンスとして使います。
+
+| 機能 | クラス | 主な出力 |
+|---|---|---|
+| 添字の上下 | `RDigitQuery` | 標準、下付き、上付きの切り替え |
+| 化学式 | `ChemFormulaQuery` | 下付き、接頭辞の斜体、D/L の小型大文字、`#` から `≡` への置換 |
+| イオン式 | `IonFormulaQuery` | 下付き、電荷の上付き、`#` から `≡` への置換 |
+| 化合物名 | `ChemNameQuery` | 接頭辞、立体表示、元素記号の斜体、D/L の小型大文字 |
+| 文献 | `JournalReferenceQuery` | 誌名の斜体、年や巻の太字・斜体 (ACS、Nature、IEEE の各形式) |
+| 旋光度 | `AlphaDQuery` | `a` から `α` への置換、下付き、上付き、斜体 |
+| 文字への変換 | `StyleByCharQuery` | 上付き・下付きの書式と Unicode 文字の相互変換 |
+| NMR | `NMRSpectrumQuery` | タブ区切りの表と文章形式の相互変換 |
+
+最初の 4 つが使う正規表現は、`CommandFactory` にまとめています。
+
+### 正規化と文字の位置
+
+`Utility.Normalize` は、全角英数字や en ダッシュなどを対応する文字に置き換え、解析しやすくします。必ず **1 文字を 1 文字に** 変換するので、解析で得た位置を元の文書にそのまま使えます。文字数が変わる変換を加えると、書式の付く場所がずれます。
+
+「文字への変換」だけは、Unicode の文字そのものを扱うため正規化しません。
+
+## コマンド
+
+解析側と適用側をつなぐ契約です。どちらの側も、互いを直接は知りません。
+
+```mermaid
+classDiagram
+    class PCommand {
+        <<abstract>>
+    }
+    class RangeCommand {
+        <<abstract>>
+        +int Start
+        +int Length
+    }
+    class PositionCommand {
+        <<abstract>>
+        +int Position
+    }
+    class ReplaceStringCommand {
+        +string Replacement
+    }
+    class TypeTextCommand {
+        +string Text
+    }
+    PCommand <|-- RangeCommand
+    PCommand <|-- PositionCommand
+    PCommand <|-- TypeTextCommand
+    RangeCommand <|-- SubscriptCommand
+    RangeCommand <|-- ItalicCommand
+    RangeCommand <|-- ReplaceStringCommand
+    PositionCommand <|-- MoveToCommand
+```
+
+図は代表的なものだけです。全体は次の 3 種類に分かれます。
+
+- **書式**: `ItalicCommand`、`BoldCommand`、`SmallCapitalCommand`、`SubscriptCommand`、`SuperscriptCommand`、`ChangeScriptCommand`
+- **文字の置換と変換**: `ReplaceStringCommand`、`StyleByCharCommand`、`UnstyleByCharCommand`
+- **編集操作**: `ChangeSelectionCommand`、`MoveToCommand`、`TypeTextCommand`、`TypeParagraphCommand`、`TypeBackspaceCommand`、`CopyAndPasteCommand`、`FontResetCommand`、`EnableItalicCommand`
+
+位置は、選択された文字列の先頭を 0 とします。文書上の位置への換算は適用側の仕事です。
+
+`ChangeScriptCommand` や `StyleByCharCommand` の結果は、現在の書式によって変わります。解析側は書式を知らないため、判断は適用側で行います。
+
+## アプリケーションごとの違い
+
+| | Word | Excel | PowerPoint |
+|---|---|---|---|
+| 適用クラス | `WordApplyer` | `Applyer` | `Applyer` |
+| 操作の対象 | `Selection` | セルまたは図形の `Characters` | `TextRange.Characters` |
+| 対応する選択 | 文字列、表の列、図形 | セル、図形、グラフのタイトル | 文字列 |
+| 小型大文字 | `SmallCaps` を設定して小文字に変換 | 文字サイズを 0.8 倍 | 文字サイズを 0.8 倍 |
+| 進捗ダイアログ | あり (NMR を除く) | あり | なし |
+| NMR | 対応 | 非対応 | 非対応 |
+
+NMR が Word 専用なのは、改行の入力やコピーと貼り付けなどの編集操作を必要とするためです。Excel と PowerPoint の `Applyer` は、これらのコマンドを受け取ると `ApplicationException` を投げます。
+
+## NMR スペクトル
+
+表と文章のどちらが選択されたかは、解析を順に試して判断します。どちらにも一致しなければ何もしません。
+
+```mermaid
+flowchart TD
+    S["選択された文字列"] --> T{"タブ区切りの表として<br/>すべての行を解析できるか"}
+    T -->|"はい"| U["文章形式を作るコマンド"]
+    T -->|"いいえ"| V{"文章形式として<br/>すべてのピークを解析できるか"}
+    V -->|"はい"| X["表を作るコマンド"]
+    V -->|"いいえ"| Z["何もしない"]
+```
+
+変換結果は元の文字列の後ろに書き足し、最後に元の文字列を消します。コメント部分は、書式を保つために元の場所からコピーします。
+
+出力の順序と *J* の斜体の有無は `NMRFormat` で選びます。Word アドインは選んだ形式を、文書のカスタムプロパティ `NMR Format` に保存し、文書を開いたときに読み込みます。既定の形式のままで、プロパティもない文書には書き込みません。
+
+## リボンと翻訳
+
+リボンのコードは T4 テンプレートから生成します。
+
+```mermaid
+flowchart LR
+    I["Ribbon.ttinclude<br/>共通のボタン定義"] --> T["各アドインの Ribbon.tt<br/>使うボタンを選ぶ"]
+    T --> C["各アドインの Ribbon.cs<br/>生成されたコード"]
+```
+
+`Ribbon.cs` は直接編集せず、テンプレートを変更して再生成してください。Word アドインの `AutoCorrectSaver.cs` も同じく生成したコードです。
+
+表示する文字列は `ChemFormatter.Lib/Properties/Resources*.resx` にあり、英語が既定で、日本語とイタリア語の翻訳があります。アドインは起動時に Office の表示言語を調べて `CommonResourceManager.Culture` に設定します。翻訳のない項目は英語で表示します。日本語の訳がそろっていることは、テストで確認しています。
+
+## ビルドとインストーラー
+
+`build.ps1` が、ビルドからインストーラーの作成までを行います。
+
+```mermaid
+flowchart TD
+    V["Version.cs"] --> B
+    V --> M
+    B["MSBuild<br/>ライブラリーとアドイン"] --> T["dotnet test<br/>ChemFormatter.LibTests"]
+    T --> M["ChemFormatter.Msi<br/>ChemFormatter-バージョン.msi"]
+    M --> S["ChemFormatter.Setup<br/>ChemFormatterSetup-バージョン.exe"]
+    M --> A["artifacts"]
+    S --> A
+    H["SHA256SUMS.txt"] --> A
+```
+
+- アドインのビルドには、Visual Studio の MSBuild が必要です。VSTO のビルドタスクは .NET SDK に含まれていません。
+- VSTO マニフェストには署名が必要です。証明書を指定しなければ、`Directory.Build.targets` が最初のビルドで自己署名の鍵を作ります。鍵はリポジトリーに含めません。
+- 通常の VSTO のビルドは、アドインを現在のユーザーに登録します。`build.ps1` は `RegisterAddIn=false` を渡して、これを止めます。
+
+セットアップは、次の順に導入します。ランタイムは、ない場合にだけ Microsoft からダウンロードします。
+
+```mermaid
+flowchart LR
+    N[".NET Framework 4.8.1"] --> O["VSTO ランタイム"] --> P["ChemFormatter の MSI"]
+    P --> F["Program Files の<br/>ChemFormatter フォルダー"]
+    P --> G["HKLM の Office アドイン登録<br/>64 ビットと 32 ビットの両方"]
+```
+
+MSI は、64 ビット版と 32 ビット版のどちらの Office からも見えるように、両方のレジストリービューに登録します。
+
+## 機能を追加するとき
+
+1. `ChemFormatter.Lib` に、`MakeCommand` を持つ解析クラスを追加します。
+2. `ChemFormatter.LibTests` にテストを追加します。
+3. 既存のコマンドで足りなければ `PCommand.cs` に追加し、3 つの適用クラスすべてに処理を書きます。適用クラスは知らないコマンドを無視するので、書き忘れてもエラーになりません。
+4. アイコンを `ChemFormatter.Lib/Resources` に、文字列を `Resources.resx` と `Resources.ja.resx` に追加し、`CommonResourceManager` から参照できるようにします。
+5. `Ribbon.ttinclude` と各 `Ribbon.tt` にボタンを追加し、`Ribbon.cs` を再生成します。
+6. 各 `ThisAddIn.cs` にクリック時の処理を追加し、`Fire` に解析関数を渡します。
+
+適用クラスとリボンには自動テストがないので、実際の Office で動作を確認してください。

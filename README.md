@@ -29,6 +29,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 This runs the tests and creates the installers in `artifacts`. The version is defined in `Version.cs`. The VSTO manifests are signed with a self-signed certificate created on the first build; use `-CertificateThumbprint` to sign them with your own. The installers themselves are not signed.
 
+For the structure of the code, see [Architecture](docs/ARCHITECTURE.md).
+
 ## How to Use
 
 Select text to format and click one of the buttons below in the ChemFormatter group on the Add-ins tab of the ribbon.
