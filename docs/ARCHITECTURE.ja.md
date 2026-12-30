@@ -1,7 +1,5 @@
 # ChemFormatter のアーキテクチャー
 
-[English](ARCHITECTURE.md) | 日本語
-
 ChemFormatter は、Word、Excel、PowerPoint 用の 3 つの VSTO アドインと、それらが共有するライブラリーで構成しています。この文書は、コードを変更する人に向けて全体の構造を説明します。使い方は [README.ja.md](../README.ja.md) を参照してください。
 
 ## 基本の考え方

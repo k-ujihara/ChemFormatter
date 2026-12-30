@@ -1,7 +1,5 @@
 # ChemFormatter Architecture
 
-English | [日本語](ARCHITECTURE.ja.md)
-
 ChemFormatter consists of three VSTO add-ins, for Word, Excel, and PowerPoint, and a library that they share. This document describes the overall structure for people who change the code. For usage, see [README.md](../README.md).
 
 ## Basic idea
