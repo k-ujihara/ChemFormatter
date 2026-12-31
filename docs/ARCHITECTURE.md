@@ -114,9 +114,16 @@ Most analysis classes have a static `MakeCommand(string)`, which makes commands 
 
 The regular expressions used by the first four are in `CommandFactory`.
 
-In ion formulas, one digit before the sign is ambiguous: it is a charge in Fe3+, but a number of atoms in NO3-. It is read as a charge unless the ion is listed in `SingleChargeIons`. To register an ion, add it there and to `src/core/ions.ts` of the web add-in, in the same position. A test of the web add-in checks that the two lists are equal.
+In ion formulas, one digit before the sign is ambiguous: it is a charge in Fe3+, but a number of atoms in NO3-. `SingleChargeIons` and `src/core/ions.ts` of the web add-in decide by comparing the charge with the usual valences:
 
-In a molecular formula that starts with C and H and ends with a nonmetal, such as C17H17N2O3+, the last number is a number of atoms. If it has two digits and could be a number of atoms and a charge, as in C4H4O62-, its last digit is read as a charge.
+- In an anion of two or more elements, the digit is a number of atoms. In ZnCl3-, a charge of 3- would need zinc with -2. The exceptions are ions such as PO3F2-, where phosphorus would be +7 as PO3F2 with -, but is +5 as PO3F with 2-.
+- In a cation, 4 or more is a number of atoms, as in XeF5+, because molecular ions with such a high charge are very rare. So are 2 and 3 if there is no metal, as in SCl3+.
+- In a cation with a metal, 2 and 3 stay ambiguous. Chromium is +3 both in [CrCl]2+ and in [CrCl2]+. They are read as a charge, and the user can be warned.
+- One element with a digit is a charge, as in Fe3+, and so is a digit after an abbreviation that is not a formula, as in EDTA4-.
+
+Ions that these rules do not decide, such as N3- and Ag(NH3)2+, are in short lists in both files. A test of the web add-in checks that the lists are equal. `ChemFormatter.LibTests/Ions.tsv` has ions with the correct result, and the tests of both versions read it. To correct the reading of an ion, add it to this file first.
+
+In a molecular formula that starts with C and H and ends with a nonmetal, such as C17H17N2O3+, the last number is a number of atoms. If it has two digits and could be a number of atoms and a charge, as in C4H4O62-, its last digit is read as a charge. Hydrocarbons such as C20H22+ are an exception: all digits are a number of atoms, unless there are more than 2 × C + 3 hydrogen atoms, as in C12H82+.
 
 In square brackets, a sign directly before a letter or a digit is not read as a charge, so only the last sign of [M-H]- becomes a superscript.
 
@@ -275,7 +282,18 @@ flowchart LR
 | Ribbon | T4 templates | `manifest.xml`, created by `scripts/manifest.mjs` |
 | Distribution | MSI and setup program | GitHub Pages |
 
-The two share only `Version.cs`, the button labels in `Resources*.resx`, and the images of the icons. **The analysis rules are written twice**, so change both. The NMR format is saved in the same document property, so both can be used with the same document.
+The two share only `Version.cs`, the button labels in `Resources*.resx`, and the images of the icons. **The analysis rules are written twice**, so change both. Shared test files check that both give the same results, as described below. The NMR format is saved in the same document property, so both can be used with the same document.
+
+### Checking that both versions agree
+
+The C# tests (`ChemFormatter.LibTests`) and the TypeScript tests (`ChemFormatter.WebAddIn/tests/core.test.ts`) read the same files, which have a text and the correct result in each line. If a change to only one version affects any of these texts, a test fails.
+
+| File in `ChemFormatter.LibTests` | Contents |
+|---|---|
+| `Formatting.tsv` | Chemical formulas, ion formulas, chemical names, references, and optical rotations. The formatting is written with tags such as `<sub>`. |
+| `Ions.tsv` | Single ions, with the result in Unicode characters |
+
+When you change a rule, add a line to one of these files first, and then change both versions. The files do not cover the other features: NMR data, sub-digits, conversion between styles and Unicode characters, and the warnings about ions have separate tests in each version. The Google add-on uses the TypeScript code itself.
 
 ### Differences in application
 
@@ -305,7 +323,7 @@ The `gh-pages` branch keeps the files of all versions. If it is deleted, add-ins
 ## Adding a feature
 
 1. Add an analysis class with `MakeCommand` to `ChemFormatter.Lib`.
-2. Add tests to `ChemFormatter.LibTests`.
+2. Add tests to `ChemFormatter.LibTests`. If the web add-in also has the feature, add its texts and correct results to `Formatting.tsv`, and the feature to the tests of both versions that read this file.
 3. If the existing commands are not enough, add one to `PCommand.cs` and handle it in all three applying classes. They ignore commands they do not know, so a missing case does not cause an error.
 4. Add an icon to `ChemFormatter.Lib/Resources` and texts to `Resources.resx` and `Resources.ja.resx`, and expose them in `CommonResourceManager`.
 5. Add the button to `Ribbon.ttinclude` and each `Ribbon.tt`, and regenerate `Ribbon.cs`.

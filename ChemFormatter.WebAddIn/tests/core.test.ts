@@ -7,7 +7,7 @@ import type { FeatureName } from "../src/core/features.ts";
 import { NMR_FORMATS, convertNmr, parseTableLine, parseTextItem, splitItems } from "../src/core/nmr.ts";
 import type { NmrFormat, Peak } from "../src/core/nmr.ts";
 import { normalize } from "../src/core/normalize.ts";
-import { SINGLE_CHARGE_IONS } from "../src/core/ions.ts";
+import { ION_LISTS } from "../src/core/ions.ts";
 import { formatWithUnicode } from "../src/core/unicode.ts";
 
 const TAGS: Partial<Record<Command["kind"], string>> = { italic: "i", bold: "b", smallCaps: "small", subscript: "sub", superscript: "sup" };
@@ -111,6 +111,38 @@ test("a sign before a letter or a digit in square brackets is not a charge", () 
 
 test("the last number of a molecular formula is a number of atoms", () => {
   const cases = {
+    "C20H22+": "C<sub>20</sub>H<sub>22</sub><sup>+</sup>",
+    "C10H22+": "C<sub>10</sub>H<sub>22</sub><sup>+</sup>",
+    "C10H22\u2212": "C<sub>10</sub>H<sub>22</sub><sup>\u2212</sup>",
+    "C2H42+": "C<sub>2</sub>H<sub>4</sub><sup>2+</sup>",
+    "C6H62+": "C<sub>6</sub>H<sub>6</sub><sup>2+</sup>",
+    "C12H82+": "C<sub>12</sub>H<sub>8</sub><sup>2+</sup>",
+    "C8H82-": "C<sub>8</sub>H<sub>8</sub><sup>2-</sup>",
+    "C14H102+": "C<sub>14</sub>H<sub>10</sub><sup>2+</sup>",
+    "XeF3+": "XeF<sub>3</sub><sup>+</sup>",
+    "XeF5+": "XeF<sub>5</sub><sup>+</sup>",
+    "ClF2+": "ClF<sub>2</sub><sup>+</sup>",
+    "ClF4+": "ClF<sub>4</sub><sup>+</sup>",
+    "BrF2+": "BrF<sub>2</sub><sup>+</sup>",
+    "BrF4+": "BrF<sub>4</sub><sup>+</sup>",
+    "IF4+": "IF<sub>4</sub><sup>+</sup>",
+    "IF6+": "IF<sub>6</sub><sup>+</sup>",
+    "SF3+": "SF<sub>3</sub><sup>+</sup>",
+    "CrCl2+": "CrCl<sup>2+</sup>",
+    "N(CN)2-": "N(CN)<sub>2</sub><sup>-</sup>",
+    "NTf2-": "NTf<sub>2</sub><sup>-</sup>",
+    "CF3BF3-": "CF<sub>3</sub>BF<sub>3</sub><sup>-</sup>",
+    "Sb3F16-": "Sb<sub>3</sub>F<sub>16</sub><sup>-</sup>",
+    "CB11H12-": "CB<sub>11</sub>H<sub>12</sub><sup>-</sup>",
+    "Al(OC(CF3)3)4-": "Al(OC(CF<sub>3</sub>)<sub>3</sub>)<sub>4</sub><sup>-</sup>",
+    "Mn(CO)5-": "Mn(CO)<sub>5</sub><sup>-</sup>",
+    "CH3PPh3+": "CH<sub>3</sub>PPh<sub>3</sub><sup>+</sup>",
+    "H3F2+": "H<sub>3</sub>F<sub>2</sub><sup>+</sup>",
+    "CH3C(OH)2+": "CH<sub>3</sub>C(OH)<sub>2</sub><sup>+</sup>",
+    "FeCp2+": "FeCp<sub>2</sub><sup>+</sup>",
+    "Fe(OH)2+": "Fe(OH)<sup>2+</sup>",
+    "VO2+": "VO<sup>2+</sup>",
+    "CrCl3+": "CrCl<sup>3+</sup>",
     "C17H17N2O3+": "C<sub>17</sub>H<sub>17</sub>N<sub>2</sub>O<sub>3</sub><sup>+</sup>",
     "C24H26ClNaNO7+": "C<sub>24</sub>H<sub>26</sub>ClNaNO<sub>7</sub><sup>+</sup>",
     "C10H15+": "C<sub>10</sub>H<sub>15</sub><sup>+</sup>",
@@ -125,7 +157,8 @@ test("the last number of a molecular formula is a number of atoms", () => {
     "C10H12N2O82-": "C<sub>10</sub>H<sub>12</sub>N<sub>2</sub>O<sub>8</sub><sup>2-</sup>",
     "C10H10Fe2+": "C<sub>10</sub>H<sub>10</sub>Fe<sup>2+</sup>",
     "C30H24N6Ru2+": "C<sub>30</sub>H<sub>24</sub>N<sub>6</sub>Ru<sup>2+</sup>",
-    "Fe(C5H5)2+": "Fe(C<sub>5</sub>H<sub>5</sub>)<sup>2+</sup>",
+    "Fe(C5H5)2+": "Fe(C<sub>5</sub>H<sub>5</sub>)<sub>2</sub><sup>+</sup>",
+    "Mn(C5H5)2+": "Mn(C<sub>5</sub>H<sub>5</sub>)<sup>2+</sup>",
     "Co2+": "Co<sup>2+</sup>",
     "Cd2+": "Cd<sup>2+</sup>",
     "Cr3+": "Cr<sup>3+</sup>",
@@ -182,18 +215,29 @@ test("minus signs are charges, hyphens join, en dashes are ranges, and the hyphe
   assert.equal(parseTextItem(normalize("7.12\u22127.17 (m, 2H)")), undefined);
 });
 
-test("every listed ion has a single charge", () => {
-  for (const [ions, sign] of [[SINGLE_CHARGE_IONS.anions, "-"], [SINGLE_CHARGE_IONS.cations, "+"]] as const)
-    for (const ion of ions.split(" "))
-      assert.ok(render("ionFormula", ion + sign).endsWith(`</sub><sup>${sign}</sup>`), ion + sign);
+test("texts are formatted as in the shared file", () => {
+  // The VSTO add-ins read the same file in their tests, so both give the same results.
+  const cases = readFileSync(new URL("../../ChemFormatter.LibTests/Formatting.tsv", import.meta.url), "utf8")
+    .replace(/\\u([0-9a-f]{4})/g, (_, code: string) => String.fromCharCode(parseInt(code, 16)))
+    .trim().split(/\r?\n/).map(line => line.split("\t") as [FeatureName, string, string]);
+  assert.equal(new Set(cases.map(([feature]) => feature)).size, 5);
+  const wrong = cases.filter(([feature, text, expected]) => render(feature, text) !== expected).map(([feature, text]) => `${feature} ${render(feature, text)}`);
+  assert.deepEqual(wrong, []);
 });
 
-test("the VSTO add-ins have the same list of ions", () => {
+test("ions are read as in the shared file", () => {
+  // The VSTO add-ins read the same file in their tests.
+  const lines = readFileSync(new URL("../../ChemFormatter.LibTests/Ions.tsv", import.meta.url), "utf8").trim().split(/\r?\n/).map(line => line.split("\t"));
+  const wrong = lines.filter(([ion, expected]) => formatWithUnicode(ion!, FEATURES.ionFormula).text !== expected).map(([ion]) => `${ion} ${formatWithUnicode(ion!, FEATURES.ionFormula).text}`);
+  assert.deepEqual(wrong, []);
+});
+
+test("the VSTO add-ins have the same lists for ions", () => {
   const code = readFileSync(new URL("../../ChemFormatter.Lib/SingleChargeIons.cs", import.meta.url), "utf8");
-  const listOf = (name: string) =>
-    [...new RegExp(`${name} =\\s*\\{(.*?)\\};`, "s").exec(code)![1]!.matchAll(/"([^"]*)"/g)].map(m => m[1]).join(" ");
-  assert.equal(listOf("Anions"), SINGLE_CHARGE_IONS.anions);
-  assert.equal(listOf("Cations"), SINGLE_CHARGE_IONS.cations);
+  for (const [name, list] of Object.entries(ION_LISTS)) {
+    const nameInCSharp = name.toLowerCase().replace(/(?:^|_)(.)/g, (_, c: string) => c.toUpperCase());
+    assert.equal(new RegExp(`const string ${nameInCSharp} = "([^"]*)"`).exec(code)?.[1], list, name);
+  }
 });
 
 test("things that are not formatted", () => {

@@ -120,8 +120,8 @@ test("the built script for Google Slides works", () => {
   assert.deepEqual(alerts, []);
   script.chemName!();
   assert.deepEqual(alerts, ["There was nothing to format in the selection."]);
-  installSlides({ type: "PAGE_ELEMENT", elements: [shape(slideText("XeF5+"))] });
-  assert.equal(script.runFromSidebar!("ionFormula"), "Done.\nXeF5+ was read as XeF⁵⁺. It could also be XeF₅⁺.");
+  installSlides({ type: "PAGE_ELEMENT", elements: [shape(slideText("CrCl2+"))] });
+  assert.equal(script.runFromSidebar!("ionFormula"), "Done.\nCrCl2+ was read as CrCl²⁺. It could also be CrCl₂⁺.");
 
   const items: string[] = [];
   const menu = { addItem: (_: string, name: string) => { items.push(name); return menu; }, addSeparator: () => menu, addToUi: () => {} };

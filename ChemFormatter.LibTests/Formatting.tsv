@@ -1,0 +1,202 @@
+chemFormula	CH3OH	CH<sub>3</sub>OH
+chemFormula	HC#CCH2OH	HC≡CCH<sub>2</sub>OH
+chemFormula	(CH3)2CHOH	(CH<sub>3</sub>)<sub>2</sub>CHOH
+chemFormula	t-BuOH	<i>t</i>-BuOH
+chemFormula	t\u2013BuOH	t\u2013BuOH
+chemFormula	F-F	F-F
+chemFormula	化合物t-BuOH	化合物t-BuOH
+chemFormula	H2O	H<sub>2</sub>O
+chemFormula	H2SO4	H<sub>2</sub>SO<sub>4</sub>
+chemFormula	Ca(OH)2	Ca(OH)<sub>2</sub>
+chemFormula	Al2(SO4)3	Al<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>
+chemFormula	K3[Fe(CN)6]	K<sub>3</sub>[Fe(CN)<sub>6</sub>]
+chemFormula	CuSO4·5H2O	CuSO<sub>4</sub>·5H<sub>2</sub>O
+chemFormula	CH3(CH2)10CH3	CH<sub>3</sub>(CH<sub>2</sub>)<sub>10</sub>CH<sub>3</sub>
+chemFormula	CH3-CH2-CH3	CH<sub>3</sub>-CH<sub>2</sub>-CH<sub>3</sub>
+chemFormula	CH3CO2-	CH<sub>3</sub>CO<sub>2</sub>-
+chemFormula	[M+H]+	[M+H]+
+chemFormula	C6H12O6	C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>
+chemFormula	(NH4)2SO4	(NH<sub>4</sub>)<sub>2</sub>SO<sub>4</sub>
+chemFormula	C1-C6 alkyl	C<sub>1</sub>-C<sub>6</sub> alkyl
+chemFormula	R1-R3	R<sub>1</sub>-R<sub>3</sub>
+chemFormula	C1\u20136	C<sub>1\u20136</sub>
+chemFormula	HC#N	HC≡N
+chemFormula	i-PrOH	<i>i</i>-PrOH
+chemFormula	n-BuLi	<i>n</i>-BuLi
+chemFormula	s-BuLi	<i>s</i>-BuLi
+chemFormula	sec-BuLi	<i>sec</i>-BuLi
+chemFormula	tert-BuOK	<i>tert</i>-BuOK
+chemFormula	p-TsOH	<i>p</i>-TsOH
+chemFormula	m-CPBA	<i>m</i>-CPBA
+chemFormula	N-F	N-F
+chemFormula	O-H	O-H
+chemFormula	Pd(PPh3)4	Pd(PPh<sub>3</sub>)<sub>4</sub>
+chemFormula	10% Pd/C, H2 (1 atm)	10% Pd/C, H<sub>2</sub> (1 atm)
+chemFormula	NaBH4, CeCl3, MeOH	NaBH<sub>4</sub>, CeCl<sub>3</sub>, MeOH
+chemFormula	THF	THF
+chemFormula	2	2
+chemFormula	(R)-BINAP	(<i>R</i>)-BINAP
+chemFormula	ＣＨ３ＯＨ	ＣＨ<sub>３</sub>ＯＨ
+chemFormula	H2O and CO2	H<sub>2</sub>O and CO<sub>2</sub>
+ionFormula	Na+ + Cl- → NaCl	Na<sup>+</sup> + Cl<sup>-</sup> → NaCl
+ionFormula	Ca2+ + SO42- → CaSO4	Ca<sup>2+</sup> + SO<sub>4</sub><sup>2-</sup> → CaSO<sub>4</sub>
+ionFormula	NO3\u2212	NO<sub>3</sub><sup>\u2212</sup>
+ionFormula	SO42\u2212	SO<sub>4</sub><sup>2\u2212</sup>
+ionFormula	[M \u2212 H]\u2212	[M \u2212 H]<sup>\u2212</sup>
+ionFormula	NO3\u2013	NO<sub>3</sub>\u2013
+ionFormula	Cl\u2013	Cl\u2013
+ionFormula	Cl\u2010	Cl\u2010
+ionFormula	R1\u20133	R<sub>1\u20133</sub>
+ionFormula	NH4+ + NO3- → NH4NO3	NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</sup> → NH<sub>4</sub>NO<sub>3</sub>
+ionFormula	[M-H]-	[M-H]<sup>-</sup>
+ionFormula	[M+H]+	[M+H]<sup>+</sup>
+ionFormula	[M + H]+	[M + H]<sup>+</sup>
+ionFormula	[2M+Na]+	[2M+Na]<sup>+</sup>
+ionFormula	[M+2H]2+	[M+2H]<sup>2+</sup>
+ionFormula	[M-tBu+H]+	[M-tBu+H]<sup>+</sup>
+ionFormula	[M+H-H2O]+	[M+H-H<sub>2</sub>O]<sup>+</sup>
+ionFormula	[Ir(tBu3-terpy)(CO)]+	[Ir(tBu<sub>3</sub>-terpy)(CO)]<sup>+</sup>
+ionFormula	[M-H]- and [M+Cl]-	[M-H]<sup>-</sup> and [M+Cl]<sup>-</sup>
+ionFormula	[Na+]	[Na<sup>+</sup>]
+ionFormula	[NH4+ Cl-]	[NH<sub>4</sub><sup>+</sup> Cl<sup>-</sup>]
+ionFormula	Na+ [BF4]-	Na<sup>+</sup> [BF<sub>4</sub>]<sup>-</sup>
+ionFormula	[M\u2212H]\u2212	[M\u2212H]<sup>\u2212</sup>
+ionFormula	C10H22\u2212	C<sub>10</sub>H<sub>22</sub><sup>\u2212</sup>
+ionFormula	HRMS calcd for C17H17N2O3+ 297.1	HRMS calcd for C<sub>17</sub>H<sub>17</sub>N<sub>2</sub>O<sub>3</sub><sup>+</sup> 297.1
+ionFormula	H2O	H<sub>2</sub>O
+ionFormula	CuSO4	CuSO<sub>4</sub>
+ionFormula	Na+ + OH- → NaOH	Na<sup>+</sup> + OH<sup>-</sup> → NaOH
+ionFormula	MnO4- + 5Fe2+ + 8H+ → Mn2+ + 5Fe3+ + 4H2O	MnO<sub>4</sub><sup>-</sup> + 5Fe<sup>2+</sup> + 8H<sup>+</sup> → Mn<sup>2+</sup> + 5Fe<sup>3+</sup> + 4H<sub>2</sub>O
+ionFormula	FeSCN2+ and Fe(OH)2+	FeSCN<sup>2+</sup> and Fe(OH)<sup>2+</sup>
+ionFormula	EDTA4-	EDTA<sup>4-</sup>
+ionFormula	2NO3-	2NO<sub>3</sub><sup>-</sup>
+ionFormula	CH3CO2- Na+	CH<sub>3</sub>CO<sub>2</sub><sup>-</sup> Na<sup>+</sup>
+ionFormula	C20H22+ (m/z 262.2)	C<sub>20</sub>H<sub>22</sub><sup>+</sup> (m/z 262.2)
+ionFormula	XeF5+ SbF6-	XeF<sub>5</sub><sup>+</sup> SbF<sub>6</sub><sup>-</sup>
+ionFormula	PO3F2-	PO<sub>3</sub>F<sup>2-</sup>
+ionFormula	[Cu(NH3)4]2+ and [CuCl4]2-	[Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> and [CuCl<sub>4</sub>]<sup>2-</sup>
+ionFormula	{Mo72Fe30}	{Mo<sub>72</sub>Fe<sub>30</sub>}
+ionFormula	HC#CH	HC≡CH
+ionFormula	NH4\u2010	NH<sub>4</sub>\u2010
+ionFormula	Ｎａ＋	Ｎａ<sup>＋</sup>
+ionFormula	{[Ni(CN)4]}2-	{[Ni(CN)<sub>4</sub>]}<sup>2-</sup>
+chemName	tert-butyldimethylsilane	<i>tert</i>-butyldimethylsilane
+chemName	(2E,4Z)-hexa-2,4-diene	(2<i>E</i>,4<i>Z</i>)-hexa-2,4-diene
+chemName	L-phenylalanine	<small>L</small>-phenylalanine
+chemName	acetone O-ethyl S-methyl monothioketal	acetone <i>O</i>-ethyl <i>S</i>-methyl monothioketal
+chemName	dichloro(N,N,N',N'-x)zinc(II)	dichloro(<i>N</i>,<i>N</i>,<i>N</i>',<i>N</i>'-x)zinc(II)
+chemName	t\u2010butyl	<i>t</i>\u2010butyl
+chemName	t\u2013butyl	t\u2013butyl
+chemName	L\u2013L	L\u2013L
+chemName	8 d\u2013f	8 d\u2013f
+chemName	t\u2212butyl	t\u2212butyl
+chemName	(II)	(II)
+chemName	cis-trans isomers	<i>cis</i>-<i>trans</i> isomers
+chemName	cis\u2010trans isomers	<i>cis</i>\u2010<i>trans</i> isomers
+chemName	cis\u2013trans isomers	<i>cis</i>\u2013<i>trans</i> isomers
+chemName	trans-cis-isomer	<i>trans</i>-<i>cis</i>-isomer
+chemName	syn\u2013anti	<i>syn</i>\u2013<i>anti</i>
+chemName	endo-exo	<i>endo</i>-<i>exo</i>
+chemName	cis\u2212trans	cis\u2212trans
+chemName	cis\u2013anti	cis\u2013anti
+chemName	cis\u2013transition	cis\u2013transition
+chemName	p-xylene	<i>p</i>-xylene
+chemName	m-cresol	<i>m</i>-cresol
+chemName	o-dichlorobenzene	<i>o</i>-dichlorobenzene
+chemName	sec-butyl alcohol	<i>sec</i>-butyl alcohol
+chemName	N,N-dimethylformamide	<i>N</i>,<i>N</i>-dimethylformamide
+chemName	N-methyl-D-glucamine	<i>N</i>-methyl-<small>D</small>-glucamine
+chemName	(R)-2-chlorobutane	(<i>R</i>)-2-chlorobutane
+chemName	(1R,2S)-ephedrine	(1<i>R</i>,2<i>S</i>)-ephedrine
+chemName	(E)-stilbene	(<i>E</i>)-stilbene
+chemName	(Z)-but-2-ene	(<i>Z</i>)-but-2-ene
+chemName	(S)-(+)-ibuprofen	(<i>S</i>)-(+)-ibuprofen
+chemName	D-glucose	<small>D</small>-glucose
+chemName	DL-alanine	<small>DL</small>-alanine
+chemName	L-proline methyl ester	<small>L</small>-proline methyl ester
+chemName	cis-1,2-dichloroethene	<i>cis</i>-1,2-dichloroethene
+chemName	trans-2-butene	<i>trans</i>-2-butene
+chemName	meso-tartaric acid	<i>meso</i>-tartaric acid
+chemName	endo-norborneol	<i>endo</i>-norborneol
+chemName	erythro-isomer	<i>erythro</i>-isomer
+chemName	threo-isomer	<i>threo</i>-isomer
+chemName	α-D-glucopyranose	α-<small>D</small>-glucopyranose
+chemName	S-adenosyl-L-methionine	<i>S</i>-adenosyl-<small>L</small>-methionine
+chemName	O,O-diethyl phosphorothioate	<i>O</i>,<i>O</i>-diethyl phosphorothioate
+chemName	n-hexane	<i>n</i>-hexane
+chemName	1,4-dioxane	1,4-dioxane
+chemName	toluene	toluene
+chemName	iron(III) chloride	iron(III) chloride
+chemName	tris(dibenzylideneacetone)dipalladium(0)	tris(dibenzylideneacetone)dipalladium(0)
+chemName	2,2'-bipyridine	2,2'-bipyridine
+chemName	P,P-diphenyl	<i>P</i>,<i>P</i>-diphenyl
+chemName	(2R*,3S*)-isomer	(2<i>R</i>*,3<i>S</i>*)-isomer
+chemName	syn-anti isomers	<i>syn</i>-<i>anti</i> isomers
+chemName	1H-indole	1<i>H</i>-indole
+chemName	9H-fluorene	9<i>H</i>-fluorene
+chemName	2H-pyran	2<i>H</i>-pyran
+chemName	rac-lactide	<i>rac</i>-lactide
+chemName	rac-(1R,2S)-2-chlorocyclohexan-1-ol	<i>rac</i>-(1<i>R</i>,2<i>S</i>)-2-chlorocyclohexan-1-ol
+chemName	ambo-α-tocopherol	<i>ambo</i>-α-tocopherol
+chemName	allo-threonine	<i>allo</i>-threonine
+chemName	myo-inositol	<i>myo</i>-inositol
+chemName	scyllo-inositol	<i>scyllo</i>-inositol
+chemName	D-chiro-inositol	<small>D</small>-<i>chiro</i>-inositol
+chemName	1D-chiro-inositol	1<small>D</small>-<i>chiro</i>-inositol
+chemName	1L-myo-inositol 1-phosphate	1<small>L</small>-<i>myo</i>-inositol 1-phosphate
+chemName	sn-glycerol 3-phosphate	<i>sn</i>-glycerol 3-phosphate
+chemName	1,2-dioleoyl-sn-glycero-3-phosphocholine	1,2-dioleoyl-<i>sn</i>-glycero-3-phosphocholine
+chemName	aci-nitromethane	<i>aci</i>-nitromethane
+chemName	sym-collidine	<i>sym</i>-collidine
+chemName	ortho-xylene	<i>ortho</i>-xylene
+chemName	meta-xylene	<i>meta</i>-xylene
+chemName	para-xylene	<i>para</i>-xylene
+chemName	para-substituted	<i>para</i>-substituted
+chemName	peri-fused	<i>peri</i>-fused
+chemName	ipso-substitution	<i>ipso</i>-substitution
+chemName	fac-tris(2-phenylpyridine)iridium	<i>fac</i>-tris(2-phenylpyridine)iridium
+chemName	mer-trichlorotriamminecobalt	<i>mer</i>-trichlorotriamminecobalt
+chemName	nido-pentaborane	<i>nido</i>-pentaborane
+chemName	closo-dodecaborate	<i>closo</i>-dodecaborate
+chemName	arachno-tetraborane	<i>arachno</i>-tetraborane
+chemName	catena-triphosphoric acid	<i>catena</i>-triphosphoric acid
+chemName	gauche-butane	<i>gauche</i>-butane
+chemName	2-deoxy-D-arabino-hexose	2-deoxy-<small>D</small>-<i>arabino</i>-hexose
+chemName	D-glycero-D-gluco-heptose	<small>D</small>-<i>glycero</i>-<small>D</small>-<i>gluco</i>-heptose
+chemName	methyl α-L-xylo-hexopyranoside	methyl α-<small>L</small>-<i>xylo</i>-hexopyranoside
+chemName	meta-analysis	meta-analysis
+chemName	meta-regression	meta-regression
+chemName	meta-hybrid functional	meta-hybrid functional
+chemName	meta-inflammation	meta-inflammation
+chemName	k-mer-based	k-mer-based
+chemName	xylo-oligosaccharide	xylo-oligosaccharide
+chemName	gluco-oligosaccharide	gluco-oligosaccharide
+chemName	as-prepared catalyst	as-prepared catalyst
+chemName	retro-Michael reaction	retro-Michael reaction
+chemName	cyclo-oxygenase	cyclo-oxygenase
+chemName	racemic mixture	racemic mixture
+citation	J. Am. Chem. Soc. 2017, 123(1), 1-10.	<i>J. Am. Chem. Soc.</i> <b>2017</b>, <i>123</i>(1), 1-10.
+citation	Proc. Natl. Acad. Sci. USA 104, 1234\u20131235 (2007).	<i>Proc. Natl. Acad. Sci. USA</i> <b>104</b>, 1234\u20131235 (2007).
+citation	Phys. Rev., vol. 134, pp. A635-A646, Dec. 1965.	<i>Phys. Rev.</i>, vol. 134, pp. A635-A646, Dec. 1965.
+citation	IEEE Transactions on Antennas and Propagation, to be published.	<i>IEEE Transactions on Antennas and Propagation</i>, to be published.
+citation	J. Am. Chem. Soc. 2001, 123, 4567\u20134569.	<i>J. Am. Chem. Soc.</i> <b>2001</b>, <i>123</i>, 4567\u20134569.
+citation	日本化学会誌 2001, 12, 3.	<i>日本化学会誌</i> <b>2001</b>, <i>12</i>, 3.
+citation	Nature 2001, 410, 63-68.	<i>Nature</i> <b>2001</b>, <i>410</i>, 63-68.
+citation	Angew. Chem. Int. Ed. 2010, 49, 1.	<i>Angew. Chem. Int. Ed.</i> <b>2010</b>, <i>49</i>, 1.
+citation	J. Org. Chem. 1999, 64(12), 4321.	<i>J. Org. Chem.</i> <b>1999</b>, <i>64</i>(12), 4321.
+citation	Org. Lett. 2015, 17, 100-103. Chem. Rev. 2011, 111, 1215.	<i>Org. Lett.</i> <b>2015</b>, <i>17</i>, 100-103. <i>Chem. Rev.</i> <b>2011</b>, <i>111</i>, 1215.
+citation	Nature 171, 737-738 (1953).	<i>Nature</i> <b>171</b>, 737-738 (1953).
+citation	Science 293(5530), 667 (2001).	<i>Science</i> <b>293</b>(5530), 667 (2001).
+citation	IEEE Trans. Image Process., vol. 19, no. 9, pp. 2265-77, 2010.	<i>IEEE Trans. Image Process.</i>, vol. 19, no. 9, pp. 2265-77, 2010.
+citation	J. Chem. Educ. 2002, 79, 896.	<i>J. Chem. Educ.</i> <b>2002</b>, <i>79</i>, 896.
+citation	J. Cheminform. 2020, 12, e1.	<i>J. Cheminform.</i> <b>2020</b>, <i>12</i>, e1.
+citation	See the text for details.	See the text for details.
+opticalRotation	[a]D20 -25.5° (c 1.5, CHCl3)	[α]<sub>D</sub><sup>20</sup> -25.5° (<i>c</i> 1.5, CHCl3)
+opticalRotation	[α]D20 \u221225.4 (c 1.2)	[α]<sub>D</sub><sup>20</sup> \u221225.4 (<i>c</i> 1.2)
+opticalRotation	[α]D25 +12.3 (c 1.0, MeOH)	[α]<sub>D</sub><sup>25</sup> +12.3 (<i>c</i> 1.0, MeOH)
+opticalRotation	[a]D -5	[α]<sub>D</sub> -5
+opticalRotation	[a]D22.5 +101.2° (c 0.5, CHCl3)	[α]<sub>D</sub><sup>22.5</sup> +101.2° (<i>c</i> 0.5, CHCl3)
+opticalRotation	[α]D20 +25.4° (c 1.23, CH2Cl2)	[α]<sub>D</sub><sup>20</sup> +25.4° (<i>c</i> 1.23, CH2Cl2)
+opticalRotation	[a]D	[a]D
+opticalRotation	[a]589 +3	[a]589 +3
+opticalRotation	[a]D20 +25.5 and [a]D25 -3 (c 1)	[α]<sub>D</sub><sup>20</sup> +25.5 and [α]<sub>D</sub><sup>25</sup> -3 (<i>c</i> 1)
