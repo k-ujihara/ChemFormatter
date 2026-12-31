@@ -89,6 +89,10 @@ Na+ + Cl- → NaCl ⇒ Na<sup>+</sup> + Cl<sup>-</sup> → NaCl
 
 Ca2+ + SO42- → CaSO4 ⇒ Ca<sup>2+</sup> + SO<sub>4</sub><sup>2-</sup> → CaSO<sub>4</sub>
 
+NH4+ + NO3- → NH4NO3 ⇒ NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</sup> → NH<sub>4</sub>NO<sub>3</sub>
+
+符号の前の 1 桁の数字は、Fe<sup>3+</sup> のように電荷と解釈します。ただし、NO<sub>3</sub><sup>-</sup> などの[登録済みのイオン](ChemFormatter.WebAddIn/src/core/ions.ts)では原子の数と解釈します。
+
 ### <img src="ChemFormatter.Lib/Resources/ChemName.png?raw=true" width="32" height="32" border="1" /> 化合物名: 化合物名の書式にする
 
 tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
