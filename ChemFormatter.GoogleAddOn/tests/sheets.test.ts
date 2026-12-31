@@ -65,11 +65,9 @@ test("existing formatting and links are kept", () => {
   assert.equal(chars[2]!.size, 12);
 });
 
-test("small capitals reduce the font size to an integer", () => {
-  const grid = [[rich("L-phenylalanine", { size: 11 }), rich("L-phenylalanine")]];
-  install(grid, [[1, 1, 1, 2]]);
-  assert.equal(format(FEATURES.chemName), "done");
-  assert.deepEqual(grid[0]!.map(c => c.chars.slice(0, 2).map(({ size }) => size)), [[9, 11], [16, undefined]]);
+test("small capitals become Unicode characters, also when formatted again", () => {
+  assert.deepEqual(cellOf("L-phenylalanine", "chemName"), ["done", "ʟ-phenylalanine"]);
+  assert.deepEqual(cellOf("ʟ-phenylalanine", "chemName"), ["nothingFound", "ʟ-phenylalanine"]);
 });
 
 test("reports an empty selection and nothing to format", () => {

@@ -11,6 +11,7 @@ const addOn = createAddOn({
   run: (name, features) => format(features[name]),
   notify: text => { SpreadsheetApp.getActiveSpreadsheet().toast(text, "ChemFormatter"); },
   instruction: "instructionCells",
+  canFormatScripts: false,
 });
 
 export const { onOpen, showSidebar, runFromSidebar } = addOn;

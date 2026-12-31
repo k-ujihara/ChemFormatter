@@ -23,7 +23,12 @@ namespace ChemFormatter.PowerPointAddIn
         {
             var text = Globals.ThisAddIn.Application.ActiveWindow.Selection.TextRange.Text;
             if (normalize)
+            {
                 text = Utility.Normalize(text);
+                // Without normalization, the command is Style as char, which converts between characters and formatting.
+                if (UserSettings.Default.UseUnicodeCharacters)
+                    makeCommand = CharacterFormatting.WithCharacters(makeCommand);
+            }
             var commands = makeCommand(text);
             Applyer.Apply(commands);
         }

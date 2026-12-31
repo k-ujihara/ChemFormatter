@@ -69,13 +69,36 @@ namespace ChemFormatter
         }
     }
 
+    /// <summary>
+    /// Replaces a character with one that has the style in itself, such as ₃. The subscript or superscript formatting is removed.
+    /// </summary>
+    public class CharacterCommand : RangeCommand
+    {
+        public char Character { get; }
+
+        public CharacterCommand(int start, char character) : base(start, 1)
+        {
+            this.Character = character;
+        }
+    }
+
     public class EnableItalicCommand : PCommand
     {
     }
 
     public class StyleByCharCommand : RangeCommand
     {
-        public StyleByCharCommand(int start, int length) : base(start, length) { }
+        /// <summary>Whether to convert bold and italic characters too.</summary>
+        public bool WithBoldItalic { get; }
+
+        /// <summary>Whether to use sans-serif characters for bold and italic.</summary>
+        public bool SansSerif { get; }
+
+        public StyleByCharCommand(int start, int length, bool withBoldItalic, bool sansSerif) : base(start, length)
+        {
+            this.SansSerif = sansSerif;
+            this.WithBoldItalic = withBoldItalic;
+        }
     }
 
     public class UnstyleByCharCommand : RangeCommand

@@ -13,6 +13,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Formatting.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Ions.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ChemFormatter.Lib\ChemFormatter.Lib.csproj" />
   </ItemGroup>
 

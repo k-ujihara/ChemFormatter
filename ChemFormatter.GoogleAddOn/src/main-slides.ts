@@ -2,7 +2,7 @@
 import { createAddOn } from "./addon.ts";
 import { format } from "./slides.ts";
 
-export { checkRuntime } from "./addon.ts";
+export { checkRuntime, setConvertBoldItalic, setUseCharacters, setUseSansSerif } from "./addon.ts";
 
 const addOn = createAddOn({
   names: ["subDigits", "chemFormula", "ionFormula", "chemName", "citation", "opticalRotation", "styleAsChar"] as const,
@@ -10,6 +10,7 @@ const addOn = createAddOn({
   run: (name, features) => format(features[name]),
   notify: text => SlidesApp.getUi().alert(text),
   instruction: "instruction",
+  canFormatScripts: true,
 });
 
 export const { onOpen, showSidebar, runFromSidebar } = addOn;

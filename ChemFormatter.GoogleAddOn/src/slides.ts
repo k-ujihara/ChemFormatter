@@ -1,6 +1,6 @@
 import { nextScript } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
 import type { Analyzer, Command, Script } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
-import { style, unstyle } from "../../ChemFormatter.WebAddIn/src/core/scripts.ts";
+import { style, toMathCharacter, unstyle } from "../../ChemFormatter.WebAddIn/src/core/scripts.ts";
 
 type TextRange = GoogleAppsScript.Slides.TextRange;
 type PageElement = GoogleAppsScript.Slides.PageElement;
@@ -18,7 +18,8 @@ export function format(analyze: Analyzer): "done" | "noSelection" | "nothingFoun
   const work = parts.map(part => ({ part, commands: analyze(part.content) }));
   if (work.every(({ commands }) => commands.length === 0))
     return "nothingFound";
-  for (const { part, commands } of work)
+  // From the end, because a replacement can be longer than the original, which moves the paragraphs after it.
+  for (const { part, commands } of work.reverse())
     for (const command of commands)
       apply(part, command);
   return "done";
@@ -83,13 +84,9 @@ function apply({ range, start: offset, content }: Part, command: Command): void 
     case "bold":
       text.getTextStyle().setBold(true);
       break;
-    case "smallCaps": {
-      // Small capitals do not change letters that are already capitals. The same as in PowerPoint.
-      const size = text.getTextStyle().getFontSize() as number | null;
-      if (size)
-        text.getTextStyle().setFontSize(size * 0.8);
+    case "smallCaps":
+      reduceSize(text);
       break;
-    }
     case "subscript":
     case "superscript":
       setScript(text, command.kind);
@@ -102,22 +99,51 @@ function apply({ range, start: offset, content }: Part, command: Command): void 
       // Keeps the formatting of the first character.
       text.setText(command.text);
       break;
+    case "character":
+      setScript(text, "normal");
+      text.setText(command.text);
+      break;
     case "styleByChar": {
       const script = scriptOf(text);
-      const char = script === "normal" ? undefined : style(content[command.start]!, script);
+      const plain = content[command.start]!;
+      const char = script === "normal" ? undefined : style(plain, script);
       if (char !== undefined) {
         setScript(text, "normal");
         text.setText(char);
+      } else if (script === "normal" && command.withBoldItalic) {
+        const textStyle = text.getTextStyle();
+        const math = toMathCharacter(plain, Boolean(textStyle.isBold()), Boolean(textStyle.isItalic()), command.sansSerif);
+        if (!math)
+          break;
+        if (math.bold)
+          textStyle.setBold(false);
+        if (math.italic)
+          textStyle.setItalic(false);
+        text.setText(math.text);
       }
       break;
     }
     case "unstyleByChar": {
-      const plain = unstyle(content[command.start]!);
-      setScript(text, plain.script);
+      const plain = unstyle(content.slice(command.start, command.start + command.length));
+      if (plain.smallCaps)
+        reduceSize(text);
+      else if (!plain.math)
+        setScript(text, plain.script);
+      if (plain.math?.bold)
+        text.getTextStyle().setBold(true);
+      if (plain.math?.italic)
+        text.getTextStyle().setItalic(true);
       text.setText(plain.char);
       break;
     }
   }
+}
+
+/** Small capitals do not change letters that are already capitals. The same as in PowerPoint. */
+function reduceSize(text: TextRange): void {
+  const size = text.getTextStyle().getFontSize() as number | null;
+  if (size)
+    text.getTextStyle().setFontSize(size * 0.8);
 }
 
 function scriptOf(text: TextRange): Script {

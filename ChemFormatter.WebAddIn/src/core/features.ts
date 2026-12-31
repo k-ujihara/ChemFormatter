@@ -15,7 +15,11 @@ export const FEATURES = {
   chemName: normalized(analyzeChemName),
   citation: normalized(analyzeJournalReference),
   opticalRotation: normalized(analyzeOpticalRotation),
-  styleAsChar: analyzeStyleByChar,
+  styleAsChar: analyzeStyleByChar(false),
 } satisfies Record<string, Analyzer>;
+
+/** The features, with a conversion between characters and formatting that includes bold and italic characters. */
+export const featuresWithBoldItalic = (features: typeof FEATURES, sansSerif = false): typeof FEATURES =>
+  ({ ...features, styleAsChar: analyzeStyleByChar(true, sansSerif) });
 
 export type FeatureName = keyof typeof FEATURES;

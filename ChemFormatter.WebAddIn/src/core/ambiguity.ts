@@ -1,3 +1,4 @@
+import { findHydrocarbonIons } from "./analyzers.ts";
 import type { Analyzer } from "./commands.ts";
 import { FEATURES } from "./features.ts";
 import { MINUS, normalize, toHyphenMinus } from "./normalize.ts";
@@ -12,11 +13,9 @@ export interface AmbiguousIon { formula: string; read: string; other: string; da
 
 const NONMETAL = "(?:Si|Cl|Br|Se|[HBCNOFPSI])";
 const PART = String.raw`[A-Z][a-z]?\d*`;
-// One digit after a nonmetal, such as XeF5+. SO42- has two digits and Fe3+ is a metal, so they are not matched.
+// One digit after a nonmetal, an organic group, or a parenthesis, such as CrCl2+, which is [CrCl]2+ or [CrCl2]+. SO42- has two digits and Fe3+ is a metal, so they are not matched.
 const RE_ONE_DIGIT = new RegExp(
-  String.raw`(?<![A-Za-z0-9)\]}])(?:${PART}|\((?:${PART})+\)\d*)*(?<=${NONMETAL}[2-7])(?:\+|${MINUS})(?![A-Za-z0-9(])`, "gu");
-// C20H22+ is C20H22 with + or C20H2 with 2+.
-const RE_HYDROCARBON = new RegExp(String.raw`(?<![A-Za-z0-9)\]}])C(?<c>\d*)H(?<h>[2-9][23])(?:\+|${MINUS})(?![A-Za-z0-9(])`, "gu");
+  String.raw`(?<![A-Za-z0-9)\]}])(?:${PART}|\((?:${PART}|\((?:${PART})+\)\d*)+\)\d*)*(?<=(?:${NONMETAL}|Me|Et|Bu|Ph|Cp|\))[2-7])(?:\+|${MINUS})(?![A-Za-z0-9(])`, "gu");
 // A hyphen or a dash where a charge would be. In CH2–CH3 it is a bond.
 const RE_DASH = new RegExp(
   String.raw`(?:(?<![A-Za-z0-9)\]}])(?:${PART}|\((?:${PART})+\)\d*)+|\[[^\[\]\s]+(?: [+\-\u2212\u2010\u2013] [^\[\]\s]+)*\]\d?)[\u2010\u2013](?=[\s,.;:)\]]|$)`, "gu");
@@ -25,28 +24,32 @@ const RE_COMMON = /^(?:S|Se|P|C|B|Si)\d[+\-]$/;
 
 const convert = (text: string, map: Map<string, string>) => text.split("").map(c => map.get(c) ?? c).join("");
 const withAtoms = (ion: string) => ion.slice(0, -1).replace(/\d+/g, n => convert(n, TO_SUBSCRIPT)) + convert(ion.slice(-1), TO_SUPERSCRIPT);
+const withCharge = (ion: string) => convert(ion.slice(0, -2), TO_SUBSCRIPT) + convert(ion.slice(-2), TO_SUPERSCRIPT);
 
 /** Finds only ions for which a mistake is likely. No result does not mean that there is no other reading. */
 export function findAmbiguousIons(original: string): AmbiguousIon[] {
   const text = normalize(original);
-  const hydrocarbons = [...text.matchAll(RE_HYDROCARBON)]
-    // C6H62+ cannot have 62 hydrogen atoms.
-    .filter(({ groups }) => Number(groups!["h"]) <= 2 * Number(groups!["c"] || 1) + 3);
+  // C20H22+ is read as C20H22 with +, but could be C20H2 with 2+.
+  const hydrocarbons = findHydrocarbonIons(text)
+    .map(({ 0: match, index }) => ({ index, formula: text.slice(index, index + match.length + 1), end: index + match.length + 1 }))
+    .filter(({ end }) => !/^[A-Za-z0-9(]/.test(text.slice(end)))
+    .map(({ index, formula }) => ({ index, formula, isHydrocarbon: true }));
   const dashes = [...text.matchAll(RE_DASH)].map(({ 0: match, index }) => {
     const formula = original.slice(index, index + match.length);
     const ion = `${formula.slice(0, -1)}-`;
     const show = (s: string) => formatWithUnicode(s, FEATURES.ionFormula).text;
     return { formula, read: show(formula), other: show(ion), dash: formula.slice(-1) };
   });
-  const digits = [...text.matchAll(RE_ONE_DIGIT), ...hydrocarbons]
+  const oneDigit = [...text.matchAll(RE_ONE_DIGIT)].map(({ 0: formula, index }) => ({ index, formula, isHydrocarbon: false }));
+  const digits = [...oneDigit, ...hydrocarbons]
     .sort((a, b) => a.index - b.index)
-    .map(([formula]) => toHyphenMinus(formula))
-    .filter(formula => !RE_COMMON.test(formula))
-    .flatMap(formula => {
+    .map(ion => ({ ...ion, formula: toHyphenMinus(ion.formula) }))
+    .filter(({ formula }) => !RE_COMMON.test(formula))
+    .flatMap(({ formula, isHydrocarbon }) => {
       const read = formatWithUnicode(formula, FEATURES.ionFormula).text;
       const atoms = withAtoms(formula);
-      // The digit is read as a number of atoms. Only for azide is the other reading, nitride, also common.
-      const other = read !== atoms ? atoms : formula === "N3-" ? "N³⁻" : undefined;
+      // When the digit is read as a number of atoms, the other reading is likely only for azide (nitride) and hydrocarbons.
+      const other = read !== atoms ? atoms : isHydrocarbon || formula === "N3-" ? withCharge(formula) : undefined;
       return other ? [{ formula, read, other }] : [];
     });
   return [...dashes, ...digits];

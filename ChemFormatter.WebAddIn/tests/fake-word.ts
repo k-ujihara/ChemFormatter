@@ -9,7 +9,8 @@ export class FakeWord {
   properties = new Map<string, string>();
 
   constructor(text: string) {
-    this.chars = [...text].map(c => ({ c, font: { bold: false, italic: false, subscript: false, superscript: false, size: 10, underline: "None", color: "#000000" } }));
+    // Positions count UTF-16 code units.
+    this.chars = text.split("").map(c => ({ c, font: { bold: false, italic: false, subscript: false, superscript: false, name: "Arial", size: 10, underline: "None", color: "#000000" } }));
     this.select(0, text.length);
   }
 
@@ -90,16 +91,21 @@ class FakeRange {
   search(text: string) {
     const char = text === "^^" ? "^" : text;
     // Like Word, also finds full-width characters.
-    const items = this.members.filter(m => m.c.normalize("NFKC") === char.normalize("NFKC"))
-      .map(m => new FakeRange(this.doc, [m], this.doc.chars.indexOf(m)));
+    let end = 0;
+    const items = [...this.text].map(c => ({ c, members: this.members.slice(end, end += c.length) }))
+      .filter(({ c }) => c.normalize("NFKC") === char.normalize("NFKC"))
+      .map(({ members }) => new FakeRange(this.doc, members, this.doc.chars.indexOf(members[0]!)));
     return { load() {}, items };
   }
   insertText(text: string) {
     const start = this.start;
     const font = this.members[0]?.font ?? this.doc.chars[start - 1]?.font ?? {};
-    const added = [...text].map(c => ({ c, font: { ...font } }));
+    const added = text.split("").map(c => ({ c, font: { ...font } }));
     this.doc.chars.splice(start, this.members.length, ...added);
     this.members = added;
+    // Like Word, changes the font for mathematical letters.
+    if (/\p{Script=Common}/u.test(text) && /\p{L}/u.test(text))
+      this.font.name = "Cambria Math";
     return this;
   }
   get font() {

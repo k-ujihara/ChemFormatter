@@ -20,12 +20,15 @@
       </select>
     </p>
     <? } ?>
+    <? for (const [setter, label, isOn] of settings) { ?>
+    <p><label><input type="checkbox" data-setter="<?= setter ?>"<? if (isOn) { ?> checked<? } ?>> <?= label ?></label></p>
+    <? } ?>
     <p id="status" role="status" style="white-space: pre-line" data-working="<?= working ?>"></p>
   </div>
   <script>
     const status = document.getElementById("status");
     const nmrFormat = document.getElementById("nmr-format");
-    const controls = document.querySelectorAll("button, select");
+    const controls = document.querySelectorAll("button, select, input");
     function finish(text) {
       status.textContent = text || "";
       controls.forEach(control => { control.disabled = false; });
@@ -39,6 +42,8 @@
       button.addEventListener("click", () => start(status.dataset.working).runFromSidebar(button.dataset.feature)));
     if (nmrFormat)
       nmrFormat.addEventListener("change", () => start("").setNmrFormat(nmrFormat.value));
+    document.querySelectorAll("input").forEach(box =>
+      box.addEventListener("change", () => start("")[box.dataset.setter](box.checked)));
   </script>
 </body>
 </html>

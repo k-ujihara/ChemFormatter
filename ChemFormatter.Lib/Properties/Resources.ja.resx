@@ -171,6 +171,12 @@
   <data name="TextSettings" xml:space="preserve">
     <value>設定...</value>
   </data>
+  <data name="TextSettingsConvertBoldItalic" xml:space="preserve">
+    <value>「文字でスタイル」で太字と斜体の文字も変換する (𝑡𝑒𝑟𝑡、𝟏𝐚 など)</value>
+  </data>
+  <data name="TextSettingsConvertBoldItalicNote" xml:space="preserve">
+    <value>変換した文字は、通常の文字で検索しても見つからないことや、フォントに含まれていないことがあります。</value>
+  </data>
   <data name="TextSettingsShowWarnings" xml:space="preserve">
     <value>イオン式の読み方があいまいなときに警告を表示する</value>
   </data>
@@ -179,6 +185,18 @@
   </data>
   <data name="TextSettingsTitle" xml:space="preserve">
     <value>ChemFormatter の設定</value>
+  </data>
+  <data name="TextSettingsUseSansSerif" xml:space="preserve">
+    <value>太字と斜体にサンセリフ体の文字を使う (𝘵𝘦𝘳𝘵、𝟭𝗮 など)</value>
+  </data>
+  <data name="TextSettingsUseSansSerifNote" xml:space="preserve">
+    <value>Arial やゴシック体のフォントになじみます。斜体だけのギリシャ文字は Unicode にサンセリフ体がないので、セリフ体を使います。</value>
+  </data>
+  <data name="TextSettingsUseUnicode" xml:space="preserve">
+    <value>下付き、上付き、小型大文字に、書式の代わりに Unicode の文字を使う (CH₃OH、ʟ-Ala など)</value>
+  </data>
+  <data name="TextSettingsUseUnicodeNote" xml:space="preserve">
+    <value>[α]D の下付きの D のように Unicode にない文字は、書式で表します。「文字でスタイル」の動作は変わりません。</value>
   </data>
   <data name="TextStyleAsChar" xml:space="preserve">
     <value>文字でスタイル</value>

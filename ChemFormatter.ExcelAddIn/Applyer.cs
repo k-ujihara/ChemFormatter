@@ -76,6 +76,14 @@ namespace ChemFormatter.ExcelAddIn
                             Range.Characters[save.Start + cmd.Start, cmd.Length].Text = cmd.Replacement;
                             save.Length += (cmd.Replacement.Length - cmd.Length);
                             break;
+                        case CharacterCommand cmd:
+                            SelectAndAction(save.Start, cmd, (chars) =>
+                            {
+                                chars.Font.Subscript = false;
+                                chars.Font.Superscript = false;
+                                chars.Text = cmd.Character.ToString();
+                            });
+                            break;
                         case ItalicCommand cmd:
                             SelectAndAction(save.Start, cmd, (chars) => chars.Font.Italic = true);
                             break;
@@ -157,13 +165,31 @@ namespace ChemFormatter.ExcelAddIn
                                         chars.Text = new string(new char[] { newChar });
                                     }
                                 }
+                                else if (cmd.WithBoldItalic && StyleByCharQuery.TryGetMathCharacter(oldChar, IsOn((object)chars.Font.Bold), IsOn((object)chars.Font.Italic), cmd.SansSerif, out var math))
+                                {
+                                    chars.Text = math.Text;
+                                    // Afterwards and for both chars. Otherwise, the second one can stay bold.
+                                    var inserted = Range.Characters[save.Start + cmd.Start, math.Text.Length];
+                                    if (math.Bold)
+                                        inserted.Font.Bold = false;
+                                    if (math.Italic)
+                                        inserted.Font.Italic = false;
+                                }
                             });
                             break;
                         case UnstyleByCharCommand cmd:
                             SelectAndAction(save.Start, cmd, (chars) =>
                             {
                                 char oldChar = chars.Text[0];
-                                if (StyleByCharQuery.SubscriptRevTable.ContainsKey(oldChar))
+                                if (StyleByCharQuery.MathRevTable.TryGetValue((string)chars.Text, out var math))
+                                {
+                                    if (math.Bold)
+                                        chars.Font.Bold = true;
+                                    if (math.Italic)
+                                        chars.Font.Italic = true;
+                                    chars.Text = math.Plain.ToString();
+                                }
+                                else if (StyleByCharQuery.SubscriptRevTable.ContainsKey(oldChar))
                                 {
                                     char newChar = StyleByCharQuery.SubscriptRevTable[oldChar];
                                     chars.Font.Subscript = true;
@@ -175,6 +201,11 @@ namespace ChemFormatter.ExcelAddIn
                                     chars.Font.Superscript = true;
                                     chars.Text = new string(new char[] { newChar });
                                 }
+                                else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(oldChar, out char capital))
+                                {
+                                    chars.Font.Size = chars.Font.Size * 0.8;
+                                    chars.Text = capital.ToString();
+                                }
                             });
                             break;
                     }
@@ -185,6 +216,9 @@ namespace ChemFormatter.ExcelAddIn
                 RestoreSelection(save);
             }
         }
+
+        /// <summary>Cells have bool values, and shapes have MsoTriState.</summary>
+        private static bool IsOn(object value) => value is bool isOn ? isOn : value is Office.MsoTriState || value is int ? Convert.ToInt32(value) == (int)Office.MsoTriState.msoTrue : false;
 
         private void SelectAndAction(int start, RangeCommand command, Action<dynamic> action)
         {

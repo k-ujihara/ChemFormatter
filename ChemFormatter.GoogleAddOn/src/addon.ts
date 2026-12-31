@@ -1,8 +1,9 @@
 // What the scripts for Google Docs, Google Sheets, and Google Slides share: the menu, the sidebar, and a check of the runtime.
 import { describe, featuresWithWarnings } from "../../ChemFormatter.WebAddIn/src/core/ambiguity.ts";
 import type { AmbiguousIon } from "../../ChemFormatter.WebAddIn/src/core/ambiguity.ts";
-import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { FEATURES, featuresWithBoldItalic } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
 import type { FeatureName } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { featuresWithCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import type { Command } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
 import { textsFor } from "./strings.ts";
 import type { TextKey } from "./strings.ts";
@@ -15,18 +16,65 @@ export interface Host<Name extends TextKey> {
   /** Shows a message about a command that was chosen in the menu. */
   notify(text: string): void;
   instruction: TextKey;
+  /** Whether subscripts and superscripts can be formatted, so that the user can choose between formatting and characters. */
+  canFormatScripts: boolean;
   /** Adds more items after the commands. */
   extendMenu?(menu: GoogleAppsScript.Base.Menu): void;
   /** The choices in the sidebar. Without this, the sidebar has only buttons. */
   nmrFormats?(): { labels: string[]; current: string };
 }
 
+const USE_CHARACTERS_PROPERTY = "Use Characters";
+
+const CONVERT_BOLD_ITALIC_PROPERTY = "Convert Bold Italic";
+const USE_SANS_SERIF_PROPERTY = "Use Sans Serif";
+
+/** The settings of the user. The default is false. */
+function getSettings() {
+  const properties = PropertiesService.getUserProperties().getProperties();
+  const isOn = (name: string) => properties[name] === "true";
+  return { useCharacters: isOn(USE_CHARACTERS_PROPERTY), convertBoldItalic: isOn(CONVERT_BOLD_ITALIC_PROPERTY), useSansSerif: isOn(USE_SANS_SERIF_PROPERTY) };
+}
+
+function applySettings(features: typeof FEATURES): typeof FEATURES {
+  const { useCharacters, convertBoldItalic, useSansSerif } = getSettings();
+  if (useCharacters)
+    features = featuresWithCharacters(features);
+  return convertBoldItalic ? featuresWithBoldItalic(features, useSansSerif) : features;
+}
+
+/** Saves for the user whether to use Unicode characters instead of formatting for subscripts, superscripts, and small capitals. */
+export function setUseCharacters(value: boolean): void {
+  PropertiesService.getUserProperties().setProperty(USE_CHARACTERS_PROPERTY, String(value));
+}
+
+/** Saves for the user whether Style as char also converts bold and italic characters. */
+export function setConvertBoldItalic(value: boolean): void {
+  PropertiesService.getUserProperties().setProperty(CONVERT_BOLD_ITALIC_PROPERTY, String(value));
+}
+
+/** Saves for the user whether Style as char uses sans-serif characters for bold and italic. */
+export function setUseSansSerif(value: boolean): void {
+  PropertiesService.getUserProperties().setProperty(USE_SANS_SERIF_PROPERTY, String(value));
+}
+
 export const texts = () => textsFor(Session.getActiveUserLocale());
+
+/** The function that saves the setting, its label, and the current value. */
+function sidebarSettings(): [string, string, boolean][] {
+  const t = texts();
+  const { useCharacters, convertBoldItalic, useSansSerif } = getSettings();
+  return [
+    ["setUseCharacters", t.useCharacters, useCharacters],
+    ["setConvertBoldItalic", t.convertBoldItalic, convertBoldItalic],
+    ["setUseSansSerif", t.useSansSerif, useSansSerif],
+  ];
+}
 
 export function createAddOn<Name extends TextKey>(host: Host<Name>) {
   function run(name: Name, features = FEATURES): TextKey {
     const start = Date.now();
-    const result = host.run(name, features);
+    const result = host.run(name, host.canFormatScripts ? applySettings(features) : features);
     console.log(`${name}: ${result}, ${Date.now() - start} ms`);
     return result;
   }
@@ -68,6 +116,7 @@ export function createAddOn<Name extends TextKey>(host: Host<Name>) {
         nmrFormat: t.nmrFormat,
         nmrFormats: formats?.labels ?? [],
         currentNmrFormat: formats?.current ?? "",
+        settings: host.canFormatScripts ? sidebarSettings() : [],
       });
       host.getUi().showSidebar(template.evaluate().setTitle("ChemFormatter"));
     },

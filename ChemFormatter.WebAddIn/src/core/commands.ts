@@ -5,8 +5,11 @@ export type Command =
   | { kind: "changeScript"; start: number; length: number }
   /** Replacements always have as many characters as the text they replace, so positions stay valid. */
   | { kind: "replace"; start: number; length: number; text: string }
-  /** Subscript or superscript formatting of a character to a Unicode character, and back. */
-  | { kind: "styleByChar" | "unstyleByChar"; start: number; length: number };
+  /** Replaces a character with one that has the style in itself, such as ₃. The subscript or superscript formatting is removed. */
+  | { kind: "character"; start: number; length: 1; text: string }
+  /** Subscript, superscript, small capital, bold, or italic formatting of a character to a Unicode character, and back. The number of code units can change. */
+  | { kind: "styleByChar"; start: number; length: number; withBoldItalic: boolean; sansSerif: boolean }
+  | { kind: "unstyleByChar"; start: number; length: number };
 
 export type Analyzer = (text: string) => Command[];
 export type Script = "normal" | "subscript" | "superscript";

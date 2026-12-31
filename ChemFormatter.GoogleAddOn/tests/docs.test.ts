@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { FEATURES, featuresWithBoldItalic } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { featuresWithCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import { format } from "../src/docs.ts";
 import { FakeContainer, FakeText, image, install, partial, whole } from "./fake-docs.ts";
 
@@ -73,6 +74,18 @@ test("small capitals are made smaller, also when the size comes from the style",
   assert.equal(sizeOf(null, "NORMAL", {}), 11 * 0.8);
 });
 
+test("characters instead of formatting", () => {
+  const features = featuresWithCharacters(FEATURES);
+  const text = new FakeText("L-Ala, CH3, [a]D20 +25", 10);
+  install([whole(text)]);
+  format(FEATURES.chemFormula);
+  for (const name of ["chemName", "chemFormula", "opticalRotation"] as const)
+    format(features[name]);
+  assert.equal(String(text), "ʟ-Ala, CH₃, [α]<sub>D</sub>²⁰ +25");
+  format(features.styleAsChar);
+  assert.equal(String(text), "L-Ala, CH<sub>3</sub>, [α]<sub>D</sub><sup>20</sup> +25");
+});
+
 test("tells when there is nothing to do", () => {
   install(null);
   assert.equal(format(FEATURES.chemFormula), "noSelection");
@@ -111,4 +124,26 @@ test("style as characters and back", () => {
   assert.equal(String(text), "SO₄²⁻");
   format(FEATURES.styleAsChar);
   assert.equal(String(text), "SO<sub>4</sub><sup>2-</sup>");
+});
+
+test("italic letters as characters and back", () => {
+  const text = new FakeText("t-Bu, N-x");
+  install([whole(text)]);
+  format(FEATURES.chemName);
+  Object.assign(text.chars[0]!, { color: "red" });
+  format(featuresWithBoldItalic(FEATURES).styleAsChar);
+  assert.equal(String(text), "𝑡-Bu, 𝑁-x");
+  assert.deepEqual(text.chars.slice(0, 3).map(c => c.color), ["red", "red", undefined]);
+  format(featuresWithBoldItalic(FEATURES).styleAsChar);
+  assert.equal(String(text), "<i>t</i>-Bu, <i>N</i>-x");
+});
+
+test("bold and bold italic characters", () => {
+  const text = new FakeText("1a2b");
+  text.chars.forEach((c, i) => { c.bold = true; c.italic = i > 1; });
+  install([whole(text)]);
+  format(featuresWithBoldItalic(FEATURES).styleAsChar);
+  assert.equal(String(text), "𝟏𝐚<i>𝟐</i>𝒃");
+  format(featuresWithBoldItalic(FEATURES).styleAsChar);
+  assert.deepEqual(text.chars.map(c => [c.char, c.bold, c.italic]), [["1", true, false], ["a", true, false], ["2", true, true], ["b", true, true]]);
 });

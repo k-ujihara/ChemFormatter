@@ -109,14 +109,21 @@ sequenceDiagram
 | 化合物名 | `ChemNameQuery` | 接頭辞、立体表示、元素記号の斜体、D/L の小型大文字 |
 | 文献 | `JournalReferenceQuery` | 誌名の斜体、年や巻の太字・斜体 (ACS、Nature、IEEE の各形式) |
 | 旋光度 | `AlphaDQuery` | `a` から `α` への置換、下付き、上付き、斜体 |
-| 文字への変換 | `StyleByCharQuery` | 上付き・下付きの書式と Unicode 文字の相互変換 |
+| 文字への変換 | `StyleByCharQuery` | 上付き、下付き、小型大文字、太字と斜体 (設定がオンの場合) の書式と Unicode 文字の相互変換 |
 | NMR | `NMRSpectrumQuery` | タブ区切りの表と文章形式の相互変換 |
 
 最初の 4 つが使う正規表現は、`CommandFactory` にまとめています。
 
-イオン式では、符号の前の 1 桁の数字があいまいです。Fe3+ では電荷ですが、NO3- では原子の数です。`SingleChargeIons` に登録したイオン以外は、電荷と解釈します。イオンを登録するには、このクラスと、Web アドインの `src/core/ions.ts` の同じ位置に追加します。2 つの一覧が一致することは、Web アドインのテストで確認しています。
+イオン式では、符号の前の 1 桁の数字があいまいです。Fe3+ では電荷ですが、NO3- では原子の数です。`SingleChargeIons` と、Web アドインの `src/core/ions.ts` が、電荷とした場合の価数をよくある価数と比べて決めます。
 
-C17H17N2O3+ のように C と H で始まり非金属の元素で終わる分子式では、最後の数字を原子の数と解釈します。C4H4O62- のように、2 桁の数字を原子の数と電荷に分けて読める場合は、最後の桁を電荷と解釈します。
+- 2 種類以上の元素からなる陰イオンでは、原子の数と解釈します。ZnCl3- を 3- と読むと、亜鉛が -2 価になってしまいます。例外は PO3F2- のようなイオンです。PO3F2 と - ではリンが +7 価になりますが、PO3F と 2- なら +5 価です。
+- 陽イオンでは、XeF5+ のように 4 以上なら原子の数と解釈します。これほど電荷の大きい分子イオンはまずないためです。SCl3+ のように金属を含まなければ、2 と 3 も原子の数と解釈します。
+- 金属を含む陽イオンの 2 と 3 は、価数では決まりません。[CrCl]2+ でも [CrCl2]+ でも、クロムは +3 価です。電荷と解釈し、警告の対象にします。
+- Fe3+ のように元素が 1 つだけの場合と、EDTA4- のように化学式ではない略号の後では、電荷と解釈します。
+
+N3- や Ag(NH3)2+ のようにこの規則で決まらないイオンは、両方のファイルの短い一覧に登録しています。一覧が一致することは、Web アドインのテストで確認しています。`ChemFormatter.LibTests/Ions.tsv` はイオンと正しい結果の一覧で、両方の版のテストが読みます。イオンの読み方を直すときは、まずこのファイルに追加します。
+
+C17H17N2O3+ のように C と H で始まり非金属の元素で終わる分子式では、最後の数字を原子の数と解釈します。C4H4O62- のように、2 桁の数字を原子の数と電荷に分けて読める場合は、最後の桁を電荷と解釈します。C20H22+ のような炭化水素は例外で、水素の数が 2 × 炭素数 + 3 以下なら、すべての桁を原子の数と解釈します。C12H82+ はこれを超えるので、C12H8 と 2+ です。
 
 角かっこの中で、すぐ後ろに文字か数字が続く符号は、電荷と解釈しません。[M-H]- では、最後の符号だけが上付きになります。
 
@@ -166,12 +173,20 @@ classDiagram
 図は代表的なものだけです。全体は次の 3 種類に分かれます。
 
 - **書式**: `ItalicCommand`、`BoldCommand`、`SmallCapitalCommand`、`SubscriptCommand`、`SuperscriptCommand`、`ChangeScriptCommand`
-- **文字の置換と変換**: `ReplaceStringCommand`、`StyleByCharCommand`、`UnstyleByCharCommand`
+- **文字の置換と変換**: `ReplaceStringCommand`、`CharacterCommand`、`StyleByCharCommand`、`UnstyleByCharCommand`
 - **編集操作**: `ChangeSelectionCommand`、`MoveToCommand`、`TypeTextCommand`、`TypeParagraphCommand`、`TypeBackspaceCommand`、`CopyAndPasteCommand`、`FontResetCommand`、`EnableItalicCommand`
 
 位置は、選択された文字列の先頭を 0 とします。文書上の位置への換算は適用側の仕事です。
 
 `ChangeScriptCommand` や `StyleByCharCommand` の結果は、現在の書式によって変わります。解析側は書式を知らないため、判断は適用側で行います。
+
+NMR 以外のコマンドは、通常は文字列の長さを変えません。例外は「文字でスタイル」で、𝑡 のような数学用の太字や斜体の文字は UTF-16 で 2 単位になります。そのため `StyleByCharQuery` は、残りのコマンドの位置がずれないように、文字列の末尾から順にコマンドを返します。また、Word はこの文字のフォントを Cambria Math に変えるので、Word 用アドインは元のフォントを設定し直します。
+
+### 書式の代わりに Unicode の文字を使う
+
+Unicode の文字を使う設定がオンのときは、解析と適用の間で `CharacterFormatting` (TypeScript では `src/core/unicode.ts`) がコマンドを変換します。下付き、上付き、小型大文字のコマンドを `CharacterCommand` に置き換えます。このコマンドは、₃ のような文字を入れて、下付きや上付きの書式を外します。下付きの D のように Unicode にない文字では、元のコマンドを残します。解析の規則は、この設定を知りません。「文字でスタイル」と NMR には使いません。
+
+既定は書式です。設定の保存先は、`UserSettings` がレジストリ、Web アドインが `localStorage`、Google アドオンがスクリプトのユーザー プロパティです。Web アドインの Excel のセルと Google スプレッドシートでは、いつも文字を使います。VSTO アドインの Excel では、設定がオンのとき、数式と数値のセルを飛ばします。文字列の一部を置き換えられないためです。
 
 ## アプリケーションごとの違い
 
@@ -275,12 +290,23 @@ flowchart LR
 | リボン | T4 テンプレート | `scripts/manifest.mjs` で作る `manifest.xml` |
 | 配布 | MSI とセットアップ | GitHub Pages |
 
-両者で共有しているのは、`Version.cs`、`Resources*.resx` のボタンの表示名、アイコンの元の画像だけです。**解析の規則は 2 か所に書かれている**ので、変更するときは両方を直してください。NMR の書式は同じ文書プロパティに保存するため、同じ文書で両方を使えます。
+両者で共有しているのは、`Version.cs`、`Resources*.resx` のボタンの表示名、アイコンの元の画像だけです。**解析の規則は 2 か所に書かれている**ので、変更するときは両方を直してください。両方が同じ結果になることは、下で説明する共通のテストファイルで確かめています。NMR の書式は同じ文書プロパティに保存するため、同じ文書で両方を使えます。
+
+### 両方の版が同じ結果になることの確認
+
+C# のテスト (`ChemFormatter.LibTests`) と TypeScript のテスト (`ChemFormatter.WebAddIn/tests/core.test.ts`) は、同じファイルを読みます。各行に、入力と正しい結果が書かれています。片方の版だけの変更が、このファイルにある入力の結果を変えると、テストが失敗します。
+
+| `ChemFormatter.LibTests` のファイル | 内容 |
+|---|---|
+| `Formatting.tsv` | 化学式、イオン式、化合物名、文献、比旋光度。書式は `<sub>` などのタグで書く |
+| `Ions.tsv` | イオン 1 つずつと、Unicode 文字で書いた結果 |
+
+規則を変えるときは、まずこのどちらかに行を追加してから、両方の版を直します。ほかの機能は対象外です。NMR データ、添え字の切り替え、書式と Unicode 文字の変換、イオンの警告は、それぞれの版に別のテストがあります。Google アドオンは TypeScript のコードをそのまま使います。
 
 ### 適用の違い
 
 - **Word**: Office.js では、文字の位置を番号で指定できません。`word-text.ts` は文字を検索し、同じ順番で現れたものを使います。出現回数が合わないときは、書式を付けずに中止します。解析は段落ごとに行います。
-- **Excel**: Office.js では、セル内の一部だけに書式を付けられません。`src/core/unicode.ts` が、下付きと上付きを Unicode の文字に置き換えます。セルでは斜体と太字を設定しません。
+- **Excel**: Office.js では、セル内の一部だけに書式を付けられません。`src/core/unicode.ts` が、下付き、上付き、小型大文字を Unicode の文字に置き換えます。セルでは斜体と太字を設定しません。
 - **PowerPoint**: VSTO アドインと同じく、`getSubstring` で位置を指定します。
 - **NMR**: `src/core/nmr.ts` は、編集操作のコマンドの列ではなく、変換後の文字列と、書式ごとコピーする部分の位置を返します。
 - **メッセージ**: リボンのボタンで書式を設定できなかったとき、作業ウィンドウの設定をオンにしている場合だけ、理由をダイアログで表示します。初期値はオフです。`src/settings.ts` が、作業ウィンドウとリボンのボタンのページで共有する `localStorage` に設定を保存します。
@@ -305,7 +331,7 @@ flowchart LR
 ## 機能を追加するとき
 
 1. `ChemFormatter.Lib` に、`MakeCommand` を持つ解析クラスを追加します。
-2. `ChemFormatter.LibTests` にテストを追加します。
+2. `ChemFormatter.LibTests` にテストを追加します。Web アドインにも同じ機能があれば、入力と正しい結果を `Formatting.tsv` に追加し、このファイルを読む両方の版のテストに機能を加えます。
 3. 既存のコマンドで足りなければ `PCommand.cs` に追加し、3 つの適用クラスすべてに処理を書きます。適用クラスは知らないコマンドを無視するので、書き忘れてもエラーになりません。
 4. アイコンを `ChemFormatter.Lib/Resources` に、文字列を `Resources.resx` と `Resources.ja.resx` に追加し、`CommonResourceManager` から参照できるようにします。
 5. `Ribbon.ttinclude` と各 `Ribbon.tt` にボタンを追加し、`Ribbon.cs` を再生成します。

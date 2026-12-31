@@ -5,7 +5,7 @@ import { createAddOn, texts } from "./addon.ts";
 import { format } from "./docs.ts";
 import { formatNmr } from "./nmr.ts";
 
-export { checkRuntime } from "./addon.ts";
+export { checkRuntime, setConvertBoldItalic, setUseCharacters, setUseSansSerif } from "./addon.ts";
 
 /** The same name and values as in the Word add-ins. */
 const NMR_FORMAT_PROPERTY = "NMR Format";
@@ -16,6 +16,7 @@ const addOn = createAddOn({
   run: (name, features) => name === "nmr" ? formatNmr(getNmrFormat()) : format(features[name]),
   notify: text => DocumentApp.getUi().alert(text),
   instruction: "instruction",
+  canFormatScripts: true,
   extendMenu(menu) {
     // The current format is not shown here, because properties cannot be read before the user has allowed access.
     const formats = DocumentApp.getUi().createMenu(texts().nmrFormat);

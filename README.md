@@ -91,9 +91,11 @@ Ca2+ + SO42- → CaSO4 ⇒ Ca<sup>2+</sup> + SO<sub>4</sub><sup>2-</sup> → CaS
 
 NH4+ + NO3- → NH4NO3 ⇒ NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</sup> → NH<sub>4</sub>NO<sub>3</sub>
 
-One digit before the sign is read as a charge, as in Fe<sup>3+</sup>, except in [listed ions](ChemFormatter.WebAddIn/src/core/ions.ts) such as NO<sub>3</sub><sup>-</sup> and in molecular formulas such as C<sub>17</sub>H<sub>17</sub>N<sub>2</sub>O<sub>3</sub><sup>+</sup>.
+One digit before the sign is read as a charge or as a number of atoms, whichever fits the usual valences: a charge in Fe<sup>3+</sup>, but a number of atoms in NO<sub>3</sub><sup>-</sup> and XeF<sub>5</sub><sup>+</sup>. In cations with a metal for which the valences do not decide, such as FeCl2+, it is read as a charge, as in FeCl<sup>2+</sup>.
 
 In the VSTO add-ins, Settings... on the ribbon can turn on a dialog that lists ions with another likely reading, such as N3-. It is off by default. The task pane of the web add-in always shows them.
+
+Subscripts, superscripts, and small capitals are normally made with formatting. A setting changes them to Unicode characters, as in CH₃OH, SO₄²⁻, and ʟ-Ala. Turn it on in Settings... on the ribbon of the VSTO add-ins, in the task pane of the web add-in, or in the sidebar in Google Docs and Google Slides. Characters that do not exist in Unicode, such as the subscript D of [α]D, are still formatted. Cells in the web add-in for Excel and in Google Sheets always use Unicode characters, because a part of a cell cannot be made subscript there.
 
 ### <img src="ChemFormatter.Lib/Resources/ChemName.png?raw=true" width="32" height="32" border="1" /> Set style as chemical name.
 
@@ -103,7 +105,7 @@ tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
 
 (2E,4Z)-hexa-2,4-diene ⇒ (2<i>E</i>,4<i>Z</i>)-hexa-2,4-diene
 
-L-phenylalanine ⇒ <small>L</small>-phenylalanine
+L-phenylalanine ⇒ <small>L</small>-phenylalanine (a smaller L in applications without small capitals, or ʟ-phenylalanine with Unicode characters)
 
 acetone O-ethyl S-methyl monothioketal ⇒ acetone <i>O</i>-ethyl <i>S</i>-methyl monothioketal
 
@@ -153,13 +155,27 @@ dichloro(N,N,N',N'-tetramethylethylenediamine)zinc(II) ⇒ dichloro(<i>N</i>,<i>
 
 [a]D20 -25.5° (c 1.5, CHCl<sub>3</sub>) ⇒ [α]<sub>D</sub><sup>20</sup> -25.5° (<i>c</i> 1.5, CHCl<sub>3</sub>)
 
-### <img src="ChemFormatter.Lib/Resources/StyleAsChar.png?raw=true" width="32" height="32" border="1" /> Convert Subscript/Superscript styled characters to Unicode characters.
+### <img src="ChemFormatter.Lib/Resources/StyleAsChar.png?raw=true" width="32" height="32" border="1" /> Convert subscript, superscript, small capital, bold, and italic characters to Unicode characters.
 
 It is useful for formatting places that loses format information like cell reference in Excel.
 
 <sup>13</sup>CHCl<sub>3</sub> ⇔ ¹³CHCl₃
 
 CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
+
+In Word, it also converts small capitals. In the other applications, the Unicode characters become smaller capitals, and the conversion works only in this direction.
+
+<small>L</small>-phenylalanine ⇔ ʟ-phenylalanine
+
+With a setting, it also converts Latin and Greek letters in bold, italic, or both, and bold digits. The setting is off by default, and is in the same place as the setting for Unicode characters described in [How to Use](#how-to-use). Digits have no italic form, so they stay italic by formatting. A search for normal letters may not find these characters, and some fonts do not have them.
+
+*tert*-Bu ⇔ 𝑡𝑒𝑟𝑡-Bu
+
+**12a** ⇔ 𝟏𝟐𝐚
+
+***R*** ⇔ 𝑹
+
+Another setting uses sans-serif characters, such as 𝘵𝘦𝘳𝘵, 𝟭𝟮𝗮, and 𝙍, which look better with fonts such as Arial. Unicode has no sans-serif italic Greek letters, so those are serif. Both kinds are changed back to formatting.
 
 
 ### <img src="ChemFormatter.Lib/Resources/NMRSpectrum.png?raw=true" width="32" height="32" border="1" /> Format NMR spectrum specification from tab separated table.

@@ -91,9 +91,11 @@ Ca2+ + SO42- → CaSO4 ⇒ Ca<sup>2+</sup> + SO<sub>4</sub><sup>2-</sup> → CaS
 
 NH4+ + NO3- → NH4NO3 ⇒ NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</sup> → NH<sub>4</sub>NO<sub>3</sub>
 
-符号の前の 1 桁の数字は、Fe<sup>3+</sup> のように電荷と解釈します。ただし、NO<sub>3</sub><sup>-</sup> などの[登録済みのイオン](ChemFormatter.WebAddIn/src/core/ions.ts)と、C<sub>17</sub>H<sub>17</sub>N<sub>2</sub>O<sub>3</sub><sup>+</sup> のような分子式では原子の数と解釈します。
+符号の前の 1 桁の数字は、よくある価数と合うように、電荷か原子の数と解釈します。Fe<sup>3+</sup> では電荷、NO<sub>3</sub><sup>-</sup> や XeF<sub>5</sub><sup>+</sup> では原子の数です。FeCl2+ のように金属を含む陽イオンで、価数では決まらないものは、FeCl<sup>2+</sup> のように電荷と解釈します。
 
 VSTO アドインでは、リボンの「設定...」で、N3- のように別の読み方もありそうなイオンをダイアログで知らせるようにできます。既定では知らせません。Web アドインの作業ウィンドウでは、いつも表示します。
+
+下付き、上付き、小型大文字は、通常は書式で表します。設定を変えると、CH₃OH、SO₄²⁻、ʟ-Ala のように Unicode の文字を使います。VSTO アドインではリボンの「設定...」、Web アドインでは作業ウィンドウ、Google ドキュメントと Google スライドではサイドバーで切り替えます。[α]D の下付きの D のように Unicode にない文字は、この設定でも書式で表します。Web アドインの Excel のセルと Google スプレッドシートでは、セル内の一部を下付きにできないので、いつも Unicode の文字を使います。
 
 ### <img src="ChemFormatter.Lib/Resources/ChemName.png?raw=true" width="32" height="32" border="1" /> 化合物名: 化合物名の書式にする
 
@@ -103,7 +105,7 @@ tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
 
 (2E,4Z)-hexa-2,4-diene ⇒ (2<i>E</i>,4<i>Z</i>)-hexa-2,4-diene
 
-L-phenylalanine ⇒ <small>L</small>-phenylalanine
+L-phenylalanine ⇒ <small>L</small>-phenylalanine (小型大文字のないアプリでは小さい L。Unicode の文字を使う設定では ʟ-phenylalanine)
 
 acetone O-ethyl S-methyl monothioketal ⇒ acetone <i>O</i>-ethyl <i>S</i>-methyl monothioketal
 
@@ -153,13 +155,27 @@ dichloro(N,N,N',N'-tetramethylethylenediamine)zinc(II) ⇒ dichloro(<i>N</i>,<i>
 
 [a]D20 -25.5° (c 1.5, CHCl<sub>3</sub>) ⇒ [α]<sub>D</sub><sup>20</sup> -25.5° (<i>c</i> 1.5, CHCl<sub>3</sub>)
 
-### <img src="ChemFormatter.Lib/Resources/StyleAsChar.png?raw=true" width="32" height="32" border="1" /> 文字でスタイル: 下付き・上付きの文字を Unicode の文字に変換する
+### <img src="ChemFormatter.Lib/Resources/StyleAsChar.png?raw=true" width="32" height="32" border="1" /> 文字でスタイル: 下付き、上付き、小型大文字、太字、斜体の文字を Unicode の文字に変換する
 
 Excel のセル参照のように、書式情報が失われる場所で役立ちます。
 
 <sup>13</sup>CHCl<sub>3</sub> ⇔ ¹³CHCl₃
 
 CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
+
+Word では、小型大文字も変換します。ほかのアプリでは、Unicode の文字を小さい大文字に戻す方向だけ変換できます。
+
+<small>L</small>-phenylalanine ⇔ ʟ-phenylalanine
+
+設定をオンにすると、太字、斜体、太字の斜体にした英字とギリシャ文字と、太字の数字も変換します。既定はオフで、Unicode の文字を使う設定と同じ場所にあります。数字には斜体の文字がないので、斜体は書式のまま残します。変換した文字は、通常の文字で検索しても見つからないことや、フォントに含まれていないことがあります。
+
+*tert*-Bu ⇔ 𝑡𝑒𝑟𝑡-Bu
+
+**12a** ⇔ 𝟏𝟐𝐚
+
+***R*** ⇔ 𝑹
+
+別の設定で、𝘵𝘦𝘳𝘵、𝟭𝟮𝗮、𝙍 のようなサンセリフ体の文字も選べます。Arial やゴシック体のフォントになじみます。斜体だけのギリシャ文字は Unicode にサンセリフ体がないので、セリフ体を使います。書式に戻すときは、どちらの文字も変換します。
 
 
 ### <img src="ChemFormatter.Lib/Resources/NMRSpectrum.png?raw=true" width="32" height="32" border="1" /> NMR書式設定: タブ区切りの表から NMR スペクトルの記述を作る

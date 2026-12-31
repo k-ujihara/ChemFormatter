@@ -13,10 +13,19 @@ namespace ChemFormatter
             this.settings = settings;
 
             Title = CommonResourceManager.TextSettingsTitle;
+            UseUnicodeText.Text = CommonResourceManager.TextSettingsUseUnicode;
+            UseUnicodeNote.Text = CommonResourceManager.TextSettingsUseUnicodeNote;
+            ConvertBoldItalicText.Text = CommonResourceManager.TextSettingsConvertBoldItalic;
+            ConvertBoldItalicNote.Text = CommonResourceManager.TextSettingsConvertBoldItalicNote;
+            UseSansSerifText.Text = CommonResourceManager.TextSettingsUseSansSerif;
+            UseSansSerifNote.Text = CommonResourceManager.TextSettingsUseSansSerifNote;
             ShowWarningsText.Text = CommonResourceManager.TextSettingsShowWarnings;
             ShowWarningsNote.Text = CommonResourceManager.TextSettingsShowWarningsNote;
             OKButton.Content = CommonResourceManager.TextOK;
             CancelButton.Content = CommonResourceManager.TextProgressCancel;
+            UseUnicodeBox.IsChecked = settings.UseUnicodeCharacters;
+            ConvertBoldItalicBox.IsChecked = settings.ConvertBoldItalic;
+            UseSansSerifBox.IsChecked = settings.UseSansSerif;
             ShowWarningsBox.IsChecked = settings.ShowWarnings;
         }
 
@@ -24,6 +33,9 @@ namespace ChemFormatter
         {
             try
             {
+                settings.UseUnicodeCharacters = UseUnicodeBox.IsChecked == true;
+                settings.ConvertBoldItalic = ConvertBoldItalicBox.IsChecked == true;
+                settings.UseSansSerif = UseSansSerifBox.IsChecked == true;
                 settings.ShowWarnings = ShowWarningsBox.IsChecked == true;
             }
             catch (Exception ex)

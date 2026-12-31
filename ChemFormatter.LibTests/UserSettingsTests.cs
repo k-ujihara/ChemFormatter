@@ -19,6 +19,18 @@ namespace ChemFormatter.Tests
         }
 
         [TestMethod()]
+        public void FormattingIsTheDefault()
+        {
+            var settings = new UserSettings(KeyName);
+            Assert.IsFalse(settings.UseUnicodeCharacters);
+            settings.UseUnicodeCharacters = true;
+            Assert.IsTrue(new UserSettings(KeyName).UseUnicodeCharacters);
+            Assert.IsFalse(settings.ShowWarnings);
+            Assert.IsFalse(settings.ConvertBoldItalic);
+            Assert.IsFalse(settings.UseSansSerif);
+        }
+
+        [TestMethod()]
         public void SettingIsShared()
         {
             new UserSettings(KeyName).ShowWarnings = true;

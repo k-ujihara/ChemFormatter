@@ -70,6 +70,14 @@ namespace ChemFormatter.PowerPointAddIn
                                         range.Text = cmd.Replacement;
                                     });
                                 break;
+                            case CharacterCommand cmd:
+                                SelectAndAction(save.Start, cmd, (range) =>
+                                    {
+                                        range.Font.Subscript = Office.MsoTriState.msoFalse;
+                                        range.Font.Superscript = Office.MsoTriState.msoFalse;
+                                        range.Text = cmd.Character.ToString();
+                                    });
+                                break;
                             case ItalicCommand cmd:
                                 SelectAndAction(save.Start, cmd, (range) => range.Font.Italic = Office.MsoTriState.msoTrue);
                                 break;
@@ -142,13 +150,31 @@ namespace ChemFormatter.PowerPointAddIn
                                             chars.Text = new string(new char[] { newChar });
                                         }
                                     }
+                                    else if (cmd.WithBoldItalic && StyleByCharQuery.TryGetMathCharacter(oldChar, chars.Font.Bold == Office.MsoTriState.msoTrue, chars.Font.Italic == Office.MsoTriState.msoTrue, cmd.SansSerif, out var math))
+                                    {
+                                        if (math.Bold)
+                                            chars.Font.Bold = Office.MsoTriState.msoFalse;
+                                        if (math.Italic)
+                                            chars.Font.Italic = Office.MsoTriState.msoFalse;
+                                        chars.Text = math.Text;
+                                        save.Length += math.Text.Length - 1;
+                                    }
                                 });
                                 break;
                             case UnstyleByCharCommand cmd:
                                 SelectAndAction(save.Start, cmd, (chars) =>
                                 {
                                     char oldChar = chars.Text[0];
-                                    if (StyleByCharQuery.SubscriptRevTable.ContainsKey(oldChar))
+                                    if (StyleByCharQuery.MathRevTable.TryGetValue(chars.Text, out var math))
+                                    {
+                                        if (math.Bold)
+                                            chars.Font.Bold = Office.MsoTriState.msoTrue;
+                                        if (math.Italic)
+                                            chars.Font.Italic = Office.MsoTriState.msoTrue;
+                                        chars.Text = math.Plain.ToString();
+                                        save.Length += 1 - cmd.Length;
+                                    }
+                                    else if (StyleByCharQuery.SubscriptRevTable.ContainsKey(oldChar))
                                     {
                                         char newChar = StyleByCharQuery.SubscriptRevTable[oldChar];
                                         chars.Font.Subscript = Office.MsoTriState.msoTrue;
@@ -159,6 +185,11 @@ namespace ChemFormatter.PowerPointAddIn
                                         char newChar = StyleByCharQuery.SuperscriptRevTable[oldChar];
                                         chars.Font.Superscript = Office.MsoTriState.msoTrue;
                                         chars.Text = new string(new char[] { newChar });
+                                    }
+                                    else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(oldChar, out char capital))
+                                    {
+                                        chars.Font.Size = chars.Font.Size * 0.8f;
+                                        chars.Text = capital.ToString();
                                     }
                                 });
                                 break;
