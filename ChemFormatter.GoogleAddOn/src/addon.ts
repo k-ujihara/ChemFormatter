@@ -1,4 +1,6 @@
 // What the scripts for Google Docs, Google Sheets, and Google Slides share: the menu, the sidebar, and a check of the runtime.
+import { describe, featuresWithWarnings } from "../../ChemFormatter.WebAddIn/src/core/ambiguity.ts";
+import type { AmbiguousIon } from "../../ChemFormatter.WebAddIn/src/core/ambiguity.ts";
 import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
 import type { FeatureName } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
 import type { Command } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
@@ -8,8 +10,8 @@ import type { TextKey } from "./strings.ts";
 export interface Host<Name extends TextKey> {
   names: readonly Name[];
   getUi(): GoogleAppsScript.Base.Ui;
-  /** Returns the key of what to tell the user. */
-  run(name: Name): TextKey;
+  /** Formats with the given features. Returns the key of what to tell the user. */
+  run(name: Name, features: typeof FEATURES): TextKey;
   /** Shows a message about a command that was chosen in the menu. */
   notify(text: string): void;
   instruction: TextKey;
@@ -22,9 +24,9 @@ export interface Host<Name extends TextKey> {
 export const texts = () => textsFor(Session.getActiveUserLocale());
 
 export function createAddOn<Name extends TextKey>(host: Host<Name>) {
-  function run(name: Name): TextKey {
+  function run(name: Name, features = FEATURES): TextKey {
     const start = Date.now();
-    const result = host.run(name);
+    const result = host.run(name, features);
     console.log(`${name}: ${result}, ${Date.now() - start} ms`);
     return result;
   }
@@ -50,7 +52,9 @@ export function createAddOn<Name extends TextKey>(host: Host<Name>) {
       const known = host.names.find(n => n === name);
       if (!known)
         throw new Error(`Unknown feature: ${name}`);
-      return texts()[run(known)];
+      const ambiguous: AmbiguousIon[] = [];
+      const result = run(known, featuresWithWarnings(ambiguous));
+      return [texts()[result], ...describe(ambiguous, Session.getActiveUserLocale())].join("\n");
     },
 
     showSidebar(): void {

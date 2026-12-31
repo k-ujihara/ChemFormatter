@@ -1,3 +1,5 @@
+import { describe } from "./core/ambiguity.ts";
+import type { AmbiguousIon } from "./core/ambiguity.ts";
 import { NMR_FORMATS, nmrFormatFromLabel } from "./core/nmr.ts";
 import { getNmrFormat, setNmrFormat } from "./hosts/word.ts";
 import { attempt, runAction } from "./run.ts";
@@ -33,14 +35,16 @@ void Office.onReady(async ({ host }) => {
   element("nmr").hidden = !isWord;
   element("style-as-char").hidden = host === Office.HostType.Excel;
 
-  async function run(operation: () => ReturnType<typeof runAction>) {
+  async function run(operation: (ambiguous: AmbiguousIon[]) => ReturnType<typeof runAction>) {
+    const ambiguous: AmbiguousIon[] = [];
     buttons.forEach(b => b.disabled = true);
     status.textContent = message("working", locale);
-    status.textContent = message(await operation() ?? "done", locale);
+    const key = await operation(ambiguous) ?? "done";
+    status.textContent = [message(key, locale), ...describe(ambiguous, locale)].join("\n");
     buttons.forEach(b => b.disabled = false);
   }
   for (const button of buttons)
-    button.addEventListener("click", () => run(() => runAction(button.dataset["action"] as ActionName)));
+    button.addEventListener("click", () => run(ambiguous => runAction(button.dataset["action"] as ActionName, ambiguous)));
 
   if (isWord) {
     const select = element<HTMLSelectElement>("nmr-format");

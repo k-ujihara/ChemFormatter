@@ -120,6 +120,8 @@ In a molecular formula that starts with C and H and ends with a nonmetal, such a
 
 In square brackets, a sign directly before a letter or a digit is not read as a charge, so only the last sign of [M-H]- becomes a superscript.
 
+The task pane of the web add-in and the sidebar of the Google add-on warn about ions with another likely reading, such as N3-, and about a dash where a charge would be, as in BF4–. The rules are in `src/core/ambiguity.ts`. The VSTO add-ins do not have this.
+
 ### Normalization and character positions
 
 `Utility.Normalize` replaces full-width letters and digits, and so on with their plain counterparts to simplify analysis. It always converts **one character to one character**, so positions found by analysis are valid in the original document. A conversion that changes the number of characters would shift the formatting to the wrong place.

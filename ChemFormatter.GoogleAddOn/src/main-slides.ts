@@ -1,5 +1,4 @@
 // The functions that Google Slides calls. scripts/build.mjs makes each export a global function.
-import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
 import { createAddOn } from "./addon.ts";
 import { format } from "./slides.ts";
 
@@ -8,7 +7,7 @@ export { checkRuntime } from "./addon.ts";
 const addOn = createAddOn({
   names: ["subDigits", "chemFormula", "ionFormula", "chemName", "citation", "opticalRotation", "styleAsChar"] as const,
   getUi: () => SlidesApp.getUi(),
-  run: name => format(FEATURES[name]),
+  run: (name, features) => format(features[name]),
   notify: text => SlidesApp.getUi().alert(text),
   instruction: "instruction",
 });

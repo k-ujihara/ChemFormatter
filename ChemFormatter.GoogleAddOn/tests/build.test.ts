@@ -38,6 +38,15 @@ test("the built script for Google Docs works", () => {
   assert.equal(script.runFromSidebar!("chemName"), "There was nothing to format in the selection.");
   assert.throws(() => script.runFromSidebar!("constructor"));
 
+  const ion = new FakeText("N3-");
+  const none = install([whole(ion)]);
+  script.ionFormula!();
+  assert.deepEqual(none, []);
+  assert.equal(script.runFromSidebar!("ionFormula"), "Done.\nN3- was read as N₃⁻. It could also be N³⁻.");
+  assert.equal(String(ion), "N<sub>3</sub><sup>-</sup>");
+  install([whole(new FakeText("Cl\u2013"))]);
+  assert.match(script.runFromSidebar!("ionFormula") as string, /^There was nothing to format in the selection\.\nThe "\u2013" in Cl\u2013 is a dash/);
+
   const properties = new Map<string, string>();
   (globalThis as Record<string, unknown>).PropertiesService = {
     getDocumentProperties: () => ({ getProperty: (k: string) => properties.get(k) ?? null, setProperty: (k: string, v: string) => properties.set(k, v) }),
@@ -79,6 +88,8 @@ test("the built script for Google Sheets works", () => {
   script.chemName!();
   assert.deepEqual(messages, ["There was nothing to format in the selection."]);
   assert.throws(() => script.runFromSidebar!("nmr"));
+  installSheets([[rich("O2-"), rich("Fe3+")]], [[1, 1, 1, 2]]);
+  assert.equal(script.runFromSidebar!("ionFormula"), "Done.\nO2- was read as O²⁻. It could also be O₂⁻.");
 
   const items: string[] = [];
   const menu = { addItem: (_: string, name: string) => { items.push(name); return menu; }, addSeparator: () => menu, addToUi: () => {} };
@@ -109,6 +120,8 @@ test("the built script for Google Slides works", () => {
   assert.deepEqual(alerts, []);
   script.chemName!();
   assert.deepEqual(alerts, ["There was nothing to format in the selection."]);
+  installSlides({ type: "PAGE_ELEMENT", elements: [shape(slideText("XeF5+"))] });
+  assert.equal(script.runFromSidebar!("ionFormula"), "Done.\nXeF5+ was read as XeF⁵⁺. It could also be XeF₅⁺.");
 
   const items: string[] = [];
   const menu = { addItem: (_: string, name: string) => { items.push(name); return menu; }, addSeparator: () => menu, addToUi: () => {} };

@@ -1,5 +1,4 @@
 // The functions that Google Sheets calls. scripts/build.mjs makes each export a global function.
-import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
 import { createAddOn } from "./addon.ts";
 import { format } from "./sheets.ts";
 
@@ -9,7 +8,7 @@ export { checkRuntime } from "./addon.ts";
 const addOn = createAddOn({
   names: ["subDigits", "chemFormula", "ionFormula", "chemName", "citation", "opticalRotation"] as const,
   getUi: () => SpreadsheetApp.getUi(),
-  run: name => format(FEATURES[name]),
+  run: (name, features) => format(features[name]),
   notify: text => { SpreadsheetApp.getActiveSpreadsheet().toast(text, "ChemFormatter"); },
   instruction: "instructionCells",
 });

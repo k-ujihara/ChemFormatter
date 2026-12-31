@@ -1,5 +1,4 @@
 // The functions that Google Docs calls. scripts/build.mjs makes each export a global function.
-import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
 import { NMR_FORMATS, nmrFormatFromLabel } from "../../ChemFormatter.WebAddIn/src/core/nmr.ts";
 import type { NmrFormat } from "../../ChemFormatter.WebAddIn/src/core/nmr.ts";
 import { createAddOn, texts } from "./addon.ts";
@@ -14,7 +13,7 @@ const NMR_FORMAT_PROPERTY = "NMR Format";
 const addOn = createAddOn({
   names: ["subDigits", "chemFormula", "ionFormula", "chemName", "citation", "opticalRotation", "styleAsChar", "nmr"] as const,
   getUi: () => DocumentApp.getUi(),
-  run: name => name === "nmr" ? formatNmr(getNmrFormat()) : format(FEATURES[name]),
+  run: (name, features) => name === "nmr" ? formatNmr(getNmrFormat()) : format(features[name]),
   notify: text => DocumentApp.getUi().alert(text),
   instruction: "instruction",
   extendMenu(menu) {
