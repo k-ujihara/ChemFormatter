@@ -26,6 +26,15 @@ namespace ChemFormatter
 {
     public static class Utility
     {
+        /// <summary>
+        /// The hyphen-minus (U+002D) is typed for both, so the rules read it as either. These are for normalized text.
+        /// </summary>
+        internal const string Hyphen = @"[\-\u2010]";
+        internal const string Minus = @"[\-\u2212]";
+
+        /// <summary>For text to write.</summary>
+        internal static string ToHyphenMinus(string text) => text.Replace('\u2010', '-').Replace('\u2212', '-');
+
         public static string Normalize(string str)
         {
             var sb = new StringBuilder();
@@ -49,9 +58,10 @@ namespace ChemFormatter
             int i = (int)c;
             switch (i)
             {
+                // Hyphens and the en dash become U+2010, which is not a minus sign. The minus sign (U+2212) stays as it is.
+                case 0x2011: // non-breaking hyphen
                 case 0x2013: // en-dash
-                case 0x2212: // minus sign
-                    return '-';
+                    return '\u2010';
                 case 0x2019: //Zenkaku "'"
                     return '\'';
                 case 0x3000: // ZenkakuSpace

@@ -1,6 +1,6 @@
 import type { Analyzer, Command, Script } from "./commands.ts";
 import { nextScript } from "./commands.ts";
-import { normalize } from "./normalize.ts";
+import { normalize, toHyphenMinus } from "./normalize.ts";
 import { style, unstyle } from "./scripts.ts";
 
 export interface UnicodeResult {
@@ -38,7 +38,7 @@ export function formatWithUnicode(original: string, analyze: Analyzer): UnicodeR
         rest.push(command);
         continue;
     }
-    const styled = plain.slice(command.start, end).map(c => style(normalize(c.char), script));
+    const styled = plain.slice(command.start, end).map(c => style(toHyphenMinus(normalize(c.char)), script));
     if (styled.some(c => c === undefined))
       rest.push(command);
     else

@@ -28,9 +28,9 @@ namespace ChemFormatter
         }
 
         [TestMethod()]
-        public void NormalizeMinusTest()
+        public void MinusIsNotHyphen()
         {
-            Assert.AreEqual("NO3-, Cl-", Utility.Normalize("NO3\u2212, Cl\u2013"));
+            Assert.AreEqual("-\u2212\u2010\u2010\u2010", Utility.Normalize("-\u2212\u2010\u2011\u2013"));
         }
     }
 }

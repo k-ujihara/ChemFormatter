@@ -91,11 +91,25 @@ namespace ChemFormatter.Tests
             Assert.AreEqual(expected, Render(text));
         }
 
+        [TestMethod()]
+        [DataRow("NO3\u2212", "NO<sub>3</sub><sup>\u2212</sup>")]
+        [DataRow("SO42\u2212", "SO<sub>4</sub><sup>2\u2212</sup>")]
+        [DataRow("[M \u2212 H]\u2212", "[M \u2212 H]<sup>\u2212</sup>")]
+        [DataRow("[M\u2212H]\u2212", "[M\u2212H]<sup>\u2212</sup>")]
+        [DataRow("NO3\u2013", "NO<sub>3</sub>\u2013")]
+        [DataRow("Cl\u2013", "Cl\u2013")]
+        [DataRow("Cl\u2010", "Cl\u2010")]
+        [DataRow("R1\u20133", "R<sub>1\u20133</sub>")]
+        public void MinusSignsAndDashes(string text, string expected)
+        {
+            Assert.AreEqual(expected, Render(text));
+        }
+
         /// <summary>Later commands override earlier ones, as in the applications.</summary>
         static string Render(string text)
         {
             var tags = new string[text.Length];
-            foreach (var command in IonFormulaQuery.MakeCommand(text).OfType<RangeCommand>())
+            foreach (var command in IonFormulaQuery.MakeCommand(Utility.Normalize(text)).OfType<RangeCommand>())
                 for (int i = command.Start; i < command.Start + command.Length; i++)
                     tags[i] = command is SubscriptCommand ? "sub" : command is SuperscriptCommand ? "sup" : null;
             var html = string.Concat(text.Select((c, i) => tags[i] == null ? c.ToString() : $"<{tags[i]}>{c}</{tags[i]}>"));

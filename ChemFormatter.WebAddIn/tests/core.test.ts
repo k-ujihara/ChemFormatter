@@ -136,13 +136,30 @@ test("the last number of a molecular formula is a number of atoms", () => {
     assert.equal(render("ionFormula", text), expected);
 });
 
-test("the minus sign and the en dash are read as a hyphen, and stay in the document", () => {
-  for (const minus of ["\u2212", "\u2013"]) {
-    assert.equal(render("ionFormula", `NO3${minus}`), `NO<sub>3</sub><sup>${minus}</sup>`);
-    assert.equal(render("ionFormula", `SO42${minus}`), `SO<sub>4</sub><sup>2${minus}</sup>`);
-    assert.equal(render("ionFormula", `[M ${minus} H]${minus}`), `[M ${minus} H]<sup>${minus}</sup>`);
-    assert.equal(formatWithUnicode(`SO42${minus}`, FEATURES.ionFormula).text, "SO₄²⁻");
-  }
+test("minus signs are charges, dashes and hyphens join, and the hyphen-minus is both", () => {
+  const cases: [FeatureName, string, string][] = [
+    ["ionFormula", "NO3\u2212", "NO<sub>3</sub><sup>\u2212</sup>"],
+    ["ionFormula", "SO42\u2212", "SO<sub>4</sub><sup>2\u2212</sup>"],
+    ["ionFormula", "[M \u2212 H]\u2212", "[M \u2212 H]<sup>\u2212</sup>"],
+    ["ionFormula", "NO3\u2013", "NO<sub>3</sub>\u2013"],
+    ["ionFormula", "Cl\u2013", "Cl\u2013"],
+    ["ionFormula", "Cl\u2010", "Cl\u2010"],
+    ["ionFormula", "R1\u20133", "R<sub>1\u20133</sub>"],
+    ["chemName", "t\u2010butyl", "<i>t</i>\u2010butyl"],
+    ["chemName", "t\u2013butyl", "<i>t</i>\u2013butyl"],
+    ["chemName", "t\u2212butyl", "t\u2212butyl"],
+    ["opticalRotation", "[α]D20 \u221225.4 (c 1.2)", "[α]<sub>D</sub><sup>20</sup> \u221225.4 (<i>c</i> 1.2)"],
+  ];
+  for (const [feature, text, expected] of cases)
+    assert.equal(render(feature, text), expected);
+  assert.equal(formatWithUnicode("SO42\u2212", FEATURES.ionFormula).text, "SO₄²⁻");
+  assert.equal(formatWithUnicode("R1\u20133", FEATURES.subDigits).text, "R₁₋₃");
+  assert.equal(normalize("-\u2212\u2010\u2011\u2013"), "-\u2212\u2010\u2010\u2010");
+
+  assert.equal(parseTextItem(normalize("7.12\u20137.17 (m, 2H)"))?.shift, "7.12-7.17");
+  assert.equal(parseTextItem(normalize("\u22120.05 (s, 9H)"))?.shift, "-0.05");
+  assert.equal(parseTextItem(normalize("\u20130.05 (s, 9H)")), undefined);
+  assert.equal(parseTextItem(normalize("7.12\u22127.17 (m, 2H)")), undefined);
 });
 
 test("every listed ion has a single charge", () => {

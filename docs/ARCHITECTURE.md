@@ -122,7 +122,9 @@ In square brackets, a sign directly before a letter or a digit is not read as a 
 
 ### Normalization and character positions
 
-`Utility.Normalize` replaces full-width letters and digits, en dashes, minus signs (U+2212), and so on with their plain counterparts to simplify analysis. It always converts **one character to one character**, so positions found by analysis are valid in the original document. A conversion that changes the number of characters would shift the formatting to the wrong place.
+`Utility.Normalize` replaces full-width letters and digits, and so on with their plain counterparts to simplify analysis. It always converts **one character to one character**, so positions found by analysis are valid in the original document. A conversion that changes the number of characters would shift the formatting to the wrong place.
+
+Minus signs and hyphens are kept apart. The minus sign (U+2212) is read only as a charge or a negative sign, and hyphens (U+2010, U+2011) and the en dash only as a hyphen or a range. The hyphen-minus (U+002D) on the keyboard is used for both, so it is read as either. In rules, use `Utility.Minus` or `Utility.Hyphen` (`MINUS` or `HYPHEN` in the web add-in) instead of `-`.
 
 Only "Style as characters" skips normalization, because it handles the Unicode characters themselves.
 

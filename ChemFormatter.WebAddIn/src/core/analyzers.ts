@@ -1,5 +1,6 @@
 import type { Analyzer, Command } from "./commands.ts";
 import { SINGLE_CHARGE_ION } from "./ions.ts";
+import { HYPHEN, MINUS } from "./normalize.ts";
 import { B, W, group } from "./regex.ts";
 import { FROM_SUBSCRIPT, FROM_SUPERSCRIPT, TO_SUBSCRIPT, TO_SUPERSCRIPT } from "./scripts.ts";
 
@@ -8,17 +9,17 @@ type SimpleKind = Exclude<Command["kind"], "replace">;
 const ITALIC_PREFIXES = "syn|anti|meso|racemi|cis|trans|rel|l|d|dl|i|endo|exo|sec|tert|n|s|t|o|m|p|vic|gem|cisoid|transoid|r|t|c|ent|gache|erythro|threo";
 const ELEMENTS = "H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|U|Np|Pu|Am|Cm|Bk|Cf|Es|Fm|Md|No|Lr";
 
-const RE_R_DIGIT = /[A-Za-z](?<x>\d+(-\d+)?)/dgu;
-const RE_SUBSCRIPT = /[)}\]A-Za-z](?<x>\d+(-\d+)?)/dgu;
+const RE_R_DIGIT = new RegExp(String.raw`[A-Za-z](?<x>\d+(${HYPHEN}\d+)?)`, "dgu");
+const RE_SUBSCRIPT = new RegExp(String.raw`[)}\]A-Za-z](?<x>\d+(${HYPHEN}\d+)?)`, "dgu");
 // In square brackets, a sign before a letter or a digit is not a charge, as in [M-H]-.
-const SIGN_IN_BRACKETS = String.raw`[+\-][A-Za-z0-9][^\[\]]*\]`;
+const SIGN_IN_BRACKETS = String.raw`(?:\+|${MINUS})[A-Za-z0-9][^\[\]]*\]`;
 // In a molecular formula such as C17H17N2O3+, the last number is a number of atoms. Two digits such as 62 in C4H4O62-
 // are left to the rule for charges, and so are metals, as in C10H10Fe2+.
-const MOLECULAR_ION = String.raw`(?<![A-Za-z0-9)\]}])C\d*H\d*(?:[A-Z][a-z]?\d*)*(?<=(?:[HBCNOFPSI]|Si|Cl|Br|Se)(?:[2-9]|1\d|[2-9][4-7]))(?=[+\-])`;
-const RE_ION = new RegExp(String.raw`(?:${SINGLE_CHARGE_ION}|${MOLECULAR_ION}|[)}\]A-Za-z0-9])(?<x>(?![2-7]?${SIGN_IN_BRACKETS})[2-7]?[+\-])`, "dgu");
-const RE_ITALIC_PREFIX = new RegExp(`${B}(?<x>${ITALIC_PREFIXES})-`, "dgu");
+const MOLECULAR_ION = String.raw`(?<![A-Za-z0-9)\]}])C\d*H\d*(?:[A-Z][a-z]?\d*)*(?<=(?:[HBCNOFPSI]|Si|Cl|Br|Se)(?:[2-9]|1\d|[2-9][4-7]))(?=\+|${MINUS})`;
+const RE_ION = new RegExp(String.raw`(?:${SINGLE_CHARGE_ION}|${MOLECULAR_ION}|[)}\]A-Za-z0-9])(?<x>(?![2-7]?${SIGN_IN_BRACKETS})[2-7]?(?:\+|${MINUS}))`, "dgu");
+const RE_ITALIC_PREFIX = new RegExp(`${B}(?<x>${ITALIC_PREFIXES})${HYPHEN}`, "dgu");
 const RE_STEREO = new RegExp(`${B}\\d*(?<x>E|Z|EZ|ZE|R|S|RS|SR)${B}`, "dgu");
-const RE_SMALL_CAPS = new RegExp(`${B}(?<x>D|L|DL)-`, "dgu");
+const RE_SMALL_CAPS = new RegExp(`${B}(?<x>D|L|DL)${HYPHEN}`, "dgu");
 const RE_ELEMENT = new RegExp(`${B}\\d*(?<x>${ELEMENTS})${B}`, "dgu");
 
 function find(text: string, regex: RegExp, kind: SimpleKind): Command[] {
@@ -58,7 +59,7 @@ export const analyzeChemName: Analyzer = text => [
 
 // [α]D20 +25.4° (c 1.23, CHCl3)
 const RE_ALPHA_D = new RegExp(
-  String.raw`\[(?<a>a|α)\](?<d>D)(?<temp>\d\d(?:\.\d)?)?${B} (?<deg>(?:\+|-)\d+(?:\.\d+)?°?)?( \((?<c>c) (?<conc>\d+(?:\.\d+)?)(?:, (?<solv>.+))?\))?`, "dgu");
+  String.raw`\[(?<a>a|α)\](?<d>D)(?<temp>\d\d(?:\.\d)?)?${B} (?<deg>(?:\+|${MINUS})\d+(?:\.\d+)?°?)?( \((?<c>c) (?<conc>\d+(?:\.\d+)?)(?:, (?<solv>.+))?\))?`, "dgu");
 
 export const analyzeOpticalRotation: Analyzer = text => {
   const commands: Command[] = [];
@@ -81,9 +82,9 @@ export const analyzeOpticalRotation: Analyzer = text => {
 const NAME = String.raw`(?<name>(${W}+\.?)( ${W}+\.?)*)`;
 const YEAR = String.raw`(?<year>\d\d\d\d)`;
 const MONTH = "(January|February|March|April|May|June|July|August|September|October|November|December|Jan.|Feb.|Mar.|Apr.|May.|Jun.|Jul.|Aug.|Sept.|Oct.|Nov.|Dec.)";
-const VOLUME = String.raw`(?<volume>(ED-)?\d+)`;
+const VOLUME = String.raw`(?<volume>(ED${HYPHEN})?\d+)`;
 const NO = String.raw`\d+`;
-const PAGES = String.raw`((A|e)?\d+(-(A|e)?\d+)?)`;
+const PAGES = String.raw`((A|e)?\d+(${HYPHEN}(A|e)?\d+)?)`;
 
 /** Each style, with the kinds of formatting for its groups. */
 const JOURNAL_STYLES: { pattern: string; format: [string, SimpleKind][] }[] = [

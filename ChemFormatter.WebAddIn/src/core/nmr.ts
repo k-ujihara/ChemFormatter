@@ -1,3 +1,4 @@
+import { HYPHEN, MINUS, toHyphenMinus } from "./normalize.ts";
 import { group } from "./regex.ts";
 
 export interface NmrFormat {
@@ -39,7 +40,7 @@ export interface NmrConversion {
   segments: Segment[];
 }
 
-const SHIFT = String.raw`(?<shift>[-+]?\d+(?:\.\d*)?(?:-[-+]?\d+(?:\.\d*)?)?)`;
+const SHIFT = String.raw`(?<shift>(?:\+|${MINUS})?\d+(?:\.\d*)?(?:${HYPHEN}(?:\+|${MINUS})?\d+(?:\.\d*)?)?)`;
 const INTEGRATION = String.raw`(?<integration>\d+(?:\.\d+)?[A-Z][a-z]?)`;
 const PATTERN = "(?<pattern>(?:br )?(?:m|s|d|t|q|quin|sext|sep|oct|dd|dt|dq|td|tt|tq|qd|qt|qq))";
 const J = String.raw`\d+(?:\.\d+)?(?:\s+Hz)?`;
@@ -57,7 +58,7 @@ function toPeak(match: RegExpExecArray, offset: number): Peak {
   const value = (name: string) => match.groups![name]?.trim() ? match.groups![name] : undefined;
   const comment = value("comment") === undefined ? undefined : group(match, "comment");
   return {
-    shift: match.groups!["shift"]!,
+    shift: toHyphenMinus(match.groups!["shift"]!),
     integration: value("integration"),
     pattern: value("pattern"),
     couplings: value("couplings")?.match(/\d+(?:\.\d+)?/g) ?? undefined,

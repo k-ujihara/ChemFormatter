@@ -27,21 +27,21 @@ namespace ChemFormatter
 {
     public static class CommandFactory
     {
-        static Regex ReRDigit = new Regex(@"[A-Za-z](?<subdigit>\d+(\-\d+)?)", RegexOptions.Compiled);
-        static Regex ReSubscript { get; } = new Regex(@"[\)\}\]A-Za-z](?<subdigit>\d+(\-\d+)?)", RegexOptions.Compiled);
+        static Regex ReRDigit = new Regex(@"[A-Za-z](?<subdigit>\d+(" + Utility.Hyphen + @"\d+)?)", RegexOptions.Compiled);
+        static Regex ReSubscript { get; } = new Regex(@"[\)\}\]A-Za-z](?<subdigit>\d+(" + Utility.Hyphen + @"\d+)?)", RegexOptions.Compiled);
         // In square brackets, a sign before a letter or a digit is not a charge, as in [M-H]-.
-        const string SignInBrackets = @"[\+\-][A-Za-z0-9][^\[\]]*\]";
+        const string SignInBrackets = @"(?:\+|" + Utility.Minus + @")[A-Za-z0-9][^\[\]]*\]";
         // In a molecular formula such as C17H17N2O3+, the last number is a number of atoms. Two digits such as 62 in C4H4O62-
         // are left to the rule for charges, and so are metals, as in C10H10Fe2+.
-        const string MolecularIon = @"(?<![A-Za-z0-9)\]}])C\d*H\d*(?:[A-Z][a-z]?\d*)*(?<=(?:[HBCNOFPSI]|Si|Cl|Br|Se)(?:[2-9]|1\d|[2-9][4-7]))(?=[+\-])";
-        static Regex ReIon { get; } = new Regex("(?:" + SingleChargeIons.Pattern + "|" + MolecularIon + @"|[\)\}\]A-Za-z0-9])(?<superscript>(?![2-7]?" + SignInBrackets + @")[2-7]?[\+\-])", RegexOptions.Compiled);
+        const string MolecularIon = @"(?<![A-Za-z0-9)\]}])C\d*H\d*(?:[A-Z][a-z]?\d*)*(?<=(?:[HBCNOFPSI]|Si|Cl|Br|Se)(?:[2-9]|1\d|[2-9][4-7]))(?=\+|" + Utility.Minus + ")";
+        static Regex ReIon { get; } = new Regex("(?:" + SingleChargeIons.Pattern + "|" + MolecularIon + @"|[\)\}\]A-Za-z0-9])(?<superscript>(?![2-7]?" + SignInBrackets + @")[2-7]?(?:\+|" + Utility.Minus + "))", RegexOptions.Compiled);
         static Regex ReTripleBond { get; } = new Regex(@"\#", RegexOptions.Compiled);
         const string DefaultItalicPrefixes = "syn|anti|meso|racemi|cis|trans|rel|l|d|dl|i|endo|exo|sec|tert|n|s|t|o|m|p|vic|gem|cisoid|transoid|r|t|c|ent|gache|erythro|threo";
-        static Regex ReItalicPrefix = new Regex(@"\b(?<prefix>" + DefaultItalicPrefixes + @")\-", RegexOptions.Compiled);
+        static Regex ReItalicPrefix = new Regex(@"\b(?<prefix>" + DefaultItalicPrefixes + ")" + Utility.Hyphen, RegexOptions.Compiled);
         const string StereoPrefixes = "E|Z|EZ|ZE|R|S|RS|SR";
         static Regex ReStereoPrefix = new Regex(@"\b\d*(?<prefix>" + StereoPrefixes + @")\b", RegexOptions.Compiled);
         const string SmallPrefix = "D|L|DL";
-        static Regex ReSmallPrefix = new Regex(@"\b(?<prefix>" + SmallPrefix + @")\-", RegexOptions.Compiled);
+        static Regex ReSmallPrefix = new Regex(@"\b(?<prefix>" + SmallPrefix + ")" + Utility.Hyphen, RegexOptions.Compiled);
         const string Elements = "H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|U|Np|Pu|Am|Cm|Bk|Cf|Es|Fm|Md|No|Lr";
         static Regex ReElementsPrefix = new Regex(@"\b\d*(?<element>" + Elements + @")\b", RegexOptions.Compiled);
 
