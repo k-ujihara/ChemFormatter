@@ -1,4 +1,4 @@
-import { HYPHEN, MINUS, toHyphenMinus } from "./normalize.ts";
+import { MINUS, RANGE, toHyphenMinus } from "./normalize.ts";
 import { group } from "./regex.ts";
 
 export interface NmrFormat {
@@ -40,7 +40,7 @@ export interface NmrConversion {
   segments: Segment[];
 }
 
-const SHIFT = String.raw`(?<shift>(?:\+|${MINUS})?\d+(?:\.\d*)?(?:${HYPHEN}(?:\+|${MINUS})?\d+(?:\.\d*)?)?)`;
+const SHIFT = String.raw`(?<shift>(?:\+|${MINUS})?\d+(?:\.\d*)?(?:${RANGE}(?:\+|${MINUS})?\d+(?:\.\d*)?)?)`;
 const INTEGRATION = String.raw`(?<integration>\d+(?:\.\d+)?[A-Z][a-z]?)`;
 const PATTERN = "(?<pattern>(?:br )?(?:m|s|d|t|q|quin|sext|sep|oct|dd|dt|dq|td|tt|tq|qd|qt|qq))";
 const J = String.raw`\d+(?:\.\d+)?(?:\s+Hz)?`;

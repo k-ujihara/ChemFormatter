@@ -32,7 +32,7 @@ namespace ChemFormatter
         const string RepMonth = @"(?<month>(January|February|March|April|May|June|July|August|September|October|November|December|Jan.|Feb.|Mar.|Apr.|May.|Jun.|Jul.|Aug.|Sept.|Oct.|Nov.|Dec.))";
         const string RepVolume = @"(?<volume>(ED" + Utility.Hyphen + @")?\d+)";
         const string RepNo = @"(?<no>\d+)";
-        const string RepPages = @"(?<pages>(A|e)?\d+(" + Utility.Hyphen + @"(A|e)?\d+)?)";
+        const string RepPages = @"(?<pages>(A|e)?\d+(" + Utility.Range + @"(A|e)?\d+)?)";
 
         // <i>J. Am. Chem. Soc.</i> <b>2001</b>, <i>123</i>, 4567-4569.
         const string RepACSStyle = RepName + " " + RepYear + @"\, " + RepVolume + @"(\(" + RepNo + @"\))?" + @"\, " + RepPages;

@@ -27,8 +27,8 @@ namespace ChemFormatter
 {
     public static class CommandFactory
     {
-        static Regex ReRDigit = new Regex(@"[A-Za-z](?<subdigit>\d+(" + Utility.Hyphen + @"\d+)?)", RegexOptions.Compiled);
-        static Regex ReSubscript { get; } = new Regex(@"[\)\}\]A-Za-z](?<subdigit>\d+(" + Utility.Hyphen + @"\d+)?)", RegexOptions.Compiled);
+        static Regex ReRDigit = new Regex(@"[A-Za-z](?<subdigit>\d+(" + Utility.Range + @"\d+)?)", RegexOptions.Compiled);
+        static Regex ReSubscript { get; } = new Regex(@"[\)\}\]A-Za-z](?<subdigit>\d+(" + Utility.Range + @"\d+)?)", RegexOptions.Compiled);
         // In square brackets, a sign before a letter or a digit is not a charge, as in [M-H]-.
         const string SignInBrackets = @"(?:\+|" + Utility.Minus + @")[A-Za-z0-9][^\[\]]*\]";
         // In a molecular formula such as C17H17N2O3+, the last number is a number of atoms. Two digits such as 62 in C4H4O62-
@@ -37,7 +37,10 @@ namespace ChemFormatter
         static Regex ReIon { get; } = new Regex("(?:" + SingleChargeIons.Pattern + "|" + MolecularIon + @"|[\)\}\]A-Za-z0-9])(?<superscript>(?![2-7]?" + SignInBrackets + @")[2-7]?(?:\+|" + Utility.Minus + "))", RegexOptions.Compiled);
         static Regex ReTripleBond { get; } = new Regex(@"\#", RegexOptions.Compiled);
         const string DefaultItalicPrefixes = "syn|anti|meso|racemi|cis|trans|rel|l|d|dl|i|endo|exo|sec|tert|n|s|t|o|m|p|vic|gem|cisoid|transoid|r|t|c|ent|gache|erythro|threo";
-        static Regex ReItalicPrefix = new Regex(@"\b(?<prefix>" + DefaultItalicPrefixes + ")" + Utility.Hyphen, RegexOptions.Compiled);
+        // Both words of cis-trans are italic, although no hyphen follows the second. An en dash is also used between them.
+        static readonly string Pairs = string.Join("|", Pair("cis", "trans"), Pair("trans", "cis"), Pair("syn", "anti"), Pair("anti", "syn"), Pair("endo", "exo"), Pair("exo", "endo"));
+        static string Pair(string a, string b) => a + "(?=" + Utility.Range + b + @"\b)|(?<=\b" + a + Utility.Range + ")" + b + @"\b";
+        static Regex ReItalicPrefix = new Regex(@"\b(?<prefix>(?:" + DefaultItalicPrefixes + ")(?=" + Utility.Hyphen + ")|" + Pairs + ")", RegexOptions.Compiled);
         const string StereoPrefixes = "E|Z|EZ|ZE|R|S|RS|SR";
         static Regex ReStereoPrefix = new Regex(@"\b\d*(?<prefix>" + StereoPrefixes + @")\b", RegexOptions.Compiled);
         const string SmallPrefix = "D|L|DL";

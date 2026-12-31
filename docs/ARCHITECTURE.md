@@ -126,7 +126,7 @@ The task pane of the web add-in and the sidebar of the Google add-on warn about 
 
 `Utility.Normalize` replaces full-width letters and digits, and so on with their plain counterparts to simplify analysis. It always converts **one character to one character**, so positions found by analysis are valid in the original document. A conversion that changes the number of characters would shift the formatting to the wrong place.
 
-Minus signs and hyphens are kept apart. The minus sign (U+2212) is read only as a charge or a negative sign, and hyphens (U+2010, U+2011) and the en dash only as a hyphen or a range. The hyphen-minus (U+002D) on the keyboard is used for both, so it is read as either. In rules, use `Utility.Minus` or `Utility.Hyphen` (`MINUS` or `HYPHEN` in the web add-in) instead of `-`.
+Minus signs, hyphens, and dashes are kept apart. The minus sign (U+2212) is read only as a charge or a negative sign. Hyphens (U+2010, U+2011) are read as a hyphen, as in *t*-Bu, or a range. The en dash (U+2013) is read only as a range of numbers, because L–L and d–f are not prefixes. The exceptions are the pairs *cis*–*trans*, *syn*–*anti*, and *endo*–*exo*. The hyphen-minus (U+002D) on the keyboard is used for all of these, so it is read as any of them. In rules, use `Utility.Minus`, `Utility.Hyphen`, or `Utility.Range` (`MINUS`, `HYPHEN`, or `RANGE` in the web add-in) instead of `-`.
 
 Only "Style as characters" skips normalization, because it handles the Unicode characters themselves.
 

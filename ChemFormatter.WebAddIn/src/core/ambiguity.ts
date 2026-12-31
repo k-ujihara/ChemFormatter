@@ -19,7 +19,7 @@ const RE_ONE_DIGIT = new RegExp(
 const RE_HYDROCARBON = new RegExp(String.raw`(?<![A-Za-z0-9)\]}])C(?<c>\d*)H(?<h>[2-9][23])(?:\+|${MINUS})(?![A-Za-z0-9(])`, "gu");
 // A hyphen or a dash where a charge would be. In CH2–CH3 it is a bond.
 const RE_DASH = new RegExp(
-  String.raw`(?:(?<![A-Za-z0-9)\]}])(?:${PART}|\((?:${PART})+\)\d*)+|\[[^\[\]\s]+(?: [+\-\u2212\u2010] [^\[\]\s]+)*\]\d?)\u2010(?=[\s,.;:)\]]|$)`, "gu");
+  String.raw`(?:(?<![A-Za-z0-9)\]}])(?:${PART}|\((?:${PART})+\)\d*)+|\[[^\[\]\s]+(?: [+\-\u2212\u2010\u2013] [^\[\]\s]+)*\]\d?)[\u2010\u2013](?=[\s,.;:)\]]|$)`, "gu");
 /** Elements whose ions with one atom are common, such as S2-, so there is no need to ask. */
 const RE_COMMON = /^(?:S|Se|P|C|B|Si)\d[+\-]$/;
 

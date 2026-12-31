@@ -136,7 +136,23 @@ test("the last number of a molecular formula is a number of atoms", () => {
     assert.equal(render("ionFormula", text), expected);
 });
 
-test("minus signs are charges, dashes and hyphens join, and the hyphen-minus is both", () => {
+test("both words of pairs such as cis-trans are italic", () => {
+  const cases = {
+    "cis-trans isomers": "<i>cis</i>-<i>trans</i> isomers",
+    "cis\u2010trans isomers": "<i>cis</i>\u2010<i>trans</i> isomers",
+    "cis\u2013trans isomers": "<i>cis</i>\u2013<i>trans</i> isomers",
+    "trans-cis-isomer": "<i>trans</i>-<i>cis</i>-isomer",
+    "syn\u2013anti": "<i>syn</i>\u2013<i>anti</i>",
+    "endo-exo": "<i>endo</i>-<i>exo</i>",
+    "cis\u2212trans": "cis\u2212trans",
+    "cis\u2013anti": "cis\u2013anti",
+    "cis\u2013transition": "cis\u2013transition",
+  };
+  for (const [text, expected] of Object.entries(cases))
+    assert.equal(render("chemName", text), expected);
+});
+
+test("minus signs are charges, hyphens join, en dashes are ranges, and the hyphen-minus is all of them", () => {
   const cases: [FeatureName, string, string][] = [
     ["ionFormula", "NO3\u2212", "NO<sub>3</sub><sup>\u2212</sup>"],
     ["ionFormula", "SO42\u2212", "SO<sub>4</sub><sup>2\u2212</sup>"],
@@ -146,7 +162,11 @@ test("minus signs are charges, dashes and hyphens join, and the hyphen-minus is 
     ["ionFormula", "Cl\u2010", "Cl\u2010"],
     ["ionFormula", "R1\u20133", "R<sub>1\u20133</sub>"],
     ["chemName", "t\u2010butyl", "<i>t</i>\u2010butyl"],
-    ["chemName", "t\u2013butyl", "<i>t</i>\u2013butyl"],
+    ["chemName", "t\u2013butyl", "t\u2013butyl"],
+    ["chemName", "L\u2013L", "L\u2013L"],
+    ["chemName", "8 d\u2013f", "8 d\u2013f"],
+    ["chemFormula", "t\u2013BuOH", "t\u2013BuOH"],
+    ["citation", "J. Am. Chem. Soc. 2001, 123, 4567\u20134569.", "<i>J. Am. Chem. Soc.</i> <b>2001</b>, <i>123</i>, 4567\u20134569."],
     ["chemName", "t\u2212butyl", "t\u2212butyl"],
     ["opticalRotation", "[α]D20 \u221225.4 (c 1.2)", "[α]<sub>D</sub><sup>20</sup> \u221225.4 (<i>c</i> 1.2)"],
   ];
@@ -154,7 +174,7 @@ test("minus signs are charges, dashes and hyphens join, and the hyphen-minus is 
     assert.equal(render(feature, text), expected);
   assert.equal(formatWithUnicode("SO42\u2212", FEATURES.ionFormula).text, "SO₄²⁻");
   assert.equal(formatWithUnicode("R1\u20133", FEATURES.subDigits).text, "R₁₋₃");
-  assert.equal(normalize("-\u2212\u2010\u2011\u2013"), "-\u2212\u2010\u2010\u2010");
+  assert.equal(normalize("-\u2212\u2010\u2011\u2013"), "-\u2212\u2010\u2010\u2013");
 
   assert.equal(parseTextItem(normalize("7.12\u20137.17 (m, 2H)"))?.shift, "7.12-7.17");
   assert.equal(parseTextItem(normalize("\u22120.05 (s, 9H)"))?.shift, "-0.05");
