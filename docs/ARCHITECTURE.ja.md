@@ -52,7 +52,7 @@ flowchart TB
 
 | 場所 | 役割 |
 |---|---|
-| `ChemFormatter.Lib` | 解析、コマンドの定義、進捗と About のダイアログ (WPF)、アイコン、翻訳 |
+| `ChemFormatter.Lib` | 解析、コマンドの定義、進捗、設定、About のダイアログ (WPF)、アイコン、翻訳 |
 | `ChemFormatter.WordAddIn` など 3 つ | リボン、選択範囲の取得、コマンドの適用 |
 | `ChemFormatter.LibTests` | 共有ライブラリーの単体テスト |
 | `Installer/ChemFormatter.Msi` | MSI パッケージ (WiX) |
@@ -120,7 +120,7 @@ C17H17N2O3+ のように C と H で始まり非金属の元素で終わる分�
 
 角かっこの中で、すぐ後ろに文字か数字が続く符号は、電荷と解釈しません。[M-H]- では、最後の符号だけが上付きになります。
 
-Web アドインの作業ウィンドウと Google アドオンのサイドバーは、N3- のように別の読み方もありそうなイオンと、BF4– のように電荷の位置にあるダッシュについて警告します。規則は `src/core/ambiguity.ts` にあります。VSTO アドインにはありません。
+Web アドインの作業ウィンドウと Google アドオンのサイドバーは、N3- のように別の読み方もありそうなイオンと、BF4– のように電荷の位置にあるダッシュについて警告します。VSTO アドインは、設定のダイアログ (リボンの「設定...」) でオンにしている場合だけ、「イオン式」の実行後に同じ警告をダイアログで表示します。既定はオフです。規則は `src/core/ambiguity.ts` と `AmbiguousIon.cs` にあります。設定は `UserSettings` がレジストリの `HKEY_CURRENT_USER\Software\ChemFormatter` に保存するので、Word、Excel、PowerPoint で共通です。
 
 ### 正規化と文字の位置
 

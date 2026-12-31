@@ -150,6 +150,9 @@
   <data name="TextNMRSpec" xml:space="preserve">
     <value>NMR Spec</value>
   </data>
+  <data name="TextOK" xml:space="preserve">
+    <value>OK</value>
+  </data>
   <data name="TextOpticalRotation" xml:space="preserve">
     <value>Optical Rotation</value>
   </data>
@@ -165,10 +168,31 @@
   <data name="TextProgressLoading" xml:space="preserve">
     <value>Loading...</value>
   </data>
+  <data name="TextSettings" xml:space="preserve">
+    <value>Settings...</value>
+  </data>
+  <data name="TextSettingsShowWarnings" xml:space="preserve">
+    <value>Show a warning when an ion formula is ambiguous</value>
+  </data>
+  <data name="TextSettingsShowWarningsNote" xml:space="preserve">
+    <value>After Ion Formula, a dialog lists ions with another likely reading, such as N3-, and dashes where a charge would be, as in BF4–.</value>
+  </data>
+  <data name="TextSettingsTitle" xml:space="preserve">
+    <value>ChemFormatter Settings</value>
+  </data>
   <data name="TextStyleAsChar" xml:space="preserve">
     <value>Style as char</value>
   </data>
   <data name="TextSubDigitsChange" xml:space="preserve">
     <value>Sub. Digit Change</value>
+  </data>
+  <data name="TextWarningDash" xml:space="preserve">
+    <value>The "{1}" in {0} is a dash or a hyphen, so it was not read as a charge. If it is a charge, change it to a minus sign (−) or -.</value>
+  </data>
+  <data name="TextWarningIon" xml:space="preserve">
+    <value>{0} was read as {1}. It could also be {2}.</value>
+  </data>
+  <data name="TextWarningMore" xml:space="preserve">
+    <value>Ambiguous ions not shown: {0}.</value>
   </data>
 </root>

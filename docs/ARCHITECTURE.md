@@ -52,7 +52,7 @@ flowchart TB
 
 | Location | Role |
 |---|---|
-| `ChemFormatter.Lib` | Analysis, command definitions, progress and About dialogs (WPF), icons, translations |
+| `ChemFormatter.Lib` | Analysis, command definitions, progress, settings, and About dialogs (WPF), icons, translations |
 | `ChemFormatter.WordAddIn` and the other two add-ins | Ribbon, reading the selection, applying commands |
 | `ChemFormatter.LibTests` | Unit tests of the shared library |
 | `Installer/ChemFormatter.Msi` | MSI package (WiX) |
@@ -120,7 +120,7 @@ In a molecular formula that starts with C and H and ends with a nonmetal, such a
 
 In square brackets, a sign directly before a letter or a digit is not read as a charge, so only the last sign of [M-H]- becomes a superscript.
 
-The task pane of the web add-in and the sidebar of the Google add-on warn about ions with another likely reading, such as N3-, and about a dash where a charge would be, as in BF4–. The rules are in `src/core/ambiguity.ts`. The VSTO add-ins do not have this.
+The task pane of the web add-in and the sidebar of the Google add-on warn about ions with another likely reading, such as N3-, and about a dash where a charge would be, as in BF4–. The VSTO add-ins show the same warnings in a dialog after Ion Formula, only if the user turned this on in the settings dialog (Settings... on the ribbon). The default is off. The rules are in `src/core/ambiguity.ts` and `AmbiguousIon.cs`. `UserSettings` keeps the setting in the registry, under `HKEY_CURRENT_USER\Software\ChemFormatter`, so Word, Excel, and PowerPoint share it.
 
 ### Normalization and character positions
 

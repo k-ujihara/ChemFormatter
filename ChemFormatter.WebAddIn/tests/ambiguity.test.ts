@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { describe, featuresWithWarnings, findAmbiguousIons } from "../src/core/ambiguity.ts";
 import type { AmbiguousIon } from "../src/core/ambiguity.ts";
@@ -58,4 +59,16 @@ test("describes each different ion once, and not too many", () => {
   assert.equal(lines.length, 6);
   assert.equal(lines.at(-1), "Ambiguous ions not shown: 2.");
   assert.deepEqual(describe([], "en"), []);
+});
+
+test("the VSTO add-ins have the same texts", () => {
+  for (const [file, locale] of [["Resources.resx", "en"], ["Resources.ja.resx", "ja"]] as const) {
+    const resx = readFileSync(new URL(`../../ChemFormatter.Lib/Properties/${file}`, import.meta.url), "utf8");
+    const textOf = (name: string, ...values: string[]) =>
+      new RegExp(`<data name="${name}"[^>]*>\\s*<value>([^<]*)</value>`).exec(resx)![1]!.replace(/\{(\d)\}/g, (_, i) => values[Number(i)]!);
+    const describeAll = (text: string) => describe(findAmbiguousIons(text), locale);
+    assert.deepEqual(describeAll("N3-"), [textOf("TextWarningIon", "N3-", "N₃⁻", "N³⁻")]);
+    assert.deepEqual(describeAll("BF4\u2013"), [textOf("TextWarningDash", "BF4\u2013", "\u2013")]);
+    assert.equal(describeAll("N3- O2- O2+ VO2+ UO2+ XeF5+ TiO2+").at(-1), textOf("TextWarningMore", "2"));
+  }
 });

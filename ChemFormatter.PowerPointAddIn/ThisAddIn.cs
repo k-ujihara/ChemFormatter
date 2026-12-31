@@ -40,7 +40,9 @@ namespace ChemFormatter.PowerPointAddIn
 
         internal void ButtonIonFormular_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)
         {
-            Fire(IonFormulaQuery.MakeCommand);
+            var warnings = new IonFormulaWarnings();
+            Fire(warnings.MakeCommand);
+            warnings.Show();
         }
 
         internal void ButtonChemName_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)

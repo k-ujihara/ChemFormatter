@@ -68,12 +68,20 @@ namespace ChemFormatter
         public static string TextCitation => Resources.TextCitation;
         public static string TextNMRSpec => Resources.TextNMRSpec;
         public static string TextNMRFormat => Resources.TextNMRFormat;
+        public static string TextOK => Resources.TextOK;
         public static string TextOpticalRotation => Resources.TextOpticalRotation;
         public static string TextProgressCancel => Resources.TextProgressCancel;
         public static string TextProgressCancelling => Resources.TextProgressCancelling;
         public static string TextProgressFormatting => Resources.TextProgressFormatting;
         public static string TextProgressLoading => Resources.TextProgressLoading;
+        public static string TextSettings => Resources.TextSettings;
+        public static string TextSettingsShowWarnings => Resources.TextSettingsShowWarnings;
+        public static string TextSettingsShowWarningsNote => Resources.TextSettingsShowWarningsNote;
+        public static string TextSettingsTitle => Resources.TextSettingsTitle;
         public static string TextStyleAsChar => Resources.TextStyleAsChar;
+        public static string TextWarningDash => Resources.TextWarningDash;
+        public static string TextWarningIon => Resources.TextWarningIon;
+        public static string TextWarningMore => Resources.TextWarningMore;
 
         public static CultureInfo Culture
         {
