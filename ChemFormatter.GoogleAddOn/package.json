@@ -20,5 +20,8 @@
     "@types/google-apps-script": "^2.0.19",
     "esbuild": "^0.28.2",
     "typescript": "^7.1.2"
+  },
+  "overrides": {
+    "gaxios": "^7.3.1"
   }
 }
