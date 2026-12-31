@@ -116,6 +116,8 @@ The regular expressions used by the first four are in `CommandFactory`.
 
 In ion formulas, one digit before the sign is ambiguous: it is a charge in Fe3+, but a number of atoms in NO3-. It is read as a charge unless the ion is listed in `SingleChargeIons`. To register an ion, add it there and to `src/core/ions.ts` of the web add-in, in the same position. A test of the web add-in checks that the two lists are equal.
 
+In square brackets, a sign directly before a letter or a digit is not read as a charge, so only the last sign of [M-H]- becomes a superscript.
+
 ### Normalization and character positions
 
 `Utility.Normalize` replaces full-width letters and digits, en dashes, minus signs (U+2212), and so on with their plain counterparts to simplify analysis. It always converts **one character to one character**, so positions found by analysis are valid in the original document. A conversion that changes the number of characters would shift the formatting to the wrong place.

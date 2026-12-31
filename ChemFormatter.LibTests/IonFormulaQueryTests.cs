@@ -47,6 +47,24 @@ namespace ChemFormatter.Tests
             Assert.AreEqual(expected, Render(text));
         }
 
+        [TestMethod()]
+        [DataRow("[M-H]-", "[M-H]<sup>-</sup>")]
+        [DataRow("[M+H]+", "[M+H]<sup>+</sup>")]
+        [DataRow("[M + H]+", "[M + H]<sup>+</sup>")]
+        [DataRow("[2M+Na]+", "[2M+Na]<sup>+</sup>")]
+        [DataRow("[M+2H]2+", "[M+2H]<sup>2+</sup>")]
+        [DataRow("[M-tBu+H]+", "[M-tBu+H]<sup>+</sup>")]
+        [DataRow("[M+H-H2O]+", "[M+H-H<sub>2</sub>O]<sup>+</sup>")]
+        [DataRow("[Ir(tBu3-terpy)(CO)]+", "[Ir(tBu<sub>3</sub>-terpy)(CO)]<sup>+</sup>")]
+        [DataRow("[M-H]- and [M+Cl]-", "[M-H]<sup>-</sup> and [M+Cl]<sup>-</sup>")]
+        [DataRow("[Na+]", "[Na<sup>+</sup>]")]
+        [DataRow("[NH4+ Cl-]", "[NH<sub>4</sub><sup>+</sup> Cl<sup>-</sup>]")]
+        [DataRow("Na+ [BF4]-", "Na<sup>+</sup> [BF<sub>4</sub>]<sup>-</sup>")]
+        public void SignInBrackets(string text, string expected)
+        {
+            Assert.AreEqual(expected, Render(text));
+        }
+
         /// <summary>Later commands override earlier ones, as in the applications.</summary>
         static string Render(string text)
         {

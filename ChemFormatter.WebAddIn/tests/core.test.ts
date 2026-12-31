@@ -89,6 +89,26 @@ test("a digit before the sign is a number of atoms in listed ions, and a charge 
     assert.equal(render("ionFormula", text), expected);
 });
 
+test("a sign before a letter or a digit in square brackets is not a charge", () => {
+  const cases = {
+    "[M-H]-": "[M-H]<sup>-</sup>",
+    "[M+H]+": "[M+H]<sup>+</sup>",
+    "[M + H]+": "[M + H]<sup>+</sup>",
+    "[2M+Na]+": "[2M+Na]<sup>+</sup>",
+    "[M+2H]2+": "[M+2H]<sup>2+</sup>",
+    "[M-tBu+H]+": "[M-tBu+H]<sup>+</sup>",
+    "[M+H-H2O]+": "[M+H-H<sub>2</sub>O]<sup>+</sup>",
+    "[Ir(tBu3-terpy)(CO)]+": "[Ir(tBu<sub>3</sub>-terpy)(CO)]<sup>+</sup>",
+    "[M-H]- and [M+Cl]-": "[M-H]<sup>-</sup> and [M+Cl]<sup>-</sup>",
+    "[Na+]": "[Na<sup>+</sup>]",
+    "[NH4+ Cl-]": "[NH<sub>4</sub><sup>+</sup> Cl<sup>-</sup>]",
+    "Na+ [BF4]-": "Na<sup>+</sup> [BF<sub>4</sub>]<sup>-</sup>",
+    "[M\u2212H]\u2212": "[M\u2212H]<sup>\u2212</sup>",
+  };
+  for (const [text, expected] of Object.entries(cases))
+    assert.equal(render("ionFormula", text), expected);
+});
+
 test("the minus sign and the en dash are read as a hyphen, and stay in the document", () => {
   for (const minus of ["\u2212", "\u2013"]) {
     assert.equal(render("ionFormula", `NO3${minus}`), `NO<sub>3</sub><sup>${minus}</sup>`);

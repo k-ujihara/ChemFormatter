@@ -29,7 +29,9 @@ namespace ChemFormatter
     {
         static Regex ReRDigit = new Regex(@"[A-Za-z](?<subdigit>\d+(\-\d+)?)", RegexOptions.Compiled);
         static Regex ReSubscript { get; } = new Regex(@"[\)\}\]A-Za-z](?<subdigit>\d+(\-\d+)?)", RegexOptions.Compiled);
-        static Regex ReIon { get; } = new Regex("(?:" + SingleChargeIons.Pattern + @"|[\)\}\]A-Za-z0-9])(?<superscript>[2-7]?[\+\-])", RegexOptions.Compiled);
+        // In square brackets, a sign before a letter or a digit is not a charge, as in [M-H]-.
+        const string SignInBrackets = @"[\+\-][A-Za-z0-9][^\[\]]*\]";
+        static Regex ReIon { get; } = new Regex("(?:" + SingleChargeIons.Pattern + @"|[\)\}\]A-Za-z0-9])(?<superscript>(?![2-7]?" + SignInBrackets + @")[2-7]?[\+\-])", RegexOptions.Compiled);
         static Regex ReTripleBond { get; } = new Regex(@"\#", RegexOptions.Compiled);
         const string DefaultItalicPrefixes = "syn|anti|meso|racemi|cis|trans|rel|l|d|dl|i|endo|exo|sec|tert|n|s|t|o|m|p|vic|gem|cisoid|transoid|r|t|c|ent|gache|erythro|threo";
         static Regex ReItalicPrefix = new Regex(@"\b(?<prefix>" + DefaultItalicPrefixes + @")\-", RegexOptions.Compiled);
