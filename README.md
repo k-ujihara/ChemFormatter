@@ -91,7 +91,7 @@ Ca2+ + SO42- → CaSO4 ⇒ Ca<sup>2+</sup> + SO<sub>4</sub><sup>2-</sup> → CaS
 
 NH4+ + NO3- → NH4NO3 ⇒ NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</sup> → NH<sub>4</sub>NO<sub>3</sub>
 
-One digit before the sign is read as a charge, as in Fe<sup>3+</sup>, except in [listed ions](ChemFormatter.WebAddIn/src/core/ions.ts) such as NO<sub>3</sub><sup>-</sup>.
+One digit before the sign is read as a charge, as in Fe<sup>3+</sup>, except in [listed ions](ChemFormatter.WebAddIn/src/core/ions.ts) such as NO<sub>3</sub><sup>-</sup> and in molecular formulas such as C<sub>17</sub>H<sub>17</sub>N<sub>2</sub>O<sub>3</sub><sup>+</sup>.
 
 ### <img src="ChemFormatter.Lib/Resources/ChemName.png?raw=true" width="32" height="32" border="1" /> Set style as chemical name.
 

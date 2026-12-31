@@ -65,6 +65,32 @@ namespace ChemFormatter.Tests
             Assert.AreEqual(expected, Render(text));
         }
 
+        [TestMethod()]
+        [DataRow("C17H17N2O3+", "C<sub>17</sub>H<sub>17</sub>N<sub>2</sub>O<sub>3</sub><sup>+</sup>")]
+        [DataRow("C24H26ClNaNO7+", "C<sub>24</sub>H<sub>26</sub>ClNaNO<sub>7</sub><sup>+</sup>")]
+        [DataRow("C10H15+", "C<sub>10</sub>H<sub>15</sub><sup>+</sup>")]
+        [DataRow("C10H12+", "C<sub>10</sub>H<sub>12</sub><sup>+</sup>")]
+        [DataRow("C20H25O12-", "C<sub>20</sub>H<sub>25</sub>O<sub>12</sub><sup>-</sup>")]
+        [DataRow("CHO2-", "CHO<sub>2</sub><sup>-</sup>")]
+        [DataRow("C2H3O2-", "C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>-</sup>")]
+        [DataRow("C8H8Br2+", "C<sub>8</sub>H<sub>8</sub>Br<sub>2</sub><sup>+</sup>")]
+        [DataRow("C21H22N2O2Na+", "C<sub>21</sub>H<sub>22</sub>N<sub>2</sub>O<sub>2</sub>Na<sup>+</sup>")]
+        [DataRow("C4H4O62-", "C<sub>4</sub>H<sub>4</sub>O<sub>6</sub><sup>2-</sup>")]
+        [DataRow("C6H5O73-", "C<sub>6</sub>H<sub>5</sub>O<sub>7</sub><sup>3-</sup>")]
+        [DataRow("C10H12N2O82-", "C<sub>10</sub>H<sub>12</sub>N<sub>2</sub>O<sub>8</sub><sup>2-</sup>")]
+        [DataRow("C10H10Fe2+", "C<sub>10</sub>H<sub>10</sub>Fe<sup>2+</sup>")]
+        [DataRow("C30H24N6Ru2+", "C<sub>30</sub>H<sub>24</sub>N<sub>6</sub>Ru<sup>2+</sup>")]
+        [DataRow("Fe(C5H5)2+", "Fe(C<sub>5</sub>H<sub>5</sub>)<sup>2+</sup>")]
+        [DataRow("Co2+", "Co<sup>2+</sup>")]
+        [DataRow("Cd2+", "Cd<sup>2+</sup>")]
+        [DataRow("Cr3+", "Cr<sup>3+</sup>")]
+        [DataRow("Ce4+", "Ce<sup>4+</sup>")]
+        [DataRow("HRMS calcd for C17H17N2O3+ 297.1", "HRMS calcd for C<sub>17</sub>H<sub>17</sub>N<sub>2</sub>O<sub>3</sub><sup>+</sup> 297.1")]
+        public void MolecularIons(string text, string expected)
+        {
+            Assert.AreEqual(expected, Render(text));
+        }
+
         /// <summary>Later commands override earlier ones, as in the applications.</summary>
         static string Render(string text)
         {

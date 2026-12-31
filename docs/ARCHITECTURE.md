@@ -116,6 +116,8 @@ The regular expressions used by the first four are in `CommandFactory`.
 
 In ion formulas, one digit before the sign is ambiguous: it is a charge in Fe3+, but a number of atoms in NO3-. It is read as a charge unless the ion is listed in `SingleChargeIons`. To register an ion, add it there and to `src/core/ions.ts` of the web add-in, in the same position. A test of the web add-in checks that the two lists are equal.
 
+In a molecular formula that starts with C and H and ends with a nonmetal, such as C17H17N2O3+, the last number is a number of atoms. If it has two digits and could be a number of atoms and a charge, as in C4H4O62-, its last digit is read as a charge.
+
 In square brackets, a sign directly before a letter or a digit is not read as a charge, so only the last sign of [M-H]- becomes a superscript.
 
 ### Normalization and character positions

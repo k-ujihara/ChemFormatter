@@ -12,7 +12,10 @@ const RE_R_DIGIT = /[A-Za-z](?<x>\d+(-\d+)?)/dgu;
 const RE_SUBSCRIPT = /[)}\]A-Za-z](?<x>\d+(-\d+)?)/dgu;
 // In square brackets, a sign before a letter or a digit is not a charge, as in [M-H]-.
 const SIGN_IN_BRACKETS = String.raw`[+\-][A-Za-z0-9][^\[\]]*\]`;
-const RE_ION = new RegExp(String.raw`(?:${SINGLE_CHARGE_ION}|[)}\]A-Za-z0-9])(?<x>(?![2-7]?${SIGN_IN_BRACKETS})[2-7]?[+\-])`, "dgu");
+// In a molecular formula such as C17H17N2O3+, the last number is a number of atoms. Two digits such as 62 in C4H4O62-
+// are left to the rule for charges, and so are metals, as in C10H10Fe2+.
+const MOLECULAR_ION = String.raw`(?<![A-Za-z0-9)\]}])C\d*H\d*(?:[A-Z][a-z]?\d*)*(?<=(?:[HBCNOFPSI]|Si|Cl|Br|Se)(?:[2-9]|1\d|[2-9][4-7]))(?=[+\-])`;
+const RE_ION = new RegExp(String.raw`(?:${SINGLE_CHARGE_ION}|${MOLECULAR_ION}|[)}\]A-Za-z0-9])(?<x>(?![2-7]?${SIGN_IN_BRACKETS})[2-7]?[+\-])`, "dgu");
 const RE_ITALIC_PREFIX = new RegExp(`${B}(?<x>${ITALIC_PREFIXES})-`, "dgu");
 const RE_STEREO = new RegExp(`${B}\\d*(?<x>E|Z|EZ|ZE|R|S|RS|SR)${B}`, "dgu");
 const RE_SMALL_CAPS = new RegExp(`${B}(?<x>D|L|DL)-`, "dgu");
