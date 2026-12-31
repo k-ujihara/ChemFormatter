@@ -78,9 +78,7 @@ test("style as characters and back", () => {
   assert.equal(String(range), "SO<sub>4</sub><sup>2-</sup>");
 });
 
-test("small capitals are made smaller", () => {
-  const range = text("L-Ala", 20);
-  install({ type: "PAGE_ELEMENT", elements: [shape(range)] });
-  format(FEATURES.chemName);
-  assert.deepEqual(range.chars.slice(0, 2).map(c => c.size), [16, 20]);
+test("small capitals become Unicode characters, and can be changed back", () => {
+  assert.deepEqual(inShape("L-Ala", "chemName"), ["done", "ʟ-Ala"]);
+  assert.deepEqual(inShape("ʟ-Ala", "styleAsChar"), ["done", "L-Ala"]);
 });

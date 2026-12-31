@@ -13,7 +13,7 @@ A version of ChemFormatter built with Office.js. Unlike the VSTO add-ins, it is 
 |---|---|
 | Word | All features. "Small capitals" need WordApiDesktop 1.3; elsewhere the letter is made smaller. |
 | PowerPoint | The same features. Requires PowerPointApi 1.8. |
-| Excel | Subscripts and superscripts become **Unicode characters**, such as `CH₃OH`, because Office.js cannot format a part of a cell. Italic, bold, and small letters are not applied in cells. A [message](#messages) says so. There is no "Style as char" button. |
+| Excel | Subscripts, superscripts, and small capitals become **Unicode characters**, such as `CH₃OH` and `ʟ-Ala`, because Office.js cannot format a part of a cell. Italic and bold are not applied in cells. A [message](#messages) says so. There is no "Style as char" button. |
 | Excel charts | Chart titles are not supported. |
 | NMR (Word) | A table converted to text continues the paragraph above only when the selection starts in that paragraph. |
 

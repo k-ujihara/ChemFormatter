@@ -160,6 +160,11 @@ namespace ChemFormatter.PowerPointAddIn
                                         chars.Font.Superscript = Office.MsoTriState.msoTrue;
                                         chars.Text = new string(new char[] { newChar });
                                     }
+                                    else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(oldChar, out char capital))
+                                    {
+                                        chars.Font.Size = chars.Font.Size * 0.8f;
+                                        chars.Text = capital.ToString();
+                                    }
                                 });
                                 break;
                         }

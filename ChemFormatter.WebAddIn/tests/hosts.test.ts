@@ -63,6 +63,29 @@ test("Word: small capitals, or a smaller size without the API", async () => {
   assert.equal(web.chars[0]!.font.size, 8);
 });
 
+test("Word: small capitals as characters and back", async () => {
+  const doc = new FakeWord("L-Ala");
+  doc.install(["WordApiDesktop"]);
+  await word.format(FEATURES.chemName);
+  await word.format(FEATURES.styleAsChar);
+  assert.equal(doc.toString(), "ʟ-Ala");
+  await word.format(FEATURES.styleAsChar);
+  assert.equal(doc.toString(), "<small>l</small>-Ala");
+
+  // A capital in small capitals looks like a normal capital.
+  const capital = new FakeWord("L");
+  capital.install(["WordApiDesktop"]);
+  capital.chars[0]!.font.smallCaps = true;
+  await word.format(FEATURES.styleAsChar);
+  assert.equal(capital.toString(), "<small>L</small>");
+
+  const web = new FakeWord("ʟ-Ala");
+  web.install();
+  await word.format(FEATURES.styleAsChar);
+  assert.equal(web.toString(), "L-Ala");
+  assert.equal(web.chars[0]!.font.size, 8);
+});
+
 test("Word: NMR to a table and back keeps comments and surrounding text", async () => {
   const doc = new FakeWord("NMR δ 1.4 (1H, s), 1.9 (3H, d, J = 7.3 Hz, CH3). End");
   doc.install();

@@ -103,7 +103,7 @@ tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
 
 (2E,4Z)-hexa-2,4-diene ⇒ (2<i>E</i>,4<i>Z</i>)-hexa-2,4-diene
 
-L-phenylalanine ⇒ <small>L</small>-phenylalanine
+L-phenylalanine ⇒ <small>L</small>-phenylalanine (Excel と Google のアプリでは、Unicode の文字を使って ʟ-phenylalanine)
 
 acetone O-ethyl S-methyl monothioketal ⇒ acetone <i>O</i>-ethyl <i>S</i>-methyl monothioketal
 
@@ -160,6 +160,10 @@ Excel のセル参照のように、書式情報が失われる場所で役立�
 <sup>13</sup>CHCl<sub>3</sub> ⇔ ¹³CHCl₃
 
 CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
+
+Word では、小型大文字も変換します。ほかのアプリでは小型大文字の書式を使わないので、Unicode の文字は通常の大文字に戻ります。PowerPoint では、戻した文字を小さくします。
+
+<small>L</small>-phenylalanine ⇔ ʟ-phenylalanine
 
 
 ### <img src="ChemFormatter.Lib/Resources/NMRSpectrum.png?raw=true" width="32" height="32" border="1" /> NMR書式設定: タブ区切りの表から NMR スペクトルの記述を作る

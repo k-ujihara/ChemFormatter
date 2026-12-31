@@ -58,7 +58,12 @@ export async function format(analyze: Analyzer): Promise<void> {
         }
         case "unstyleByChar": {
           const plain = unstyle(text);
-          setScript(font, plain.script);
+          if (plain.smallCaps) {
+            if (font.size)
+              font.size *= 0.8;
+          } else {
+            setScript(font, plain.script);
+          }
           range.text = plain.char;
           break;
         }

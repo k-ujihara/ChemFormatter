@@ -1,16 +1,16 @@
 import type { Analyzer, Command, Script } from "./commands.ts";
 import { nextScript } from "./commands.ts";
 import { normalize, toHyphenMinus } from "./normalize.ts";
-import { style, unstyle } from "./scripts.ts";
+import { style, toSmallCapitals, unstyle } from "./scripts.ts";
 
 export interface UnicodeResult {
   text: string;
-  /** Commands that characters cannot express: italic, bold, small capitals, and missing characters. */
+  /** Commands that characters cannot express: italic, bold, and missing characters. */
   rest: Command[];
 }
 
 /**
- * Formats with Unicode subscript and superscript characters instead of fonts, for Excel cells, where
+ * Formats with Unicode subscripts, superscripts, and small capitals instead of fonts, for Excel cells, where
  * add-ins cannot format a part of the text. The result has the same length as the original.
  */
 export function formatWithUnicode(original: string, analyze: Analyzer): UnicodeResult {
@@ -26,6 +26,10 @@ export function formatWithUnicode(original: string, analyze: Analyzer): UnicodeR
       case "replace":
         for (let i = command.start; i < end; i++)
           chars[i] = command.text[i - command.start]!;
+        continue;
+      case "smallCaps":
+        for (let i = command.start; i < end; i++)
+          chars[i] = toSmallCapitals(plain[i]!.char);
         continue;
       case "subscript":
       case "superscript":

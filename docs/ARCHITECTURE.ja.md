@@ -109,7 +109,7 @@ sequenceDiagram
 | 化合物名 | `ChemNameQuery` | 接頭辞、立体表示、元素記号の斜体、D/L の小型大文字 |
 | 文献 | `JournalReferenceQuery` | 誌名の斜体、年や巻の太字・斜体 (ACS、Nature、IEEE の各形式) |
 | 旋光度 | `AlphaDQuery` | `a` から `α` への置換、下付き、上付き、斜体 |
-| 文字への変換 | `StyleByCharQuery` | 上付き・下付きの書式と Unicode 文字の相互変換 |
+| 文字への変換 | `StyleByCharQuery` | 上付き、下付き、小型大文字の書式と Unicode 文字の相互変換 |
 | NMR | `NMRSpectrumQuery` | タブ区切りの表と文章形式の相互変換 |
 
 最初の 4 つが使う正規表現は、`CommandFactory` にまとめています。
@@ -187,7 +187,7 @@ classDiagram
 | 適用クラス | `WordApplyer` | `Applyer` | `Applyer` |
 | 操作の対象 | `Selection` | セルまたは図形の `Characters` | `TextRange.Characters` |
 | 対応する選択 | 文字列、表の列、図形 | セル、図形、グラフのタイトル | 文字列 |
-| 小型大文字 | `SmallCaps` を設定して小文字に変換 | 文字サイズを 0.8 倍 | 文字サイズを 0.8 倍 |
+| 小型大文字 | `SmallCaps` を設定して小文字に変換 | ʟ のような Unicode 文字 | 文字サイズを 0.8 倍 |
 | 進捗ダイアログ | あり (NMR を除く) | あり | なし |
 | NMR | 対応 | 非対応 | 非対応 |
 
@@ -298,7 +298,7 @@ C# のテスト (`ChemFormatter.LibTests`) と TypeScript のテスト (`ChemFor
 ### 適用の違い
 
 - **Word**: Office.js では、文字の位置を番号で指定できません。`word-text.ts` は文字を検索し、同じ順番で現れたものを使います。出現回数が合わないときは、書式を付けずに中止します。解析は段落ごとに行います。
-- **Excel**: Office.js では、セル内の一部だけに書式を付けられません。`src/core/unicode.ts` が、下付きと上付きを Unicode の文字に置き換えます。セルでは斜体と太字を設定しません。
+- **Excel**: Office.js では、セル内の一部だけに書式を付けられません。`src/core/unicode.ts` が、下付き、上付き、小型大文字を Unicode の文字に置き換えます。セルでは斜体と太字を設定しません。
 - **PowerPoint**: VSTO アドインと同じく、`getSubstring` で位置を指定します。
 - **NMR**: `src/core/nmr.ts` は、編集操作のコマンドの列ではなく、変換後の文字列と、書式ごとコピーする部分の位置を返します。
 - **メッセージ**: リボンのボタンで書式を設定できなかったとき、作業ウィンドウの設定をオンにしている場合だけ、理由をダイアログで表示します。初期値はオフです。`src/settings.ts` が、作業ウィンドウとリボンのボタンのページで共有する `localStorage` に設定を保存します。

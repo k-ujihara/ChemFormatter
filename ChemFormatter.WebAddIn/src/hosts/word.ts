@@ -3,7 +3,7 @@ import { nextScript } from "../core/commands.ts";
 import { DEFAULT_NMR_FORMAT, convertNmr, nmrFormatFromLabel } from "../core/nmr.ts";
 import type { NmrFormat } from "../core/nmr.ts";
 import { normalize } from "../core/normalize.ts";
-import { style, unstyle } from "../core/scripts.ts";
+import { style, toSmallCapitals, unstyle } from "../core/scripts.ts";
 import { UserMessage } from "../errors.ts";
 import { getPieces, locate } from "./word-text.ts";
 
@@ -25,10 +25,21 @@ export async function format(analyze: Analyzer): Promise<void> {
 
     // All ranges are taken before anything is changed.
     const ranges = await locate(context, selection, commands);
-    ranges.forEach(range => range.load("text,font/subscript,font/superscript,font/size"));
+    const hasSmallCaps = Office.context.requirements.isSetSupported("WordApiDesktop", "1.3");
+    ranges.forEach(range => range.load(`text,font/subscript,font/superscript,font/size${hasSmallCaps ? ",font/smallCaps" : ""}`));
     await context.sync();
 
-    const hasSmallCaps = Office.context.requirements.isSetSupported("WordApiDesktop", "1.3");
+    const setSmallCaps = (range: Word.Range, text: string) => {
+      if (hasSmallCaps) {
+        range.font.smallCaps = true;
+        range.insertText(text.toLowerCase(), "Replace");
+      } else {
+        if (range.font.size)
+          range.font.size *= 0.8;
+        if (text !== range.text)
+          range.insertText(text, "Replace");
+      }
+    };
     commands.forEach((command, i) => {
       const range = ranges[i]!;
       const { font, text } = range;
@@ -41,12 +52,7 @@ export async function format(analyze: Analyzer): Promise<void> {
           font.bold = true;
           break;
         case "smallCaps":
-          if (hasSmallCaps) {
-            font.smallCaps = true;
-            range.insertText(text.toLowerCase(), "Replace");
-          } else if (font.size) {
-            font.size *= 0.8;
-          }
+          setSmallCaps(range, text);
           break;
         case "subscript":
         case "superscript":
@@ -63,11 +69,19 @@ export async function format(analyze: Analyzer): Promise<void> {
           if (char !== undefined) {
             setScript(font, "normal");
             range.insertText(char, "Replace");
+          } else if (script === "normal" && hasSmallCaps && font.smallCaps && toSmallCapitals(text) !== text && text === text.toLowerCase()) {
+            // A capital looks like a normal capital also in small capitals, so only lowercase letters are converted.
+            font.smallCaps = false;
+            range.insertText(toSmallCapitals(text), "Replace");
           }
           break;
         }
         case "unstyleByChar": {
           const plain = unstyle(text);
+          if (plain.smallCaps) {
+            setSmallCaps(range, plain.char);
+            break;
+          }
           setScript(font, plain.script);
           range.insertText(plain.char, "Replace");
           break;

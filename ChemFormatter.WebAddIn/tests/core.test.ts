@@ -8,6 +8,7 @@ import { NMR_FORMATS, convertNmr, parseTableLine, parseTextItem, splitItems } fr
 import type { NmrFormat, Peak } from "../src/core/nmr.ts";
 import { normalize } from "../src/core/normalize.ts";
 import { ION_LISTS } from "../src/core/ions.ts";
+import { TO_SMALL_CAPITAL, toSmallCapitals } from "../src/core/scripts.ts";
 import { formatWithUnicode } from "../src/core/unicode.ts";
 
 const TAGS: Partial<Record<Command["kind"], string>> = { italic: "i", bold: "b", smallCaps: "small", subscript: "sub", superscript: "sup" };
@@ -265,11 +266,21 @@ test("formatting with Unicode characters", () => {
   assert.equal(f("subDigits", "R1-3"), "R₁₋₃");
   assert.equal(f("subDigits", "R₁₋₃"), "R¹⁻³");
   assert.equal(f("subDigits", "R¹⁻³"), "R1-3");
+  assert.equal(f("chemName", "DL-Ala"), "ᴅʟ-Ala");
+  assert.equal(f("chemName", "ᴅ-gluco-hexose"), "ᴅ-gluco-hexose");
   assert.deepEqual(formatWithUnicode("t-BuOH", FEATURES.chemFormula).rest, [{ kind: "italic", start: 0, length: 1 }]);
   // There is no subscript D.
   const rotation = formatWithUnicode("[a]D20 +25.5", FEATURES.opticalRotation);
   assert.equal(rotation.text, "[α]D²⁰ +25.5");
   assert.equal(rotation.rest.length, 1);
+});
+
+test("the VSTO add-ins have the same small capitals", () => {
+  const code = readFileSync(new URL("../../ChemFormatter.Lib/StyleByCharQuery.cs", import.meta.url), "utf8");
+  const [, capitals, small] = /const string Capitals = "([^"]*)";\s*const string SmallCapitals = "([^"]*)";/.exec(code)!;
+  assert.equal(capitals, [...TO_SMALL_CAPITAL.keys()].join(""));
+  assert.equal(small, [...TO_SMALL_CAPITAL.values()].join(""));
+  assert.equal(toSmallCapitals("lxFq"), "ʟxꜰꞯ");
 });
 
 test("splitItems", () => {

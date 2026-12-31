@@ -4,14 +4,11 @@ import { formatWithUnicode } from "../../ChemFormatter.WebAddIn/src/core/unicode
 type Range = GoogleAppsScript.Spreadsheet.Range;
 type RichText = GoogleAppsScript.Spreadsheet.RichTextValue;
 
-/** The font size of new spreadsheets, for text whose size cannot be read. */
-const DEFAULT_FONT_SIZE = 10;
-
 interface Cell { range: Range; row: number; column: number; richText: RichText; content: string }
 
 /**
- * Formats the text in the selected cells. Apps Script cannot make a part of a cell subscript or
- * superscript, so those become Unicode characters. Italic, bold, and font size are applied.
+ * Formats the text in the selected cells. Apps Script cannot make a part of a cell subscript,
+ * superscript, or small capitals, so those become Unicode characters. Italic and bold are applied.
  */
 export function format(analyze: Analyzer): "done" | "noCells" | "nothingFound" | "missingCharacters" {
   const cells = selectedCells();
@@ -32,7 +29,7 @@ export function format(analyze: Analyzer): "done" | "noCells" | "nothingFound" |
   return changes.length > 0 ? "done" : "nothingFound";
 }
 
-const isStyle = ({ kind }: Command) => kind === "italic" || kind === "bold" || kind === "smallCaps";
+const isStyle = ({ kind }: Command) => kind === "italic" || kind === "bold";
 
 /** Numbers, dates, and formulas are left alone. */
 function selectedCells(): Cell[] {
@@ -66,7 +63,7 @@ function selectedCells(): Cell[] {
   return cells;
 }
 
-function build({ range, row, column, richText, content }: Cell, text: string, styles: Command[]): RichText {
+function build({ richText, content }: Cell, text: string, styles: Command[]): RichText {
   const builder = richText.copy();
   if (text !== content) {
     // This clears the formatting, which is put back. The new text has the same length.
@@ -87,14 +84,8 @@ function build({ range, row, column, richText, content }: Cell, text: string, st
     const style = SpreadsheetApp.newTextStyle();
     if (kind === "italic")
       style.setItalic(true);
-    else if (kind === "bold")
+    else
       style.setBold(true);
-    else {
-      // There are no small capitals. The same as in PowerPoint, but the size has to be an integer.
-      const size = richText.getTextStyle(start, start + length).getFontSize()
-        ?? range.getCell(row + 1, column + 1).getFontSize() ?? DEFAULT_FONT_SIZE;
-      style.setFontSize(Math.max(1, Math.round(size * 0.8)));
-    }
     builder.setTextStyle(start, start + length, style.build());
   }
   return builder.build();

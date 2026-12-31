@@ -83,14 +83,8 @@ namespace ChemFormatter.ExcelAddIn
                             SelectAndAction(save.Start, cmd, (chars) => chars.Font.Bold = true);
                             break;
                         case SmallCapitalCommand cmd:
-                            try
-                            {
-                                double size = Range.Font.Size;
-                                SelectAndAction(save.Start, cmd, (chars) => chars.Font.Size = size * 0.8);
-                            }
-                            catch (Exception)
-                            {
-                            }
+                            // Excel has no small capitals, so Unicode characters are used.
+                            SelectAndAction(save.Start, cmd, (chars) => chars.Text = StyleByCharQuery.ToSmallCapitals((string)chars.Text));
                             break;
                         case SubscriptCommand cmd:
                             SelectAndAction(save.Start, cmd, (chars) => chars.Font.Subscript = true);
@@ -174,6 +168,10 @@ namespace ChemFormatter.ExcelAddIn
                                     char newChar = StyleByCharQuery.SuperscriptRevTable[oldChar];
                                     chars.Font.Superscript = true;
                                     chars.Text = new string(new char[] { newChar });
+                                }
+                                else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(oldChar, out char capital))
+                                {
+                                    chars.Text = capital.ToString();
                                 }
                             });
                             break;

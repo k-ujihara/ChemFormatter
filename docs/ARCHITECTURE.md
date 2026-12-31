@@ -109,7 +109,7 @@ Most analysis classes have a static `MakeCommand(string)`, which makes commands 
 | Chemical name | `ChemNameQuery` | Italic prefixes, stereodescriptors, and element symbols; D/L in small capitals |
 | Journal reference | `JournalReferenceQuery` | Italic journal names, bold or italic years and volumes (ACS, Nature, and IEEE styles) |
 | Optical rotation | `AlphaDQuery` | `a` to `α`, subscript, superscript, italic |
-| Style as characters | `StyleByCharQuery` | Converts between subscript/superscript formatting and Unicode characters |
+| Style as characters | `StyleByCharQuery` | Converts between subscript, superscript, and small capital formatting and Unicode characters |
 | NMR | `NMRSpectrumQuery` | Converts between a tab-separated table and running text |
 
 The regular expressions used by the first four are in `CommandFactory`.
@@ -187,7 +187,7 @@ The results of `ChangeScriptCommand` and `StyleByCharCommand` depend on the curr
 | Applying class | `WordApplyer` | `Applyer` | `Applyer` |
 | Operates on | `Selection` | `Characters` of a cell or shape | `TextRange.Characters` |
 | Selections handled | Text, table columns, shapes | Cells, shapes, chart titles | Text |
-| Small capitals | Sets `SmallCaps` and converts to lowercase | Font size × 0.8 | Font size × 0.8 |
+| Small capitals | Sets `SmallCaps` and converts to lowercase | Unicode characters such as ʟ | Font size × 0.8 |
 | Progress dialog | Yes (except NMR) | Yes | No |
 | NMR | Supported | Not supported | Not supported |
 
@@ -298,7 +298,7 @@ When you change a rule, add a line to one of these files first, and then change 
 ### Differences in application
 
 - **Word**: Office.js cannot address text by position. `word-text.ts` searches for a character and takes the occurrence with the same number. If the numbers of occurrences do not match, it stops without formatting. Each paragraph is analyzed separately.
-- **Excel**: Office.js cannot format a part of a cell. `src/core/unicode.ts` replaces subscripts and superscripts with Unicode characters. Italic and bold are not applied in cells.
+- **Excel**: Office.js cannot format a part of a cell. `src/core/unicode.ts` replaces subscripts, superscripts, and small capitals with Unicode characters. Italic and bold are not applied in cells.
 - **PowerPoint**: `getSubstring` addresses text by position, as in the VSTO add-in.
 - **NMR**: instead of a list of editing commands, `src/core/nmr.ts` returns the converted text and the positions of the parts to copy with their formatting.
 - **Messages**: when a ribbon button cannot format the text, it shows the reason in a dialog only if the user turned this on in the task pane. The default is off. `src/settings.ts` saves the setting in `localStorage`, which the task pane and the page of the ribbon buttons share.

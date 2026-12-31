@@ -132,6 +132,18 @@ namespace ChemFormatter
         public static Dictionary<char, char> SubscriptRevTable { get; } = MakeRev(SubscriptConversionTable);
         public static Dictionary<char, char> SuperscriptRevTable { get; } = MakeRev(SuperscriptConversionTable);
 
+        // Unicode has no small capital X.
+        const string Capitals = "ABCDEFGHIJKLMNOPQRSTUVWYZ";
+        const string SmallCapitals = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡʏᴢ";
+
+        /// <summary>From a capital to a small capital, such as L to ʟ.</summary>
+        public static Dictionary<char, char> SmallCapitalConversionTable { get; } = Capitals.Zip(SmallCapitals, (c, small) => new { c, small }).ToDictionary(n => n.c, n => n.small);
+        public static Dictionary<char, char> SmallCapitalRevTable { get; } = MakeRev(SmallCapitalConversionTable);
+
+        /// <summary>Letters without a small capital stay as they are.</summary>
+        public static string ToSmallCapitals(string text)
+            => new string(text.Select(c => SmallCapitalConversionTable.TryGetValue(char.ToUpperInvariant(c), out char small) ? small : c).ToArray());
+
         private static Dictionary<char, char> MakeRev(Dictionary<char, char> map)
         {
             var newMap = new Dictionary<char, char>();
@@ -140,8 +152,8 @@ namespace ChemFormatter
             return newMap;
         }
 
-        public static SortedSet<char> StylableChars = MakeChars(SubscriptConversionTable.Keys, SuperscriptConversionTable.Keys);
-        public static SortedSet<char> StyledChars = MakeChars(SubscriptConversionTable.Values, SuperscriptConversionTable.Values);
+        public static SortedSet<char> StylableChars = MakeChars(SubscriptConversionTable.Keys, SuperscriptConversionTable.Keys, Capitals, Capitals.ToLowerInvariant());
+        public static SortedSet<char> StyledChars = MakeChars(SubscriptConversionTable.Values, SuperscriptConversionTable.Values, SmallCapitals);
 
         static Regex ReStylableChars = new Regex(MakeRep(StylableChars), RegexOptions.Compiled);
         static Regex ReStyledChars = new Regex(MakeRep(StyledChars), RegexOptions.Compiled);

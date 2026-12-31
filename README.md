@@ -103,7 +103,7 @@ tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
 
 (2E,4Z)-hexa-2,4-diene ⇒ (2<i>E</i>,4<i>Z</i>)-hexa-2,4-diene
 
-L-phenylalanine ⇒ <small>L</small>-phenylalanine
+L-phenylalanine ⇒ <small>L</small>-phenylalanine (ʟ-phenylalanine with a Unicode character in Excel and the Google applications)
 
 acetone O-ethyl S-methyl monothioketal ⇒ acetone <i>O</i>-ethyl <i>S</i>-methyl monothioketal
 
@@ -160,6 +160,10 @@ It is useful for formatting places that loses format information like cell refer
 <sup>13</sup>CHCl<sub>3</sub> ⇔ ¹³CHCl₃
 
 CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
+
+In Word, it also converts small capitals. The other applications have no small capitals, so there the Unicode characters become normal capitals, which are made smaller in PowerPoint.
+
+<small>L</small>-phenylalanine ⇔ ʟ-phenylalanine
 
 
 ### <img src="ChemFormatter.Lib/Resources/NMRSpectrum.png?raw=true" width="32" height="32" border="1" /> Format NMR spectrum specification from tab separated table.

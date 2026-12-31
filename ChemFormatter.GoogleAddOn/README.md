@@ -60,7 +60,7 @@ The script for Google Sheets is separate, and is built in `dist-sheets`. Follow 
 Google Sheets does not let scripts make a part of a cell subscript or superscript, so the result is different from that in Google Docs:
 
 - Subscripts and superscripts become Unicode characters, such as `CH₃OH`, as in the web add-in for Excel. Characters that have no such form, such as the subscript D of `[α]D`, stay as they are, and a message says so.
-- Italic and bold are applied as formatting. Small capitals are made by reducing the font size to 80%, rounded to an integer.
+- Italic and bold are applied as formatting. Small capitals become Unicode characters, such as `ʟ-Ala`.
 - The whole text of each selected cell is formatted. Numbers, dates, and formulas are left alone.
 - "Style as char" and the NMR commands are not available.
 
@@ -84,7 +84,7 @@ What to check in the actual Google Sheets:
 The script for Google Slides is built in `dist-slides`. Follow the steps in [Try it](#try-it) with a presentation and the files in `dist-slides`.
 
 - Select text, table cells, or shapes. The whole text of selected cells and shapes is formatted, including tables and groups. When only slides are selected, nothing is formatted.
-- Subscripts, superscripts, italic, and bold are applied as formatting. Small capitals are made by reducing the font size to 80%, as in PowerPoint.
+- Subscripts, superscripts, italic, and bold are applied as formatting. Small capitals become Unicode characters, such as `ʟ-Ala`.
 - The NMR commands are not available, as in PowerPoint.
 
 To send the files with clasp, create `.clasp-slides.json` in the same way as for Google Sheets, with `dist-slides` as `rootDir`, and run `npm run push:slides`.
@@ -93,7 +93,7 @@ What to check in the actual Google Slides:
 
 - `checkRuntime` succeeds, and the commands are in the Extensions menu.
 - `HC#CCH2OH`: the `≡` keeps the font, size, and color of the `#`, and only the 2 becomes subscript.
-- `L-phenylalanine`: the L becomes smaller, also in a title.
+- `L-phenylalanine`: the L becomes the character `ʟ`, and "Style as char" changes it back.
 - In a shape whose text shrinks to fit, the size of the other text does not change.
 - The selection remains after formatting, and when a button in the sidebar is clicked.
 - Selected text, table cells including merged ones, a group, and speaker notes.
@@ -105,7 +105,7 @@ What to check in the actual Google Slides:
 - The selection remains after formatting, and when a button in the sidebar is clicked.
 - How many times Undo has to be used to restore the text.
 - `HC#CCH2OH`: the `≡` keeps the font, size, and color of the `#`.
-- `L-phenylalanine`: the L becomes smaller, also in headings. A fractional size such as 8.8 may be rounded.
+- `L-phenylalanine`: the L becomes the character `ʟ`, also in headings, and "Style as char" changes it back.
 - Style as char: the time for a long paragraph, because each character is handled separately.
 - NMR Spec: `1.45 (1H, s), 1.55 (3H, d, J = 1.3 Hz, CH3)` becomes a table with a paragraph for each peak, and clicking again restores it. Also try it at the end of a document, in a list, and with a subscript in the comment.
 - NMR Format: the selected format is still selected after the document and the sidebar are opened again.
@@ -113,7 +113,7 @@ What to check in the actual Google Slides:
 
 ## Differences of Google Docs from the other versions
 
-- Small capitals are made by reducing the font size to 80%, as in PowerPoint, because Apps Script has no small capitals. Each run makes them smaller again.
+- Small capitals become Unicode characters, because Apps Script cannot set small capitals. A search for `L-Ala` may not find `ʟ-Ala`.
 - Text is analyzed separately on each side of an image in a paragraph.
 - NMR data is converted only in paragraphs that contain nothing but text. When a table at the end of a document is converted, an empty paragraph remains, because Google Docs does not allow the last one to be removed.
 - The NMR format is saved in the document for this script only. The Word add-ins do not read it, and the menu does not show which format is selected. The sidebar does.

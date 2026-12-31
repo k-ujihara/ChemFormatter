@@ -2,7 +2,7 @@ import type { Analyzer, Command } from "./commands.ts";
 import { endsWithAtoms } from "./ions.ts";
 import { HYPHEN, MINUS, RANGE } from "./normalize.ts";
 import { B, W, group } from "./regex.ts";
-import { FROM_SUBSCRIPT, FROM_SUPERSCRIPT, TO_SUBSCRIPT, TO_SUPERSCRIPT } from "./scripts.ts";
+import { FROM_SMALL_CAPITAL, FROM_SUBSCRIPT, FROM_SUPERSCRIPT, TO_SMALL_CAPITAL, TO_SUBSCRIPT, TO_SUPERSCRIPT } from "./scripts.ts";
 
 type SimpleKind = Exclude<Command["kind"], "replace">;
 
@@ -146,8 +146,8 @@ export const analyzeJournalReference: Analyzer = text => {
 /** Must be given the text as it is, not normalized. */
 export const analyzeStyleByChar: Analyzer = text => {
   const chars = text.split("");
-  const isStyled = (c: string) => FROM_SUBSCRIPT.has(c) || FROM_SUPERSCRIPT.has(c);
-  const isStylable = (c: string) => TO_SUBSCRIPT.has(c) || TO_SUPERSCRIPT.has(c);
+  const isStyled = (c: string) => FROM_SUBSCRIPT.has(c) || FROM_SUPERSCRIPT.has(c) || FROM_SMALL_CAPITAL.has(c);
+  const isStylable = (c: string) => TO_SUBSCRIPT.has(c) || TO_SUPERSCRIPT.has(c) || TO_SMALL_CAPITAL.has(c.toUpperCase());
   const unstyle = chars.some(isStyled);
   const target = unstyle ? isStyled : isStylable;
   return chars.flatMap((c, start): Command[] =>

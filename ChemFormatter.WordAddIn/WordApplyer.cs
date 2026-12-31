@@ -158,6 +158,16 @@ namespace ChemFormatter.WordAddIn
                                             app.Selection.Text = new string(new char[] { newChar });
                                         }
                                     }
+                                    // A capital looks like a normal capital also in small capitals, so only lowercase letters are converted.
+                                    else if (app.Selection.Font.SmallCaps == (int)Office.MsoTriState.msoTrue && char.IsLower(oldChar))
+                                    {
+                                        var small = StyleByCharQuery.ToSmallCapitals(oldChar.ToString());
+                                        if (small[0] != oldChar)
+                                        {
+                                            app.Selection.Font.SmallCaps = (int)Office.MsoTriState.msoFalse;
+                                            app.Selection.Text = small;
+                                        }
+                                    }
                                 });
                                 break;
                             case UnstyleByCharCommand cmd:
@@ -175,6 +185,11 @@ namespace ChemFormatter.WordAddIn
                                         char newChar = StyleByCharQuery.SuperscriptRevTable[oldChar];
                                         app.Selection.Font.Superscript = (int)Office.MsoTriState.msoTrue;
                                         app.Selection.Text = new string(new char[] { newChar });
+                                    }
+                                    else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(oldChar, out char capital))
+                                    {
+                                        app.Selection.Font.SmallCaps = (int)Office.MsoTriState.msoTrue;
+                                        app.Selection.Text = char.ToLowerInvariant(capital).ToString();
                                     }
                                 });
                                 break;
