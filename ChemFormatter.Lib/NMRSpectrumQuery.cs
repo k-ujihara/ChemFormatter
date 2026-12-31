@@ -31,7 +31,7 @@ namespace ChemFormatter
     {
         public static NMRFormat DefaultFormat = NMRFormat.IPJC;
         
-        const string RepShift = @"(?<shift>[\-\+]?\d+(?:\.\d*)?(?:\-[\-\+]?\d+(?:\.\d*)?)?)";
+        const string RepShift = @"(?<shift>(?:\+|" + Utility.Minus + @")?\d+(?:\.\d*)?(?:" + Utility.Range + @"(?:\+|" + Utility.Minus + @")?\d+(?:\.\d*)?)?)";
         const string Rep3H = @"(?<integration>\d+(?:\.\d+)?[A-Z][a-z]?)";
         const string RepPattern = @"(?<pattern>(br )?(?:m|s|d|t|q|quin|sext|sep|oct|dd|dt|dq|td|tt|tq|qd|qt|qq))";
         const string RepJvalues = @"(?<JValue>\d+(?:\.\d+)?)(?:\s+Hz)?(?:\s*\,\s*(?<JValue>\d+(?:\.\d+)?)(?:\s+Hz)?)*";
@@ -307,7 +307,7 @@ namespace ChemFormatter
         {
             PeakInfo info = new PeakInfo
             {
-                ChemicalShift = match.Groups["shift"].Value
+                ChemicalShift = Utility.ToHyphenMinus(match.Groups["shift"].Value)
             };
 
             {

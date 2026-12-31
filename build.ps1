@@ -17,6 +17,12 @@ function Invoke-Tool([string]$File, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "$File failed with exit code $LASTEXITCODE." }
 }
 
+# In terminals of VS Code, the C# Dev Kit extension adds its own targets to every build with these variables.
+# They make the build of the VSTO projects fail.
+foreach ($name in 'CustomAfterMicrosoftCommonTargets', 'CustomAfterMicrosoftCommonCrossTargetingTargets') {
+    if ([Environment]::GetEnvironmentVariable($name) -like '*ms-dotnettools.csdevkit*') { Remove-Item "Env:$name" }
+}
+
 # The VSTO build tasks come with Visual Studio, not with the .NET SDK.
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $msbuild = & $vswhere -latest -version '[17.0,)' -requires Microsoft.VisualStudio.Component.TeamOffice `

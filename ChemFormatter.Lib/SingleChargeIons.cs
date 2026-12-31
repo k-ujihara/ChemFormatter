@@ -56,7 +56,7 @@ namespace ChemFormatter
         };
 
         /// <summary>Matches a listed ion that is followed by its sign. The sign is not a part of the match.</summary>
-        public static readonly string Pattern = "(?:" + ToPattern(Anions) + @")(?=\-)|(?:" + ToPattern(Cations) + @")(?=\+)";
+        public static readonly string Pattern = "(?:" + ToPattern(Anions) + @")(?=" + Utility.Minus + ")|(?:" + ToPattern(Cations) + @")(?=\+)";
 
         static string ToPattern(string[] lines) => string.Join("|", string.Join(" ", lines).Split(' ').Select(Regex.Escape));
     }

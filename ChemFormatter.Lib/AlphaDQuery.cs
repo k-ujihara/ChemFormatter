@@ -30,7 +30,7 @@ namespace ChemFormatter
         /// <summary>
         /// [α]<sub>D</sub><sup>20</sup> +25.4° (<i>c</i> 1.23, CHCl<sub>3</sub>)
         /// </summary>
-        public static Regex ReAlphaD20 = new Regex(@"\[(?<a>a|α)\](?<d>D)(?<temp>\d\d(?:\.\d)?)?\b (?<deg>(?:\+|\-)\d+(?:\.\d+)?°?)?( \((?<c>c) (?<conc>\d+(?:\.\d+)?)(?:\, (?<solv>.+))?\))?", RegexOptions.Compiled); 
+        public static Regex ReAlphaD20 = new Regex(@"\[(?<a>a|α)\](?<d>D)(?<temp>\d\d(?:\.\d)?)?\b (?<deg>(?:\+|" + Utility.Minus + @")\d+(?:\.\d+)?°?)?( \((?<c>c) (?<conc>\d+(?:\.\d+)?)(?:\, (?<solv>.+))?\))?", RegexOptions.Compiled); 
 
         public static IEnumerable<PCommand> MakeCommand(string text)
         {

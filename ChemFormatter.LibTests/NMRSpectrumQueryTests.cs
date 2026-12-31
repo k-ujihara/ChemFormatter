@@ -91,6 +91,15 @@ namespace ChemFormatter.Tests
         }
 
         [TestMethod()]
+        public void MinusSignsAndDashes()
+        {
+            TestList(Utility.Normalize("7.12\u20137.17 (m, 2H)"), "7.12-7.17", "2H", "m", null, 0);
+            TestList(Utility.Normalize("\u22120.05 (s, 9H)"), "-0.05", "9H", "s", null, 0);
+            Assert.IsFalse(NMRSpectrumQuery.MatchNMRSpec(Utility.Normalize("\u20130.05 (s, 9H)")).Success);
+            Assert.IsFalse(NMRSpectrumQuery.MatchNMRSpec(Utility.Normalize("7.12\u22127.17 (m, 2H)")).Success);
+        }
+
+        [TestMethod()]
         public void MakeCommandsTest()
         {
             var o = new NMRSpectrumQuery();

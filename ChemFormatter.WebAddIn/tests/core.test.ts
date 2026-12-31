@@ -89,6 +89,99 @@ test("a digit before the sign is a number of atoms in listed ions, and a charge 
     assert.equal(render("ionFormula", text), expected);
 });
 
+test("a sign before a letter or a digit in square brackets is not a charge", () => {
+  const cases = {
+    "[M-H]-": "[M-H]<sup>-</sup>",
+    "[M+H]+": "[M+H]<sup>+</sup>",
+    "[M + H]+": "[M + H]<sup>+</sup>",
+    "[2M+Na]+": "[2M+Na]<sup>+</sup>",
+    "[M+2H]2+": "[M+2H]<sup>2+</sup>",
+    "[M-tBu+H]+": "[M-tBu+H]<sup>+</sup>",
+    "[M+H-H2O]+": "[M+H-H<sub>2</sub>O]<sup>+</sup>",
+    "[Ir(tBu3-terpy)(CO)]+": "[Ir(tBu<sub>3</sub>-terpy)(CO)]<sup>+</sup>",
+    "[M-H]- and [M+Cl]-": "[M-H]<sup>-</sup> and [M+Cl]<sup>-</sup>",
+    "[Na+]": "[Na<sup>+</sup>]",
+    "[NH4+ Cl-]": "[NH<sub>4</sub><sup>+</sup> Cl<sup>-</sup>]",
+    "Na+ [BF4]-": "Na<sup>+</sup> [BF<sub>4</sub>]<sup>-</sup>",
+    "[M\u2212H]\u2212": "[M\u2212H]<sup>\u2212</sup>",
+  };
+  for (const [text, expected] of Object.entries(cases))
+    assert.equal(render("ionFormula", text), expected);
+});
+
+test("the last number of a molecular formula is a number of atoms", () => {
+  const cases = {
+    "C17H17N2O3+": "C<sub>17</sub>H<sub>17</sub>N<sub>2</sub>O<sub>3</sub><sup>+</sup>",
+    "C24H26ClNaNO7+": "C<sub>24</sub>H<sub>26</sub>ClNaNO<sub>7</sub><sup>+</sup>",
+    "C10H15+": "C<sub>10</sub>H<sub>15</sub><sup>+</sup>",
+    "C10H12+": "C<sub>10</sub>H<sub>12</sub><sup>+</sup>",
+    "C20H25O12-": "C<sub>20</sub>H<sub>25</sub>O<sub>12</sub><sup>-</sup>",
+    "CHO2-": "CHO<sub>2</sub><sup>-</sup>",
+    "C2H3O2-": "C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>-</sup>",
+    "C8H8Br2+": "C<sub>8</sub>H<sub>8</sub>Br<sub>2</sub><sup>+</sup>",
+    "C21H22N2O2Na+": "C<sub>21</sub>H<sub>22</sub>N<sub>2</sub>O<sub>2</sub>Na<sup>+</sup>",
+    "C4H4O62-": "C<sub>4</sub>H<sub>4</sub>O<sub>6</sub><sup>2-</sup>",
+    "C6H5O73-": "C<sub>6</sub>H<sub>5</sub>O<sub>7</sub><sup>3-</sup>",
+    "C10H12N2O82-": "C<sub>10</sub>H<sub>12</sub>N<sub>2</sub>O<sub>8</sub><sup>2-</sup>",
+    "C10H10Fe2+": "C<sub>10</sub>H<sub>10</sub>Fe<sup>2+</sup>",
+    "C30H24N6Ru2+": "C<sub>30</sub>H<sub>24</sub>N<sub>6</sub>Ru<sup>2+</sup>",
+    "Fe(C5H5)2+": "Fe(C<sub>5</sub>H<sub>5</sub>)<sup>2+</sup>",
+    "Co2+": "Co<sup>2+</sup>",
+    "Cd2+": "Cd<sup>2+</sup>",
+    "Cr3+": "Cr<sup>3+</sup>",
+    "Ce4+": "Ce<sup>4+</sup>",
+    "HRMS calcd for C17H17N2O3+ 297.1": "HRMS calcd for C<sub>17</sub>H<sub>17</sub>N<sub>2</sub>O<sub>3</sub><sup>+</sup> 297.1",
+  };
+  for (const [text, expected] of Object.entries(cases))
+    assert.equal(render("ionFormula", text), expected);
+});
+
+test("both words of pairs such as cis-trans are italic", () => {
+  const cases = {
+    "cis-trans isomers": "<i>cis</i>-<i>trans</i> isomers",
+    "cis\u2010trans isomers": "<i>cis</i>\u2010<i>trans</i> isomers",
+    "cis\u2013trans isomers": "<i>cis</i>\u2013<i>trans</i> isomers",
+    "trans-cis-isomer": "<i>trans</i>-<i>cis</i>-isomer",
+    "syn\u2013anti": "<i>syn</i>\u2013<i>anti</i>",
+    "endo-exo": "<i>endo</i>-<i>exo</i>",
+    "cis\u2212trans": "cis\u2212trans",
+    "cis\u2013anti": "cis\u2013anti",
+    "cis\u2013transition": "cis\u2013transition",
+  };
+  for (const [text, expected] of Object.entries(cases))
+    assert.equal(render("chemName", text), expected);
+});
+
+test("minus signs are charges, hyphens join, en dashes are ranges, and the hyphen-minus is all of them", () => {
+  const cases: [FeatureName, string, string][] = [
+    ["ionFormula", "NO3\u2212", "NO<sub>3</sub><sup>\u2212</sup>"],
+    ["ionFormula", "SO42\u2212", "SO<sub>4</sub><sup>2\u2212</sup>"],
+    ["ionFormula", "[M \u2212 H]\u2212", "[M \u2212 H]<sup>\u2212</sup>"],
+    ["ionFormula", "NO3\u2013", "NO<sub>3</sub>\u2013"],
+    ["ionFormula", "Cl\u2013", "Cl\u2013"],
+    ["ionFormula", "Cl\u2010", "Cl\u2010"],
+    ["ionFormula", "R1\u20133", "R<sub>1\u20133</sub>"],
+    ["chemName", "t\u2010butyl", "<i>t</i>\u2010butyl"],
+    ["chemName", "t\u2013butyl", "t\u2013butyl"],
+    ["chemName", "L\u2013L", "L\u2013L"],
+    ["chemName", "8 d\u2013f", "8 d\u2013f"],
+    ["chemFormula", "t\u2013BuOH", "t\u2013BuOH"],
+    ["citation", "J. Am. Chem. Soc. 2001, 123, 4567\u20134569.", "<i>J. Am. Chem. Soc.</i> <b>2001</b>, <i>123</i>, 4567\u20134569."],
+    ["chemName", "t\u2212butyl", "t\u2212butyl"],
+    ["opticalRotation", "[α]D20 \u221225.4 (c 1.2)", "[α]<sub>D</sub><sup>20</sup> \u221225.4 (<i>c</i> 1.2)"],
+  ];
+  for (const [feature, text, expected] of cases)
+    assert.equal(render(feature, text), expected);
+  assert.equal(formatWithUnicode("SO42\u2212", FEATURES.ionFormula).text, "SO₄²⁻");
+  assert.equal(formatWithUnicode("R1\u20133", FEATURES.subDigits).text, "R₁₋₃");
+  assert.equal(normalize("-\u2212\u2010\u2011\u2013"), "-\u2212\u2010\u2010\u2013");
+
+  assert.equal(parseTextItem(normalize("7.12\u20137.17 (m, 2H)"))?.shift, "7.12-7.17");
+  assert.equal(parseTextItem(normalize("\u22120.05 (s, 9H)"))?.shift, "-0.05");
+  assert.equal(parseTextItem(normalize("\u20130.05 (s, 9H)")), undefined);
+  assert.equal(parseTextItem(normalize("7.12\u22127.17 (m, 2H)")), undefined);
+});
+
 test("every listed ion has a single charge", () => {
   for (const [ions, sign] of [[SINGLE_CHARGE_IONS.anions, "-"], [SINGLE_CHARGE_IONS.cations, "+"]] as const)
     for (const ion of ions.split(" "))

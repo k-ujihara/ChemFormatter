@@ -160,6 +160,15 @@ namespace ChemFormatter.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to OK.
+        /// </summary>
+        public static string TextOK {
+            get {
+                return ResourceManager.GetString("TextOK", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Optical Rotation.
         /// </summary>
         public static string TextOpticalRotation {
@@ -205,6 +214,42 @@ namespace ChemFormatter.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Settings....
+        /// </summary>
+        public static string TextSettings {
+            get {
+                return ResourceManager.GetString("TextSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show a warning when an ion formula is ambiguous.
+        /// </summary>
+        public static string TextSettingsShowWarnings {
+            get {
+                return ResourceManager.GetString("TextSettingsShowWarnings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to After Ion Formula, a dialog lists ions with another likely reading, such as N3-, and dashes where a charge would be, as in BF4–..
+        /// </summary>
+        public static string TextSettingsShowWarningsNote {
+            get {
+                return ResourceManager.GetString("TextSettingsShowWarningsNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ChemFormatter Settings.
+        /// </summary>
+        public static string TextSettingsTitle {
+            get {
+                return ResourceManager.GetString("TextSettingsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Style as char.
         /// </summary>
         public static string TextStyleAsChar {
@@ -219,6 +264,33 @@ namespace ChemFormatter.Properties {
         public static string TextSubDigitsChange {
             get {
                 return ResourceManager.GetString("TextSubDigitsChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The &quot;{1}&quot; in {0} is a dash or a hyphen, so it was not read as a charge. If it is a charge, change it to a minus sign (−) or -..
+        /// </summary>
+        public static string TextWarningDash {
+            get {
+                return ResourceManager.GetString("TextWarningDash", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was read as {1}. It could also be {2}..
+        /// </summary>
+        public static string TextWarningIon {
+            get {
+                return ResourceManager.GetString("TextWarningIon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ambiguous ions not shown: {0}..
+        /// </summary>
+        public static string TextWarningMore {
+            get {
+                return ResourceManager.GetString("TextWarningMore", resourceCulture);
             }
         }
     }

@@ -1,3 +1,5 @@
+import { MINUS } from "./normalize.ts";
+
 /*
  * Ions with a single charge whose formula ends with a digit. Without these, the digit would be read as a
  * part of the charge, as in Fe3+. An entry also applies at the end of a longer formula: CO2 covers CH3CO2-.
@@ -28,6 +30,6 @@ const CATIONS = [
 const toPattern = (lines: string[]) => lines.join(" ").split(" ").map(ion => ion.replace(/[()]/g, "\\$&")).join("|");
 
 /** Matches a listed ion that is followed by its sign. The sign is not a part of the match. */
-export const SINGLE_CHARGE_ION = `(?:${toPattern(ANIONS)})(?=-)|(?:${toPattern(CATIONS)})(?=\\+)`;
+export const SINGLE_CHARGE_ION = `(?:${toPattern(ANIONS)})(?=${MINUS})|(?:${toPattern(CATIONS)})(?=\\+)`;
 
 export const SINGLE_CHARGE_IONS = { anions: ANIONS.join(" "), cations: CATIONS.join(" ") };

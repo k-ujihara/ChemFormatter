@@ -52,7 +52,7 @@ flowchart TB
 
 | Location | Role |
 |---|---|
-| `ChemFormatter.Lib` | Analysis, command definitions, progress and About dialogs (WPF), icons, translations |
+| `ChemFormatter.Lib` | Analysis, command definitions, progress, settings, and About dialogs (WPF), icons, translations |
 | `ChemFormatter.WordAddIn` and the other two add-ins | Ribbon, reading the selection, applying commands |
 | `ChemFormatter.LibTests` | Unit tests of the shared library |
 | `Installer/ChemFormatter.Msi` | MSI package (WiX) |
@@ -116,9 +116,17 @@ The regular expressions used by the first four are in `CommandFactory`.
 
 In ion formulas, one digit before the sign is ambiguous: it is a charge in Fe3+, but a number of atoms in NO3-. It is read as a charge unless the ion is listed in `SingleChargeIons`. To register an ion, add it there and to `src/core/ions.ts` of the web add-in, in the same position. A test of the web add-in checks that the two lists are equal.
 
+In a molecular formula that starts with C and H and ends with a nonmetal, such as C17H17N2O3+, the last number is a number of atoms. If it has two digits and could be a number of atoms and a charge, as in C4H4O62-, its last digit is read as a charge.
+
+In square brackets, a sign directly before a letter or a digit is not read as a charge, so only the last sign of [M-H]- becomes a superscript.
+
+The task pane of the web add-in and the sidebar of the Google add-on warn about ions with another likely reading, such as N3-, and about a dash where a charge would be, as in BF4–. The VSTO add-ins show the same warnings in a dialog after Ion Formula, only if the user turned this on in the settings dialog (Settings... on the ribbon). The default is off. The rules are in `src/core/ambiguity.ts` and `AmbiguousIon.cs`. `UserSettings` keeps the setting in the registry, under `HKEY_CURRENT_USER\Software\ChemFormatter`, so Word, Excel, and PowerPoint share it.
+
 ### Normalization and character positions
 
-`Utility.Normalize` replaces full-width letters and digits, en dashes, and so on with their plain counterparts to simplify analysis. It always converts **one character to one character**, so positions found by analysis are valid in the original document. A conversion that changes the number of characters would shift the formatting to the wrong place.
+`Utility.Normalize` replaces full-width letters and digits, and so on with their plain counterparts to simplify analysis. It always converts **one character to one character**, so positions found by analysis are valid in the original document. A conversion that changes the number of characters would shift the formatting to the wrong place.
+
+Minus signs, hyphens, and dashes are kept apart. The minus sign (U+2212) is read only as a charge or a negative sign. Hyphens (U+2010, U+2011) are read as a hyphen, as in *t*-Bu, or a range. The en dash (U+2013) is read only as a range of numbers, because L–L and d–f are not prefixes. The exceptions are the pairs *cis*–*trans*, *syn*–*anti*, and *endo*–*exo*. The hyphen-minus (U+002D) on the keyboard is used for all of these, so it is read as any of them. In rules, use `Utility.Minus`, `Utility.Hyphen`, or `Utility.Range` (`MINUS`, `HYPHEN`, or `RANGE` in the web add-in) instead of `-`.
 
 Only "Style as characters" skips normalization, because it handles the Unicode characters themselves.
 

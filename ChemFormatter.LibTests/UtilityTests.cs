@@ -26,5 +26,11 @@ namespace ChemFormatter
             s = Utility.Normalize("０１２３４５６７８９，．");
             Assert.IsTrue(string.Equals("0123456789,.", s, StringComparison.Ordinal));
         }
+
+        [TestMethod()]
+        public void MinusIsNotHyphen()
+        {
+            Assert.AreEqual("-\u2212\u2010\u2010\u2013", Utility.Normalize("-\u2212\u2010\u2011\u2013"));
+        }
     }
 }
