@@ -5,11 +5,26 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { runInThisContext } from "node:vm";
 import { FakeText, body, install, whole } from "./fake-docs.ts";
+import { install as installSheets, rich } from "./fake-sheets.ts";
+import { install as installSlides, shape, text as slideText } from "./fake-slides.ts";
+
+const path = (name: string) => fileURLToPath(new URL(`../${name}`, import.meta.url));
+execFileSync(process.execPath, [path("scripts/build.mjs")]);
+
+const scopes = (dir: string) => JSON.parse(readFileSync(path(`${dir}/appsscript.json`), "utf8")).oauthScopes
+  .map((scope: string) => scope.split("/").at(-1));
+
+/** Runs a built file without making its functions global, so that those of another script are not found by mistake. */
+function load(dir: string): Record<string, (arg?: string) => unknown> {
+  const code = readFileSync(path(`${dir}/Code.js`), "utf8");
+  assert.ok(!code.includes("DocumentApp"));
+  const names = [...code.matchAll(/^function (\w+)\(/gm)].map(m => m[1]!);
+  return runInThisContext(`(() => { ${code}\nreturn { ${names.join(", ")} }; })()`);
+}
 
 // Runs the built file as Apps Script does: as a plain script whose functions are global.
-test("the built script works", () => {
-  const path = (name: string) => fileURLToPath(new URL(`../${name}`, import.meta.url));
-  execFileSync(process.execPath, [path("scripts/build.mjs")]);
+test("the built script for Google Docs works", () => {
+  assert.deepEqual(scopes("dist"), ["documents.currentonly", "script.container.ui"]);
   runInThisContext(readFileSync(path("dist/Code.js"), "utf8"));
   const script = globalThis as unknown as Record<string, (arg?: string) => unknown>;
 
@@ -47,6 +62,59 @@ test("the built script works", () => {
     "subDigits", "chemFormula", "ionFormula", "chemName", "citation", "opticalRotation", "styleAsChar", "nmr",
     "nmrFormatIPJC", "nmrFormatPJIC", "nmrFormatPlainIPJC", "nmrFormatPlainPJIC", "showSidebar",
   ]);
+  for (const name of items)
+    assert.equal(typeof script[name], "function");
+});
+
+test("the built script for Google Sheets works", () => {
+  assert.deepEqual(scopes("dist-sheets"), ["spreadsheets.currentonly", "script.container.ui"]);
+  const script = load("dist-sheets");
+
+  script.checkRuntime!();
+  const grid = [[rich("CH3OH")]];
+  const { messages } = installSheets(grid, [[1, 1, 1, 1]]);
+  script.chemFormula!();
+  assert.equal(String(grid[0]![0]), "CH₃OH");
+  assert.deepEqual(messages, []);
+  script.chemName!();
+  assert.deepEqual(messages, ["There was nothing to format in the selection."]);
+  assert.throws(() => script.runFromSidebar!("nmr"));
+
+  const items: string[] = [];
+  const menu = { addItem: (_: string, name: string) => { items.push(name); return menu; }, addSeparator: () => menu, addToUi: () => {} };
+  const template: Record<string, unknown> = { evaluate: () => ({ setTitle: () => "page" }) };
+  const shown: unknown[] = [];
+  Object.assign(globalThis, {
+    HtmlService: { createTemplateFromFile: () => template },
+    SpreadsheetApp: { getUi: () => ({ createAddonMenu: () => menu, showSidebar: (page: unknown) => shown.push(page) }) },
+  });
+  script.onOpen!();
+  assert.deepEqual(items, ["subDigits", "chemFormula", "ionFormula", "chemName", "citation", "opticalRotation", "showSidebar"]);
+  for (const name of items)
+    assert.equal(typeof script[name], "function");
+  script.showSidebar!();
+  assert.deepEqual(shown, ["page"]);
+  assert.deepEqual(template.nmrFormats, []);
+  assert.equal(template.instruction, "Select cells and click a button.");
+});
+
+test("the built script for Google Slides works", () => {
+  assert.deepEqual(scopes("dist-slides"), ["presentations.currentonly", "script.container.ui"]);
+  const script = load("dist-slides");
+  script.checkRuntime!();
+  const range = slideText("CH3OH");
+  const alerts = installSlides({ type: "PAGE_ELEMENT", elements: [shape(range)] });
+  script.chemFormula!();
+  assert.equal(String(range), "CH<sub>3</sub>OH");
+  assert.deepEqual(alerts, []);
+  script.chemName!();
+  assert.deepEqual(alerts, ["There was nothing to format in the selection."]);
+
+  const items: string[] = [];
+  const menu = { addItem: (_: string, name: string) => { items.push(name); return menu; }, addSeparator: () => menu, addToUi: () => {} };
+  Object.assign(globalThis, { SlidesApp: { getUi: () => ({ createAddonMenu: () => menu }) } });
+  script.onOpen!();
+  assert.deepEqual(items, ["subDigits", "chemFormula", "ionFormula", "chemName", "citation", "opticalRotation", "styleAsChar", "showSidebar"]);
   for (const name of items)
     assert.equal(typeof script[name], "function");
 });

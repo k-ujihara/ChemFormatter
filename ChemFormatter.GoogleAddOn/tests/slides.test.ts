@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { format } from "../src/slides.ts";
+import { cell, group, image, install, shape, table, text } from "./fake-slides.ts";
+
+const inShape = (content: string, feature: keyof typeof FEATURES) => {
+  const range = text(content);
+  install({ type: "PAGE_ELEMENT", elements: [shape(range)] });
+  return [format(FEATURES[feature]), String(range)];
+};
+
+test("all features", () => {
+  assert.deepEqual(inShape("HC#CCH2OH, t-BuOH", "chemFormula"), ["done", "HC≡CCH<sub>2</sub>OH, <i>t</i>-BuOH"]);
+  assert.deepEqual(inShape("Ca2+ + SO42- → CaSO4", "ionFormula"), ["done", "Ca<sup>2+</sup> + SO<sub>4</sub><sup>2-</sup> → CaSO<sub>4</sub>"]);
+  assert.deepEqual(inShape("(2E,4Z)-hexa-2,4-diene", "chemName"), ["done", "(2<i>E</i>,4<i>Z</i>)-hexa-2,4-diene"]);
+  assert.deepEqual(inShape("J. Am. Chem. Soc. 2017, 123, 1.", "citation"), ["done", "<i>J. Am. Chem. Soc.</i> <b>2017</b>, <i>123</i>, 1."]);
+  assert.deepEqual(inShape("[a]D20 +25.5 (c 1.5)", "opticalRotation"), ["done", "[α]<sub>D</sub><sup>20</sup> +25.5 (<i>c</i> 1.5)"]);
+});
+
+test("each paragraph is formatted at its own position", () => {
+  assert.deepEqual(inShape("CH3\n\nHC#CH\nCH4", "chemFormula"), ["done", "CH<sub>3</sub>\n\nHC≡CH\nCH<sub>4</sub>"]);
+});
+
+test("formats only the selected text, also when its shape is reported", () => {
+  const range = text("CH3 CH3 CH3");
+  install({ type: "TEXT", range: range.getRange(4, 7), elements: [shape(range)] });
+  assert.equal(format(FEATURES.chemFormula), "done");
+  assert.equal(String(range), "CH3 CH<sub>3</sub> CH3");
+});
+
+test("a cursor or a selected slide formats nothing", () => {
+  const range = text("CH3");
+  for (const selected of [
+    { type: "TEXT", range: range.getRange(1, 1), elements: [shape(range)], cells: [cell(range)] },
+    { type: "PAGE", elements: [shape(range)] },
+    { type: "CURRENT_PAGE" },
+    { type: "PAGE_ELEMENT", elements: [image] },
+    null,
+  ]) {
+    install(selected);
+    assert.equal(format(FEATURES.chemFormula), "noSelection");
+  }
+  assert.equal(String(range), "CH3");
+  assert.deepEqual(inShape("abc", "chemFormula"), ["nothingFound", "abc"]);
+});
+
+test("cells, tables with merged cells, and groups", () => {
+  const [a, b, c, d] = [text("CH3"), text("CH4"), text("NH3"), text("H2O")];
+  install({ type: "TABLE_CELL", cells: [cell(a), cell(null)], elements: [table([a, null], [b, c])] });
+  format(FEATURES.chemFormula);
+  assert.deepEqual([a, b, c].map(String), ["CH<sub>3</sub>", "CH4", "NH3"]);
+
+  install({ type: "PAGE_ELEMENT", elements: [table([b, null]), group(shape(c), image, group(shape(d)))] });
+  format(FEATURES.chemFormula);
+  assert.deepEqual([b, c, d].map(String), ["CH<sub>4</sub>", "NH<sub>3</sub>", "H<sub>2</sub>O"]);
+});
+
+test("sub-digits cycle, also when the styles are mixed", () => {
+  const range = text("R1-3");
+  install({ type: "PAGE_ELEMENT", elements: [shape(range)] });
+  for (const expected of ["R<sub>1-3</sub>", "R<sup>1-3</sup>", "R1-3"]) {
+    format(FEATURES.subDigits);
+    assert.equal(String(range), expected);
+  }
+  range.chars[1]!.baseline = "SUBSCRIPT";
+  format(FEATURES.subDigits);
+  assert.equal(String(range), "R<sup>1-3</sup>");
+});
+
+test("style as characters and back", () => {
+  const range = text("SO42-");
+  install({ type: "PAGE_ELEMENT", elements: [shape(range)] });
+  format(FEATURES.ionFormula);
+  format(FEATURES.styleAsChar);
+  assert.equal(String(range), "SO₄²⁻");
+  format(FEATURES.styleAsChar);
+  assert.equal(String(range), "SO<sub>4</sub><sup>2-</sup>");
+});
+
+test("small capitals are made smaller", () => {
+  const range = text("L-Ala", 20);
+  install({ type: "PAGE_ELEMENT", elements: [shape(range)] });
+  format(FEATURES.chemName);
+  assert.deepEqual(range.chars.slice(0, 2).map(c => c.size), [16, 20]);
+});
