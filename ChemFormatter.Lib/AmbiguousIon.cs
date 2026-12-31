@@ -65,20 +65,7 @@ namespace ChemFormatter
         }
 
         /// <summary>Shows how Ion Formula formats the text.</summary>
-        public static string Format(string formula)
-        {
-            var chars = formula.ToCharArray();
-            foreach (var command in IonFormulaQuery.MakeCommand(formula).OfType<RangeCommand>())
-            {
-                var table = command is SubscriptCommand ? StyleByCharQuery.SubscriptConversionTable
-                    : command is SuperscriptCommand ? StyleByCharQuery.SuperscriptConversionTable : null;
-                if (table == null)
-                    continue;
-                for (int i = command.Start; i < command.Start + command.Length; i++)
-                    chars[i] = Convert(formula[i], table);
-            }
-            return new string(chars);
-        }
+        public static string Format(string formula) => CharacterFormatting.Format(formula, IonFormulaQuery.MakeCommand);
 
         /// <summary>Shows the formula with every digit as a number of atoms.</summary>
         static string FormatWithAtoms(string formula) => Format(formula, formula.Length - 1);

@@ -250,6 +250,24 @@ namespace ChemFormatter.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Use Unicode characters for subscripts, superscripts, and small capitals, such as CH₃OH and ʟ-Ala.
+        /// </summary>
+        public static string TextSettingsUseUnicode {
+            get {
+                return ResourceManager.GetString("TextSettingsUseUnicode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Characters that do not exist in Unicode, such as the subscript D of [α]D, are formatted. This setting does not change Style as char..
+        /// </summary>
+        public static string TextSettingsUseUnicodeNote {
+            get {
+                return ResourceManager.GetString("TextSettingsUseUnicodeNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Style as char.
         /// </summary>
         public static string TextStyleAsChar {

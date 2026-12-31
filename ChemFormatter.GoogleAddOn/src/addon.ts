@@ -3,6 +3,7 @@ import { describe, featuresWithWarnings } from "../../ChemFormatter.WebAddIn/src
 import type { AmbiguousIon } from "../../ChemFormatter.WebAddIn/src/core/ambiguity.ts";
 import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
 import type { FeatureName } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { featuresWithCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import type { Command } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
 import { textsFor } from "./strings.ts";
 import type { TextKey } from "./strings.ts";
@@ -15,10 +16,22 @@ export interface Host<Name extends TextKey> {
   /** Shows a message about a command that was chosen in the menu. */
   notify(text: string): void;
   instruction: TextKey;
+  /** Whether subscripts and superscripts can be formatted, so that the user can choose between formatting and characters. */
+  canFormatScripts: boolean;
   /** Adds more items after the commands. */
   extendMenu?(menu: GoogleAppsScript.Base.Menu): void;
   /** The choices in the sidebar. Without this, the sidebar has only buttons. */
   nmrFormats?(): { labels: string[]; current: string };
+}
+
+const USE_CHARACTERS_PROPERTY = "Use Characters";
+
+/** The default is false. */
+const getUseCharacters = () => PropertiesService.getUserProperties().getProperty(USE_CHARACTERS_PROPERTY) === "true";
+
+/** Saves for the user whether to use Unicode characters instead of formatting for subscripts, superscripts, and small capitals. */
+export function setUseCharacters(value: boolean): void {
+  PropertiesService.getUserProperties().setProperty(USE_CHARACTERS_PROPERTY, String(value));
 }
 
 export const texts = () => textsFor(Session.getActiveUserLocale());
@@ -26,7 +39,7 @@ export const texts = () => textsFor(Session.getActiveUserLocale());
 export function createAddOn<Name extends TextKey>(host: Host<Name>) {
   function run(name: Name, features = FEATURES): TextKey {
     const start = Date.now();
-    const result = host.run(name, features);
+    const result = host.run(name, host.canFormatScripts && getUseCharacters() ? featuresWithCharacters(features) : features);
     console.log(`${name}: ${result}, ${Date.now() - start} ms`);
     return result;
   }
@@ -68,6 +81,8 @@ export function createAddOn<Name extends TextKey>(host: Host<Name>) {
         nmrFormat: t.nmrFormat,
         nmrFormats: formats?.labels ?? [],
         currentNmrFormat: formats?.current ?? "",
+        useCharacters: host.canFormatScripts ? t.useCharacters : "",
+        usesCharacters: host.canFormatScripts && getUseCharacters(),
       });
       host.getUi().showSidebar(template.evaluate().setTitle("ChemFormatter"));
     },

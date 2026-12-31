@@ -1,7 +1,50 @@
 import type { Analyzer, Command, Script } from "./commands.ts";
 import { nextScript } from "./commands.ts";
+import type { FEATURES } from "./features.ts";
 import { normalize, toHyphenMinus } from "./normalize.ts";
 import { style, toSmallCapitals, unstyle } from "./scripts.ts";
+
+/**
+ * Uses Unicode characters such as ₃ instead of formatting as subscript, superscript, or small capitals.
+ * When a character is missing in Unicode, such as the subscript D, the command stays as it is.
+ * The same rules are in ChemFormatter.Lib/CharacterFormatting.cs.
+ */
+export const withCharacters = (analyze: Analyzer): Analyzer => text => {
+  // Text that was formatted before is analyzed as if it were plain, so that it can be formatted again.
+  const plain = text.split("").map(unstyle);
+  const commands: Command[] = [];
+  // Commands can overlap, and the last one counts.
+  const chars = new Map<number, string>();
+
+  for (const command of analyze(plain.map(c => c.char).join(""))) {
+    const { kind, start, length } = command;
+    let convert: (char: string) => string | undefined;
+    if (kind === "smallCaps") {
+      convert = toSmallCapitals;
+    } else if (kind === "subscript" || kind === "superscript" || kind === "changeScript") {
+      const script: Script = kind === "changeScript" ? nextScript(plain[start]!.script) : kind;
+      convert = char => style(toHyphenMinus(normalize(char)), script);
+    } else {
+      commands.push(command);
+      continue;
+    }
+    const converted = plain.slice(start, start + length).map(c => convert(c.char));
+    const isMissing = converted.includes(undefined);
+    if (isMissing)
+      commands.push(command);
+    converted.forEach((char, i) => isMissing ? chars.delete(start + i) : chars.set(start + i, char!));
+  }
+  for (const [start, char] of chars)
+    if (char !== text[start])
+      commands.push({ kind: "character", start, length: 1, text: char });
+  return commands;
+};
+
+/** All features with characters, except the one that converts between characters and formatting. */
+export function featuresWithCharacters(features: typeof FEATURES): typeof FEATURES {
+  const entries = Object.entries(features).map(([name, analyze]) => [name, name === "styleAsChar" ? analyze : withCharacters(analyze)]);
+  return Object.fromEntries(entries) as typeof FEATURES;
+}
 
 export interface UnicodeResult {
   text: string;
@@ -15,38 +58,12 @@ export interface UnicodeResult {
  */
 export function formatWithUnicode(original: string, analyze: Analyzer): UnicodeResult {
   const chars = original.split("");
-  // Text that was formatted before is analyzed as if it were plain, so that it can be formatted again.
-  const plain = chars.map(unstyle);
   const rest: Command[] = [];
-
-  for (const command of analyze(normalize(plain.map(c => c.char).join("")))) {
-    const end = command.start + command.length;
-    let script: Script;
-    switch (command.kind) {
-      case "replace":
-        for (let i = command.start; i < end; i++)
-          chars[i] = command.text[i - command.start]!;
-        continue;
-      case "smallCaps":
-        for (let i = command.start; i < end; i++)
-          chars[i] = toSmallCapitals(plain[i]!.char);
-        continue;
-      case "subscript":
-      case "superscript":
-        script = command.kind;
-        break;
-      case "changeScript":
-        script = nextScript(plain[command.start]!.script);
-        break;
-      default:
-        rest.push(command);
-        continue;
-    }
-    const styled = plain.slice(command.start, end).map(c => style(toHyphenMinus(normalize(c.char)), script));
-    if (styled.some(c => c === undefined))
-      rest.push(command);
+  for (const command of withCharacters(analyze)(original)) {
+    if (command.kind === "replace" || command.kind === "character")
+      chars.splice(command.start, command.length, ...command.text.split(""));
     else
-      styled.forEach((c, i) => chars[command.start + i] = c!);
+      rest.push(command);
   }
   return { text: chars.join(""), rest };
 }

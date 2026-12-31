@@ -78,6 +78,8 @@ namespace ChemFormatter
         public static string TextSettingsShowWarnings => Resources.TextSettingsShowWarnings;
         public static string TextSettingsShowWarningsNote => Resources.TextSettingsShowWarningsNote;
         public static string TextSettingsTitle => Resources.TextSettingsTitle;
+        public static string TextSettingsUseUnicode => Resources.TextSettingsUseUnicode;
+        public static string TextSettingsUseUnicodeNote => Resources.TextSettingsUseUnicodeNote;
         public static string TextStyleAsChar => Resources.TextStyleAsChar;
         public static string TextWarningDash => Resources.TextWarningDash;
         public static string TextWarningIon => Resources.TextWarningIon;

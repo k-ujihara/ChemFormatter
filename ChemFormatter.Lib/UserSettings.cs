@@ -25,6 +25,15 @@ namespace ChemFormatter
             set => SetFlag(nameof(ShowWarnings), value);
         }
 
+        /// <summary>
+        /// Whether to use Unicode characters instead of formatting for subscripts, superscripts, and small capitals. The default is false.
+        /// </summary>
+        public bool UseUnicodeCharacters
+        {
+            get => GetFlag(nameof(UseUnicodeCharacters));
+            set => SetFlag(nameof(UseUnicodeCharacters), value);
+        }
+
         bool GetFlag(string name)
         {
             try

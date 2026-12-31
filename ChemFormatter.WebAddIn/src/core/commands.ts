@@ -5,6 +5,8 @@ export type Command =
   | { kind: "changeScript"; start: number; length: number }
   /** Replacements always have as many characters as the text they replace, so positions stay valid. */
   | { kind: "replace"; start: number; length: number; text: string }
+  /** Replaces a character with one that has the style in itself, such as ₃. The subscript or superscript formatting is removed. */
+  | { kind: "character"; start: number; length: 1; text: string }
   /** Subscript or superscript formatting of a character to a Unicode character, and back. */
   | { kind: "styleByChar" | "unstyleByChar"; start: number; length: number };
 

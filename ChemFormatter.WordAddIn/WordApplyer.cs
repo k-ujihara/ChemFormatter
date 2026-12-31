@@ -87,6 +87,14 @@ namespace ChemFormatter.WordAddIn
                                             app.Selection.TypeText(cmd.Replacement);
                                     });
                                 break;
+                            case CharacterCommand cmd:
+                                SelectAndAction(save.Start, cmd, () =>
+                                    {
+                                        app.Selection.Font.Subscript = (int)Office.MsoTriState.msoFalse;
+                                        app.Selection.Font.Superscript = (int)Office.MsoTriState.msoFalse;
+                                        app.Selection.Text = cmd.Character.ToString();
+                                    });
+                                break;
                             case ItalicCommand cmd:
                                 SelectAndAction(save.Start, cmd, () => app.Selection.Font.Italic = (int)Office.MsoTriState.msoTrue);
                                 break;

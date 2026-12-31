@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { featuresWithCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import { format } from "../src/slides.ts";
 import { cell, group, image, install, shape, table, text } from "./fake-slides.ts";
 
@@ -78,7 +79,22 @@ test("style as characters and back", () => {
   assert.equal(String(range), "SO<sub>4</sub><sup>2-</sup>");
 });
 
-test("small capitals become Unicode characters, and can be changed back", () => {
-  assert.deepEqual(inShape("L-Ala", "chemName"), ["done", "ʟ-Ala"]);
-  assert.deepEqual(inShape("ʟ-Ala", "styleAsChar"), ["done", "L-Ala"]);
+test("small capitals are made smaller", () => {
+  const range = text("L-Ala", 20);
+  install({ type: "PAGE_ELEMENT", elements: [shape(range)] });
+  format(FEATURES.chemName);
+  assert.deepEqual(range.chars.slice(0, 2).map(c => c.size), [16, 20]);
+});
+
+test("characters instead of formatting", () => {
+  const features = featuresWithCharacters(FEATURES);
+  const range = text("L\nSO42-", 20);
+  install({ type: "PAGE_ELEMENT", elements: [shape(range)] });
+  format(FEATURES.ionFormula);
+  format(features.ionFormula);
+  assert.equal(String(range), "L\nSO₄²⁻");
+  range.getRange(0, 1).setText("ʟ");
+  format(features.styleAsChar);
+  assert.equal(String(range), "L\nSO<sub>4</sub><sup>2-</sup>");
+  assert.equal(range.chars[0]!.size, 16);
 });

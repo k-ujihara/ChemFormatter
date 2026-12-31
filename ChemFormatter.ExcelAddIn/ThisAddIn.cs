@@ -109,7 +109,17 @@ namespace ChemFormatter.ExcelAddIn
         {
             string text = range.Text;
             if (normalize)
+            {
                 text = Utility.Normalize(text);
+                // Without normalization, the command is Style as char, which converts between characters and formatting.
+                if (UserSettings.Default.UseUnicodeCharacters)
+                {
+                    // The text of formulas and numbers cannot be changed. An error would also stop the formatting of the other cells.
+                    if (range is Excel.Range cell && (cell.HasFormula || !(cell.Value2 is string)))
+                        return;
+                    commandMaker = CharacterFormatting.WithCharacters(commandMaker);
+                }
+            }
             var commands = commandMaker(text);
             var applyer = new Applyer() { Range = range };
             applyer.Apply(commands);

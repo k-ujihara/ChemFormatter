@@ -13,10 +13,13 @@ namespace ChemFormatter
             this.settings = settings;
 
             Title = CommonResourceManager.TextSettingsTitle;
+            UseUnicodeText.Text = CommonResourceManager.TextSettingsUseUnicode;
+            UseUnicodeNote.Text = CommonResourceManager.TextSettingsUseUnicodeNote;
             ShowWarningsText.Text = CommonResourceManager.TextSettingsShowWarnings;
             ShowWarningsNote.Text = CommonResourceManager.TextSettingsShowWarningsNote;
             OKButton.Content = CommonResourceManager.TextOK;
             CancelButton.Content = CommonResourceManager.TextProgressCancel;
+            UseUnicodeBox.IsChecked = settings.UseUnicodeCharacters;
             ShowWarningsBox.IsChecked = settings.ShowWarnings;
         }
 
@@ -24,6 +27,7 @@ namespace ChemFormatter
         {
             try
             {
+                settings.UseUnicodeCharacters = UseUnicodeBox.IsChecked == true;
                 settings.ShowWarnings = ShowWarningsBox.IsChecked == true;
             }
             catch (Exception ex)

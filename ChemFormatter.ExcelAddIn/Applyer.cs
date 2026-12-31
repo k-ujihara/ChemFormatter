@@ -76,6 +76,14 @@ namespace ChemFormatter.ExcelAddIn
                             Range.Characters[save.Start + cmd.Start, cmd.Length].Text = cmd.Replacement;
                             save.Length += (cmd.Replacement.Length - cmd.Length);
                             break;
+                        case CharacterCommand cmd:
+                            SelectAndAction(save.Start, cmd, (chars) =>
+                            {
+                                chars.Font.Subscript = false;
+                                chars.Font.Superscript = false;
+                                chars.Text = cmd.Character.ToString();
+                            });
+                            break;
                         case ItalicCommand cmd:
                             SelectAndAction(save.Start, cmd, (chars) => chars.Font.Italic = true);
                             break;
@@ -83,8 +91,14 @@ namespace ChemFormatter.ExcelAddIn
                             SelectAndAction(save.Start, cmd, (chars) => chars.Font.Bold = true);
                             break;
                         case SmallCapitalCommand cmd:
-                            // Excel has no small capitals, so Unicode characters are used.
-                            SelectAndAction(save.Start, cmd, (chars) => chars.Text = StyleByCharQuery.ToSmallCapitals((string)chars.Text));
+                            try
+                            {
+                                double size = Range.Font.Size;
+                                SelectAndAction(save.Start, cmd, (chars) => chars.Font.Size = size * 0.8);
+                            }
+                            catch (Exception)
+                            {
+                            }
                             break;
                         case SubscriptCommand cmd:
                             SelectAndAction(save.Start, cmd, (chars) => chars.Font.Subscript = true);
@@ -171,6 +185,7 @@ namespace ChemFormatter.ExcelAddIn
                                 }
                                 else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(oldChar, out char capital))
                                 {
+                                    chars.Font.Size = chars.Font.Size * 0.8;
                                     chars.Text = capital.ToString();
                                 }
                             });

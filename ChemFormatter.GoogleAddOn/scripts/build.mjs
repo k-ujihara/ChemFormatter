@@ -12,16 +12,17 @@ const SHARED = {
   subDigits: "", chemFormula: "", ionFormula: "", chemName: "", citation: "", opticalRotation: "",
   showSidebar: "", runFromSidebar: "name", checkRuntime: "",
 };
+const WITH_FORMATTING = { ...SHARED, styleAsChar: "", setUseCharacters: "value" };
 const PROJECTS = [
   {
     outdir: "dist", entry: "src/main.ts", scope: "documents.currentonly",
     functions: {
-      ...SHARED, styleAsChar: "", nmr: "",
+      ...WITH_FORMATTING, nmr: "",
       nmrFormatIPJC: "", nmrFormatPJIC: "", nmrFormatPlainIPJC: "", nmrFormatPlainPJIC: "", setNmrFormat: "label",
     },
   },
   { outdir: "dist-sheets", entry: "src/main-sheets.ts", scope: "spreadsheets.currentonly", functions: SHARED },
-  { outdir: "dist-slides", entry: "src/main-slides.ts", scope: "presentations.currentonly", functions: { ...SHARED, styleAsChar: "" } },
+  { outdir: "dist-slides", entry: "src/main-slides.ts", scope: "presentations.currentonly", functions: WITH_FORMATTING },
 ];
 
 const manifest = JSON.parse(await readFile(path("static/appsscript.json"), "utf8"));

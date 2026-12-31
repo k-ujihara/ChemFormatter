@@ -11,11 +11,16 @@ import { install as installSlides, shape, text as slideText } from "./fake-slide
 const path = (name: string) => fileURLToPath(new URL(`../${name}`, import.meta.url));
 execFileSync(process.execPath, [path("scripts/build.mjs")]);
 
+const store = (map: Map<string, string>) => ({ getProperty: (k: string) => map.get(k) ?? null, setProperty: (k: string, v: string) => { map.set(k, v); } });
+const properties = new Map<string, string>();
+const userProperties = new Map<string, string>();
+Object.assign(globalThis, { PropertiesService: { getDocumentProperties: () => store(properties), getUserProperties: () => store(userProperties) } });
+
 const scopes = (dir: string) => JSON.parse(readFileSync(path(`${dir}/appsscript.json`), "utf8")).oauthScopes
   .map((scope: string) => scope.split("/").at(-1));
 
 /** Runs a built file without making its functions global, so that those of another script are not found by mistake. */
-function load(dir: string): Record<string, (arg?: string) => unknown> {
+function load(dir: string): Record<string, (arg?: string | boolean) => unknown> {
   const code = readFileSync(path(`${dir}/Code.js`), "utf8");
   assert.ok(!code.includes("DocumentApp"));
   const names = [...code.matchAll(/^function (\w+)\(/gm)].map(m => m[1]!);
@@ -26,7 +31,7 @@ function load(dir: string): Record<string, (arg?: string) => unknown> {
 test("the built script for Google Docs works", () => {
   assert.deepEqual(scopes("dist"), ["documents.currentonly", "script.container.ui"]);
   runInThisContext(readFileSync(path("dist/Code.js"), "utf8"));
-  const script = globalThis as unknown as Record<string, (arg?: string) => unknown>;
+  const script = globalThis as unknown as Record<string, (arg?: string | boolean) => unknown>;
 
   script.checkRuntime!();
 
@@ -47,10 +52,17 @@ test("the built script for Google Docs works", () => {
   install([whole(new FakeText("Cl\u2013"))]);
   assert.match(script.runFromSidebar!("ionFormula") as string, /^There was nothing to format in the selection\.\nThe "\u2013" in Cl\u2013 is a dash/);
 
-  const properties = new Map<string, string>();
-  (globalThis as Record<string, unknown>).PropertiesService = {
-    getDocumentProperties: () => ({ getProperty: (k: string) => properties.get(k) ?? null, setProperty: (k: string, v: string) => properties.set(k, v) }),
-  };
+  const formula = new FakeText("CH3");
+  install([whole(formula)]);
+  script.setUseCharacters!(true);
+  script.chemFormula!();
+  assert.equal(String(formula), "CH₃");
+  assert.equal(script.runFromSidebar!("styleAsChar"), "Done.");
+  assert.equal(String(formula), "CH<sub>3</sub>");
+  script.setUseCharacters!(false);
+  script.chemFormula!();
+  assert.equal(String(formula), "CH<sub>3</sub>");
+
   const spectrum = body("1.4\t1H\td\t7\nend");
   install([whole(spectrum.children[0])]);
   script.nmrFormatPlainPJIC!();
@@ -106,6 +118,7 @@ test("the built script for Google Sheets works", () => {
   script.showSidebar!();
   assert.deepEqual(shown, ["page"]);
   assert.deepEqual(template.nmrFormats, []);
+  assert.equal(template.useCharacters, "");
   assert.equal(template.instruction, "Select cells and click a button.");
 });
 

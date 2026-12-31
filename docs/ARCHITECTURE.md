@@ -173,12 +173,18 @@ classDiagram
 The diagram shows only representative commands. All of them fall into three groups.
 
 - **Formatting**: `ItalicCommand`, `BoldCommand`, `SmallCapitalCommand`, `SubscriptCommand`, `SuperscriptCommand`, `ChangeScriptCommand`
-- **Replacing and converting characters**: `ReplaceStringCommand`, `StyleByCharCommand`, `UnstyleByCharCommand`
+- **Replacing and converting characters**: `ReplaceStringCommand`, `CharacterCommand`, `StyleByCharCommand`, `UnstyleByCharCommand`
 - **Editing**: `ChangeSelectionCommand`, `MoveToCommand`, `TypeTextCommand`, `TypeParagraphCommand`, `TypeBackspaceCommand`, `CopyAndPasteCommand`, `FontResetCommand`, `EnableItalicCommand`
 
 Positions count from 0 at the start of the selected text. Converting them to positions in the document is the job of the application side.
 
 The results of `ChangeScriptCommand` and `StyleByCharCommand` depend on the current formatting. Analysis does not know the formatting, so the application side decides.
+
+### Unicode characters instead of formatting
+
+If the user turned on the setting for Unicode characters, `CharacterFormatting` (`src/core/unicode.ts` in TypeScript) changes the commands between analysis and application. It replaces the commands for subscripts, superscripts, and small capitals with `CharacterCommand`, which puts in a character such as ₃ and removes the subscript or superscript formatting. When a character does not exist in Unicode, such as the subscript D, the original command stays. The analysis rules do not know about the setting. Style as characters and NMR do not use it.
+
+The default is formatting. `UserSettings` keeps the setting in the registry, the web add-in in `localStorage`, and the Google add-on in the user properties of the script. Cells in the web add-in for Excel and in Google Sheets always use characters. In the Excel VSTO add-in, formulas and numbers are skipped when the setting is on, because a part of their text cannot be replaced.
 
 ## Differences between the applications
 
@@ -187,7 +193,7 @@ The results of `ChangeScriptCommand` and `StyleByCharCommand` depend on the curr
 | Applying class | `WordApplyer` | `Applyer` | `Applyer` |
 | Operates on | `Selection` | `Characters` of a cell or shape | `TextRange.Characters` |
 | Selections handled | Text, table columns, shapes | Cells, shapes, chart titles | Text |
-| Small capitals | Sets `SmallCaps` and converts to lowercase | Unicode characters such as ʟ | Font size × 0.8 |
+| Small capitals | Sets `SmallCaps` and converts to lowercase | Font size × 0.8 | Font size × 0.8 |
 | Progress dialog | Yes (except NMR) | Yes | No |
 | NMR | Supported | Not supported | Not supported |
 

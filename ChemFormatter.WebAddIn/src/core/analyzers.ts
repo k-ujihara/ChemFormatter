@@ -4,7 +4,7 @@ import { HYPHEN, MINUS, RANGE } from "./normalize.ts";
 import { B, W, group } from "./regex.ts";
 import { FROM_SMALL_CAPITAL, FROM_SUBSCRIPT, FROM_SUPERSCRIPT, TO_SMALL_CAPITAL, TO_SUBSCRIPT, TO_SUPERSCRIPT } from "./scripts.ts";
 
-type SimpleKind = Exclude<Command["kind"], "replace">;
+type SimpleKind = Exclude<Command["kind"], "replace" | "character">;
 
 const ITALIC_PREFIXES = "syn|anti|meso|racemi|cis|trans|rel|l|d|dl|i|endo|exo|sec|tert|n|s|t|o|m|p|vic|gem|cisoid|transoid|r|t|c|ent|gauche|erythro|threo|rac|ambo|allo|myo|scyllo|chiro|sn|aci|sym|ortho|para|peri|ipso|fac|nido|closo|arachno|catena";
 // These are also parts of ordinary words, such as k-mer-based and meta-analysis. The prefixes of sugars follow D or L, as in D-gluco-hexose.

@@ -48,6 +48,10 @@ export async function format(analyze: Analyzer): Promise<void> {
         case "replace":
           range.text = command.text;
           break;
+        case "character":
+          setScript(font, "normal");
+          range.text = command.text;
+          break;
         case "styleByChar": {
           const char = script === "normal" ? undefined : style(text, script);
           if (char !== undefined) {

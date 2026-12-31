@@ -180,6 +180,12 @@
   <data name="TextSettingsTitle" xml:space="preserve">
     <value>ChemFormatter の設定</value>
   </data>
+  <data name="TextSettingsUseUnicode" xml:space="preserve">
+    <value>下付き、上付き、小型大文字に、書式の代わりに Unicode の文字を使う (CH₃OH、ʟ-Ala など)</value>
+  </data>
+  <data name="TextSettingsUseUnicodeNote" xml:space="preserve">
+    <value>[α]D の下付きの D のように Unicode にない文字は、書式で表します。「文字でスタイル」の動作は変わりません。</value>
+  </data>
   <data name="TextStyleAsChar" xml:space="preserve">
     <value>文字でスタイル</value>
   </data>

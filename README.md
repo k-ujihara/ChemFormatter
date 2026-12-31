@@ -95,6 +95,8 @@ One digit before the sign is read as a charge or as a number of atoms, whichever
 
 In the VSTO add-ins, Settings... on the ribbon can turn on a dialog that lists ions with another likely reading, such as N3-. It is off by default. The task pane of the web add-in always shows them.
 
+Subscripts, superscripts, and small capitals are normally made with formatting. A setting changes them to Unicode characters, as in CH₃OH, SO₄²⁻, and ʟ-Ala. Turn it on in Settings... on the ribbon of the VSTO add-ins, in the task pane of the web add-in, or in the sidebar in Google Docs and Google Slides. Characters that do not exist in Unicode, such as the subscript D of [α]D, are still formatted. Cells in the web add-in for Excel and in Google Sheets always use Unicode characters, because a part of a cell cannot be made subscript there.
+
 ### <img src="ChemFormatter.Lib/Resources/ChemName.png?raw=true" width="32" height="32" border="1" /> Set style as chemical name.
 
 tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
@@ -103,7 +105,7 @@ tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
 
 (2E,4Z)-hexa-2,4-diene ⇒ (2<i>E</i>,4<i>Z</i>)-hexa-2,4-diene
 
-L-phenylalanine ⇒ <small>L</small>-phenylalanine (ʟ-phenylalanine with a Unicode character in Excel and the Google applications)
+L-phenylalanine ⇒ <small>L</small>-phenylalanine (a smaller L in applications without small capitals, or ʟ-phenylalanine with Unicode characters)
 
 acetone O-ethyl S-methyl monothioketal ⇒ acetone <i>O</i>-ethyl <i>S</i>-methyl monothioketal
 
@@ -161,7 +163,7 @@ It is useful for formatting places that loses format information like cell refer
 
 CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
 
-In Word, it also converts small capitals. The other applications have no small capitals, so there the Unicode characters become normal capitals, which are made smaller in PowerPoint.
+In Word, it also converts small capitals. In the other applications, the Unicode characters become smaller capitals, and the conversion works only in this direction.
 
 <small>L</small>-phenylalanine ⇔ ʟ-phenylalanine
 

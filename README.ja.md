@@ -95,6 +95,8 @@ NH4+ + NO3- → NH4NO3 ⇒ NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</su
 
 VSTO アドインでは、リボンの「設定...」で、N3- のように別の読み方もありそうなイオンをダイアログで知らせるようにできます。既定では知らせません。Web アドインの作業ウィンドウでは、いつも表示します。
 
+下付き、上付き、小型大文字は、通常は書式で表します。設定を変えると、CH₃OH、SO₄²⁻、ʟ-Ala のように Unicode の文字を使います。VSTO アドインではリボンの「設定...」、Web アドインでは作業ウィンドウ、Google ドキュメントと Google スライドではサイドバーで切り替えます。[α]D の下付きの D のように Unicode にない文字は、この設定でも書式で表します。Web アドインの Excel のセルと Google スプレッドシートでは、セル内の一部を下付きにできないので、いつも Unicode の文字を使います。
+
 ### <img src="ChemFormatter.Lib/Resources/ChemName.png?raw=true" width="32" height="32" border="1" /> 化合物名: 化合物名の書式にする
 
 tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
@@ -103,7 +105,7 @@ tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
 
 (2E,4Z)-hexa-2,4-diene ⇒ (2<i>E</i>,4<i>Z</i>)-hexa-2,4-diene
 
-L-phenylalanine ⇒ <small>L</small>-phenylalanine (Excel と Google のアプリでは、Unicode の文字を使って ʟ-phenylalanine)
+L-phenylalanine ⇒ <small>L</small>-phenylalanine (小型大文字のないアプリでは小さい L。Unicode の文字を使う設定では ʟ-phenylalanine)
 
 acetone O-ethyl S-methyl monothioketal ⇒ acetone <i>O</i>-ethyl <i>S</i>-methyl monothioketal
 
@@ -161,7 +163,7 @@ Excel のセル参照のように、書式情報が失われる場所で役立�
 
 CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
 
-Word では、小型大文字も変換します。ほかのアプリでは小型大文字の書式を使わないので、Unicode の文字は通常の大文字に戻ります。PowerPoint では、戻した文字を小さくします。
+Word では、小型大文字も変換します。ほかのアプリでは、Unicode の文字を小さい大文字に戻す方向だけ変換できます。
 
 <small>L</small>-phenylalanine ⇔ ʟ-phenylalanine
 

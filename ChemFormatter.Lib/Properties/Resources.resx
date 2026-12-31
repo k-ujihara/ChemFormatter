@@ -180,6 +180,12 @@
   <data name="TextSettingsTitle" xml:space="preserve">
     <value>ChemFormatter Settings</value>
   </data>
+  <data name="TextSettingsUseUnicode" xml:space="preserve">
+    <value>Use Unicode characters for subscripts, superscripts, and small capitals, such as CH₃OH and ʟ-Ala</value>
+  </data>
+  <data name="TextSettingsUseUnicodeNote" xml:space="preserve">
+    <value>Characters that do not exist in Unicode, such as the subscript D of [α]D, are formatted. This setting does not change Style as char.</value>
+  </data>
   <data name="TextStyleAsChar" xml:space="preserve">
     <value>Style as char</value>
   </data>

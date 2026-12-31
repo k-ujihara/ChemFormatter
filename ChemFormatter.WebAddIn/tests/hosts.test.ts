@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FEATURES } from "../src/core/features.ts";
+import { featuresWithCharacters } from "../src/core/unicode.ts";
 import { NMR_FORMATS } from "../src/core/nmr.ts";
 import * as excel from "../src/hosts/excel.ts";
 import * as powerpoint from "../src/hosts/powerpoint.ts";
@@ -86,6 +87,42 @@ test("Word: small capitals as characters and back", async () => {
   assert.equal(web.chars[0]!.font.size, 8);
 });
 
+const CHARACTERS = featuresWithCharacters(FEATURES);
+
+test("Word: characters instead of formatting", async () => {
+  const doc = new FakeWord("SO42- L-Ala, t-BuOH");
+  doc.install(["WordApiDesktop"]);
+  doc.select(0, 5);
+  await word.format(CHARACTERS.ionFormula);
+  await rejects(word.format(CHARACTERS.ionFormula), "nothingFound");
+  doc.select(0, doc.chars.length);
+  await word.format(CHARACTERS.chemName);
+  assert.equal(doc.toString(), "SO₄²⁻ ʟ-Ala, <i>t</i>-BuOH");
+  // This command still converts between characters and formatting.
+  await word.format(CHARACTERS.styleAsChar);
+  assert.equal(doc.toString(), "SO<sub>4</sub><sup>2-</sup> <small>l</small>-Ala, <i>t</i>-BuOH");
+});
+
+test("Word: characters replace earlier formatting, and missing ones are formatted", async () => {
+  const doc = new FakeWord("CH3");
+  doc.install();
+  await word.format(FEATURES.chemFormula);
+  await word.format(CHARACTERS.chemFormula);
+  assert.equal(doc.toString(), "CH₃");
+
+  const rotation = new FakeWord("[a]D20 +25.5");
+  rotation.install();
+  await word.format(CHARACTERS.opticalRotation);
+  assert.equal(rotation.toString(), "[α]<sub>D</sub>²⁰ +25.5");
+
+  const digits = new FakeWord("R1-3");
+  digits.install();
+  for (const expected of ["R₁₋₃", "R¹⁻³", "R1-3"]) {
+    await word.format(CHARACTERS.subDigits);
+    assert.equal(digits.toString(), expected);
+  }
+});
+
 test("Word: NMR to a table and back keeps comments and surrounding text", async () => {
   const doc = new FakeWord("NMR δ 1.4 (1H, s), 1.9 (3H, d, J = 7.3 Hz, CH3). End");
   doc.install();
@@ -138,6 +175,8 @@ test("PowerPoint", async () => {
   });
   await powerpoint.format(FEATURES.chemFormula);
   assert.equal(doc.toString(), "<i>t</i>-BuOH, H<sub>2</sub>O, HC≡CH");
+  await powerpoint.format(CHARACTERS.chemFormula);
+  assert.equal(doc.toString(), "<i>t</i>-BuOH, H₂O, HC≡CH");
 });
 
 test("Excel: cells", async () => {

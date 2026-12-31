@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { featuresWithCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import { format } from "../src/docs.ts";
 import { FakeContainer, FakeText, image, install, partial, whole } from "./fake-docs.ts";
 
@@ -59,13 +60,30 @@ test("replaced characters keep their formatting", () => {
   assert.equal(String(alone), "≡");
 });
 
-test("small capitals become Unicode characters, and can be changed back", () => {
-  const text = new FakeText("L-Ala, DL-Ala");
+test("small capitals are made smaller, also when the size comes from the style", () => {
+  const sizeOf = (own: number | null, heading: string, sizes: Record<string, number>) => {
+    const text = new FakeText("L-Ala", own);
+    install([whole(new FakeContainer("PARAGRAPH", [text], heading))], sizes);
+    format(FEATURES.chemName);
+    assert.equal(text.chars[1]!.size, own);
+    return text.chars[0]!.size;
+  };
+  assert.equal(sizeOf(10, "NORMAL", {}), 8);
+  assert.equal(sizeOf(null, "HEADING1", { HEADING1: 20, NORMAL: 10 }), 16);
+  assert.equal(sizeOf(null, "HEADING1", { NORMAL: 10 }), 8);
+  assert.equal(sizeOf(null, "NORMAL", {}), 11 * 0.8);
+});
+
+test("characters instead of formatting", () => {
+  const features = featuresWithCharacters(FEATURES);
+  const text = new FakeText("L-Ala, CH3, [a]D20 +25", 10);
   install([whole(text)]);
-  format(FEATURES.chemName);
-  assert.equal(String(text), "ʟ-Ala, ᴅʟ-Ala");
-  format(FEATURES.styleAsChar);
-  assert.equal(String(text), "L-Ala, DL-Ala");
+  format(FEATURES.chemFormula);
+  for (const name of ["chemName", "chemFormula", "opticalRotation"] as const)
+    format(features[name]);
+  assert.equal(String(text), "ʟ-Ala, CH₃, [α]<sub>D</sub>²⁰ +25");
+  format(features.styleAsChar);
+  assert.equal(String(text), "L-Ala, CH<sub>3</sub>, [α]<sub>D</sub><sup>20</sup> +25");
 });
 
 test("tells when there is nothing to do", () => {

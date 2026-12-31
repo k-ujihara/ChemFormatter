@@ -19,6 +19,10 @@ A version of ChemFormatter built with Office.js. Unlike the VSTO add-ins, it is 
 
 Word paragraphs are analyzed one at a time. The NMR format is saved in the same document property as in the VSTO add-in, so both can be used with the same document.
 
+## Unicode characters instead of formatting
+
+In Word and PowerPoint, the task pane has a setting to use Unicode characters, such as `CH₃OH` and `ʟ-Ala`, instead of formatting. It is off by default. It also applies to the ribbon buttons, and is saved in the same way as the setting for [messages](#messages).
+
 ## Messages
 
 When a ribbon button cannot format the text, nothing is shown by default. To show the reason in a dialog, open the task pane with the ChemFormatter button and turn on the setting there. The setting is saved on each computer, and may be separate for Word, Excel, and PowerPoint. The buttons in the task pane always show the result in the task pane.

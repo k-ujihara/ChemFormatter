@@ -1,6 +1,6 @@
 import { nextScript } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
 import type { Analyzer, Command, Script } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
-import { style, toSmallCapitals, unstyle } from "../../ChemFormatter.WebAddIn/src/core/scripts.ts";
+import { style, unstyle } from "../../ChemFormatter.WebAddIn/src/core/scripts.ts";
 
 type TextRange = GoogleAppsScript.Slides.TextRange;
 type PageElement = GoogleAppsScript.Slides.PageElement;
@@ -84,8 +84,7 @@ function apply({ range, start: offset, content }: Part, command: Command): void 
       text.getTextStyle().setBold(true);
       break;
     case "smallCaps":
-      // Formatting as small capitals does not change letters that are already capitals, so Unicode characters are used.
-      text.setText(toSmallCapitals(content.slice(command.start, command.start + command.length)));
+      reduceSize(text);
       break;
     case "subscript":
     case "superscript":
@@ -99,6 +98,10 @@ function apply({ range, start: offset, content }: Part, command: Command): void 
       // Keeps the formatting of the first character.
       text.setText(command.text);
       break;
+    case "character":
+      setScript(text, "normal");
+      text.setText(command.text);
+      break;
     case "styleByChar": {
       const script = scriptOf(text);
       const char = script === "normal" ? undefined : style(content[command.start]!, script);
@@ -110,11 +113,21 @@ function apply({ range, start: offset, content }: Part, command: Command): void 
     }
     case "unstyleByChar": {
       const plain = unstyle(content[command.start]!);
-      setScript(text, plain.script);
+      if (plain.smallCaps)
+        reduceSize(text);
+      else
+        setScript(text, plain.script);
       text.setText(plain.char);
       break;
     }
   }
+}
+
+/** Small capitals do not change letters that are already capitals. The same as in PowerPoint. */
+function reduceSize(text: TextRange): void {
+  const size = text.getTextStyle().getFontSize() as number | null;
+  if (size)
+    text.getTextStyle().setFontSize(size * 0.8);
 }
 
 function scriptOf(text: TextRange): Script {

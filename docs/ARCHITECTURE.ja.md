@@ -173,12 +173,18 @@ classDiagram
 図は代表的なものだけです。全体は次の 3 種類に分かれます。
 
 - **書式**: `ItalicCommand`、`BoldCommand`、`SmallCapitalCommand`、`SubscriptCommand`、`SuperscriptCommand`、`ChangeScriptCommand`
-- **文字の置換と変換**: `ReplaceStringCommand`、`StyleByCharCommand`、`UnstyleByCharCommand`
+- **文字の置換と変換**: `ReplaceStringCommand`、`CharacterCommand`、`StyleByCharCommand`、`UnstyleByCharCommand`
 - **編集操作**: `ChangeSelectionCommand`、`MoveToCommand`、`TypeTextCommand`、`TypeParagraphCommand`、`TypeBackspaceCommand`、`CopyAndPasteCommand`、`FontResetCommand`、`EnableItalicCommand`
 
 位置は、選択された文字列の先頭を 0 とします。文書上の位置への換算は適用側の仕事です。
 
 `ChangeScriptCommand` や `StyleByCharCommand` の結果は、現在の書式によって変わります。解析側は書式を知らないため、判断は適用側で行います。
+
+### 書式の代わりに Unicode の文字を使う
+
+Unicode の文字を使う設定がオンのときは、解析と適用の間で `CharacterFormatting` (TypeScript では `src/core/unicode.ts`) がコマンドを変換します。下付き、上付き、小型大文字のコマンドを `CharacterCommand` に置き換えます。このコマンドは、₃ のような文字を入れて、下付きや上付きの書式を外します。下付きの D のように Unicode にない文字では、元のコマンドを残します。解析の規則は、この設定を知りません。「文字でスタイル」と NMR には使いません。
+
+既定は書式です。設定の保存先は、`UserSettings` がレジストリ、Web アドインが `localStorage`、Google アドオンがスクリプトのユーザー プロパティです。Web アドインの Excel のセルと Google スプレッドシートでは、いつも文字を使います。VSTO アドインの Excel では、設定がオンのとき、数式と数値のセルを飛ばします。文字列の一部を置き換えられないためです。
 
 ## アプリケーションごとの違い
 
@@ -187,7 +193,7 @@ classDiagram
 | 適用クラス | `WordApplyer` | `Applyer` | `Applyer` |
 | 操作の対象 | `Selection` | セルまたは図形の `Characters` | `TextRange.Characters` |
 | 対応する選択 | 文字列、表の列、図形 | セル、図形、グラフのタイトル | 文字列 |
-| 小型大文字 | `SmallCaps` を設定して小文字に変換 | ʟ のような Unicode 文字 | 文字サイズを 0.8 倍 |
+| 小型大文字 | `SmallCaps` を設定して小文字に変換 | 文字サイズを 0.8 倍 | 文字サイズを 0.8 倍 |
 | 進捗ダイアログ | あり (NMR を除く) | あり | なし |
 | NMR | 対応 | 非対応 | 非対応 |
 

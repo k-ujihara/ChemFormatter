@@ -70,6 +70,14 @@ namespace ChemFormatter.PowerPointAddIn
                                         range.Text = cmd.Replacement;
                                     });
                                 break;
+                            case CharacterCommand cmd:
+                                SelectAndAction(save.Start, cmd, (range) =>
+                                    {
+                                        range.Font.Subscript = Office.MsoTriState.msoFalse;
+                                        range.Font.Superscript = Office.MsoTriState.msoFalse;
+                                        range.Text = cmd.Character.ToString();
+                                    });
+                                break;
                             case ItalicCommand cmd:
                                 SelectAndAction(save.Start, cmd, (range) => range.Font.Italic = Office.MsoTriState.msoTrue);
                                 break;

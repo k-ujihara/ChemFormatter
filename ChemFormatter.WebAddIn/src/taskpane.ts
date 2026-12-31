@@ -4,7 +4,7 @@ import { NMR_FORMATS, nmrFormatFromLabel } from "./core/nmr.ts";
 import { getNmrFormat, setNmrFormat } from "./hosts/word.ts";
 import { attempt, runAction } from "./run.ts";
 import type { ActionName } from "./run.ts";
-import { getShowDialog, setShowDialog } from "./settings.ts";
+import { getShowDialog, getUseCharacters, setShowDialog, setUseCharacters } from "./settings.ts";
 import { message, shared, version } from "./strings.ts";
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -20,20 +20,26 @@ void Office.onReady(async ({ host }) => {
   element("version").textContent = `ChemFormatter ${version}`;
   status.textContent = message("instruction", locale);
 
-  const showDialog = element<HTMLInputElement>("show-dialog");
   element("settings-label").textContent = message("settings", locale);
   element("show-dialog-label").textContent = message("showDialog", locale);
-  showDialog.checked = getShowDialog();
-  showDialog.addEventListener("change", () => {
-    if (setShowDialog(showDialog.checked))
-      return;
-    showDialog.checked = getShowDialog();
-    status.textContent = message("settingNotSaved", locale);
-  });
+  const bind = (id: string, get: () => boolean, set: (value: boolean) => boolean) => {
+    const box = element<HTMLInputElement>(id);
+    box.checked = get();
+    box.addEventListener("change", () => {
+      if (set(box.checked))
+        return;
+      box.checked = get();
+      status.textContent = message("settingNotSaved", locale);
+    });
+  };
+  bind("show-dialog", getShowDialog, setShowDialog);
+  bind("use-characters", getUseCharacters, setUseCharacters);
 
   const isWord = host === Office.HostType.Word;
   element("nmr").hidden = !isWord;
   element("style-as-char").hidden = host === Office.HostType.Excel;
+  // Excel uses characters anyway.
+  element("characters").hidden = host === Office.HostType.Excel;
 
   async function run(operation: (ambiguous: AmbiguousIon[]) => ReturnType<typeof runAction>) {
     const ambiguous: AmbiguousIon[] = [];

@@ -69,6 +69,19 @@ namespace ChemFormatter
         }
     }
 
+    /// <summary>
+    /// Replaces a character with one that has the style in itself, such as ₃. The subscript or superscript formatting is removed.
+    /// </summary>
+    public class CharacterCommand : RangeCommand
+    {
+        public char Character { get; }
+
+        public CharacterCommand(int start, char character) : base(start, 1)
+        {
+            this.Character = character;
+        }
+    }
+
     public class EnableItalicCommand : PCommand
     {
     }
