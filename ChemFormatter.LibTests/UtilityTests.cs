@@ -26,5 +26,11 @@ namespace ChemFormatter
             s = Utility.Normalize("０１２３４５６７８９，．");
             Assert.IsTrue(string.Equals("0123456789,.", s, StringComparison.Ordinal));
         }
+
+        [TestMethod()]
+        public void NormalizeMinusTest()
+        {
+            Assert.AreEqual("NO3-, Cl-", Utility.Normalize("NO3\u2212, Cl\u2013"));
+        }
     }
 }

@@ -1,7 +1,7 @@
 const SMALL_FORMS = ",、.・;:?!-(){}[]#&*+-<>=あ\\$%@ああああ";
 
 const SINGLE: Record<number, string> = {
-  0x2013: "-", 0x2019: "'", 0x3000: " ",
+  0x2013: "-", 0x2212: "-", 0x2019: "'", 0x3000: " ",
   0xffe0: "¢", 0xffe1: "£", 0xffe2: "¬", 0xffe3: "¯", 0xffe4: "¦", 0xffe5: "¥", 0xffe8: "|",
 };
 

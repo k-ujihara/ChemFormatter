@@ -89,6 +89,15 @@ test("a digit before the sign is a number of atoms in listed ions, and a charge 
     assert.equal(render("ionFormula", text), expected);
 });
 
+test("the minus sign and the en dash are read as a hyphen, and stay in the document", () => {
+  for (const minus of ["\u2212", "\u2013"]) {
+    assert.equal(render("ionFormula", `NO3${minus}`), `NO<sub>3</sub><sup>${minus}</sup>`);
+    assert.equal(render("ionFormula", `SO42${minus}`), `SO<sub>4</sub><sup>2${minus}</sup>`);
+    assert.equal(render("ionFormula", `[M ${minus} H]${minus}`), `[M ${minus} H]<sup>${minus}</sup>`);
+    assert.equal(formatWithUnicode(`SO42${minus}`, FEATURES.ionFormula).text, "SO₄²⁻");
+  }
+});
+
 test("every listed ion has a single charge", () => {
   for (const [ions, sign] of [[SINGLE_CHARGE_IONS.anions, "-"], [SINGLE_CHARGE_IONS.cations, "+"]] as const)
     for (const ion of ions.split(" "))

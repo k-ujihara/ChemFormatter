@@ -50,6 +50,7 @@ namespace ChemFormatter
             switch (i)
             {
                 case 0x2013: // en-dash
+                case 0x2212: // minus sign
                     return '-';
                 case 0x2019: //Zenkaku "'"
                     return '\'';

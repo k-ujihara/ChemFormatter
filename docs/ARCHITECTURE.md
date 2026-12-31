@@ -118,7 +118,7 @@ In ion formulas, one digit before the sign is ambiguous: it is a charge in Fe3+,
 
 ### Normalization and character positions
 
-`Utility.Normalize` replaces full-width letters and digits, en dashes, and so on with their plain counterparts to simplify analysis. It always converts **one character to one character**, so positions found by analysis are valid in the original document. A conversion that changes the number of characters would shift the formatting to the wrong place.
+`Utility.Normalize` replaces full-width letters and digits, en dashes, minus signs (U+2212), and so on with their plain counterparts to simplify analysis. It always converts **one character to one character**, so positions found by analysis are valid in the original document. A conversion that changes the number of characters would shift the formatting to the wrong place.
 
 Only "Style as characters" skips normalization, because it handles the Unicode characters themselves.
 
