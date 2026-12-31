@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Command } from "../src/core/commands.ts";
 import { FEATURES } from "../src/core/features.ts";
@@ -6,6 +7,7 @@ import type { FeatureName } from "../src/core/features.ts";
 import { NMR_FORMATS, convertNmr, parseTableLine, parseTextItem, splitItems } from "../src/core/nmr.ts";
 import type { NmrFormat, Peak } from "../src/core/nmr.ts";
 import { normalize } from "../src/core/normalize.ts";
+import { SINGLE_CHARGE_IONS } from "../src/core/ions.ts";
 import { formatWithUnicode } from "../src/core/unicode.ts";
 
 const TAGS: Partial<Record<Command["kind"], string>> = { italic: "i", bold: "b", smallCaps: "small", subscript: "sub", superscript: "sup" };
@@ -44,6 +46,61 @@ test("examples in README.md", () => {
   ];
   for (const [feature, text, expected] of cases)
     assert.equal(render(feature, text), expected);
+});
+
+test("a digit before the sign is a number of atoms in listed ions, and a charge in others", () => {
+  const cases = {
+    "NO3-": "NO<sub>3</sub><sup>-</sup>",
+    "NH4+": "NH<sub>4</sub><sup>+</sup>",
+    "HCO3-": "HCO<sub>3</sub><sup>-</sup>",
+    "MnO4-": "MnO<sub>4</sub><sup>-</sup>",
+    "HSO4-": "HSO<sub>4</sub><sup>-</sup>",
+    "H2PO4-": "H<sub>2</sub>PO<sub>4</sub><sup>-</sup>",
+    "ClO4-": "ClO<sub>4</sub><sup>-</sup>",
+    "BF4-": "BF<sub>4</sub><sup>-</sup>",
+    "PF6-": "PF<sub>6</sub><sup>-</sup>",
+    "I3-": "I<sub>3</sub><sup>-</sup>",
+    "N3-": "N<sub>3</sub><sup>-</sup>",
+    "CH3CO2-": "CH<sub>3</sub>CO<sub>2</sub><sup>-</sup>",
+    "CF3SO3-": "CF<sub>3</sub>SO<sub>3</sub><sup>-</sup>",
+    "CH3NH3+": "CH<sub>3</sub>NH<sub>3</sub><sup>+</sup>",
+    "NBu4+": "NBu<sub>4</sub><sup>+</sup>",
+    "Ag(NH3)2+": "Ag(NH<sub>3</sub>)<sub>2</sub><sup>+</sup>",
+    "B(OH)4-": "B(OH)<sub>4</sub><sup>-</sup>",
+    "NH4+ + NO3- → NH4NO3": "NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</sup> → NH<sub>4</sub>NO<sub>3</sub>",
+    "Fe3+": "Fe<sup>3+</sup>",
+    "Co2+": "Co<sup>2+</sup>",
+    "O2-": "O<sup>2-</sup>",
+    "SO42-": "SO<sub>4</sub><sup>2-</sup>",
+    "CO32-": "CO<sub>3</sub><sup>2-</sup>",
+    "SO32-": "SO<sub>3</sub><sup>2-</sup>",
+    "PO43-": "PO<sub>4</sub><sup>3-</sup>",
+    "HPO42-": "HPO<sub>4</sub><sup>2-</sup>",
+    "MnO42-": "MnO<sub>4</sub><sup>2-</sup>",
+    "Cr2O72-": "Cr<sub>2</sub>O<sub>7</sub><sup>2-</sup>",
+    "Hg22+": "Hg<sub>2</sub><sup>2+</sup>",
+    "H3O+": "H<sub>3</sub>O<sup>+</sup>",
+    "[Fe(CN)6]3-": "[Fe(CN)<sub>6</sub>]<sup>3-</sup>",
+    "VO2+": "VO<sup>2+</sup>",
+    "FeOH2+": "FeOH<sup>2+</sup>",
+    "FeCl2+": "FeCl<sup>2+</sup>",
+  };
+  for (const [text, expected] of Object.entries(cases))
+    assert.equal(render("ionFormula", text), expected);
+});
+
+test("every listed ion has a single charge", () => {
+  for (const [ions, sign] of [[SINGLE_CHARGE_IONS.anions, "-"], [SINGLE_CHARGE_IONS.cations, "+"]] as const)
+    for (const ion of ions.split(" "))
+      assert.ok(render("ionFormula", ion + sign).endsWith(`</sub><sup>${sign}</sup>`), ion + sign);
+});
+
+test("the VSTO add-ins have the same list of ions", () => {
+  const code = readFileSync(new URL("../../ChemFormatter.Lib/SingleChargeIons.cs", import.meta.url), "utf8");
+  const listOf = (name: string) =>
+    [...new RegExp(`${name} =\\s*\\{(.*?)\\};`, "s").exec(code)![1]!.matchAll(/"([^"]*)"/g)].map(m => m[1]).join(" ");
+  assert.equal(listOf("Anions"), SINGLE_CHARGE_IONS.anions);
+  assert.equal(listOf("Cations"), SINGLE_CHARGE_IONS.cations);
 });
 
 test("things that are not formatted", () => {

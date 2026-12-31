@@ -1,0 +1,61 @@
+﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Linq;
+using System.Text.RegularExpressions;
+
+namespace ChemFormatter.Tests
+{
+    [TestClass()]
+    public class IonFormulaQueryTests
+    {
+        [TestMethod()]
+        [DataRow("NO3-", "NO<sub>3</sub><sup>-</sup>")]
+        [DataRow("NH4+", "NH<sub>4</sub><sup>+</sup>")]
+        [DataRow("HCO3-", "HCO<sub>3</sub><sup>-</sup>")]
+        [DataRow("MnO4-", "MnO<sub>4</sub><sup>-</sup>")]
+        [DataRow("HSO4-", "HSO<sub>4</sub><sup>-</sup>")]
+        [DataRow("H2PO4-", "H<sub>2</sub>PO<sub>4</sub><sup>-</sup>")]
+        [DataRow("ClO4-", "ClO<sub>4</sub><sup>-</sup>")]
+        [DataRow("BF4-", "BF<sub>4</sub><sup>-</sup>")]
+        [DataRow("PF6-", "PF<sub>6</sub><sup>-</sup>")]
+        [DataRow("I3-", "I<sub>3</sub><sup>-</sup>")]
+        [DataRow("N3-", "N<sub>3</sub><sup>-</sup>")]
+        [DataRow("CH3CO2-", "CH<sub>3</sub>CO<sub>2</sub><sup>-</sup>")]
+        [DataRow("CF3SO3-", "CF<sub>3</sub>SO<sub>3</sub><sup>-</sup>")]
+        [DataRow("CH3NH3+", "CH<sub>3</sub>NH<sub>3</sub><sup>+</sup>")]
+        [DataRow("NBu4+", "NBu<sub>4</sub><sup>+</sup>")]
+        [DataRow("Ag(NH3)2+", "Ag(NH<sub>3</sub>)<sub>2</sub><sup>+</sup>")]
+        [DataRow("B(OH)4-", "B(OH)<sub>4</sub><sup>-</sup>")]
+        [DataRow("NH4+ + NO3- → NH4NO3", "NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</sup> → NH<sub>4</sub>NO<sub>3</sub>")]
+        [DataRow("Fe3+", "Fe<sup>3+</sup>")]
+        [DataRow("Co2+", "Co<sup>2+</sup>")]
+        [DataRow("O2-", "O<sup>2-</sup>")]
+        [DataRow("SO42-", "SO<sub>4</sub><sup>2-</sup>")]
+        [DataRow("CO32-", "CO<sub>3</sub><sup>2-</sup>")]
+        [DataRow("SO32-", "SO<sub>3</sub><sup>2-</sup>")]
+        [DataRow("PO43-", "PO<sub>4</sub><sup>3-</sup>")]
+        [DataRow("HPO42-", "HPO<sub>4</sub><sup>2-</sup>")]
+        [DataRow("MnO42-", "MnO<sub>4</sub><sup>2-</sup>")]
+        [DataRow("Cr2O72-", "Cr<sub>2</sub>O<sub>7</sub><sup>2-</sup>")]
+        [DataRow("Hg22+", "Hg<sub>2</sub><sup>2+</sup>")]
+        [DataRow("H3O+", "H<sub>3</sub>O<sup>+</sup>")]
+        [DataRow("[Fe(CN)6]3-", "[Fe(CN)<sub>6</sub>]<sup>3-</sup>")]
+        [DataRow("VO2+", "VO<sup>2+</sup>")]
+        [DataRow("FeOH2+", "FeOH<sup>2+</sup>")]
+        [DataRow("FeCl2+", "FeCl<sup>2+</sup>")]
+        public void DigitBeforeSign(string text, string expected)
+        {
+            Assert.AreEqual(expected, Render(text));
+        }
+
+        /// <summary>Later commands override earlier ones, as in the applications.</summary>
+        static string Render(string text)
+        {
+            var tags = new string[text.Length];
+            foreach (var command in IonFormulaQuery.MakeCommand(text).OfType<RangeCommand>())
+                for (int i = command.Start; i < command.Start + command.Length; i++)
+                    tags[i] = command is SubscriptCommand ? "sub" : command is SuperscriptCommand ? "sup" : null;
+            var html = string.Concat(text.Select((c, i) => tags[i] == null ? c.ToString() : $"<{tags[i]}>{c}</{tags[i]}>"));
+            return Regex.Replace(html, @"</(\w+)><\1>", "");
+        }
+    }
+}

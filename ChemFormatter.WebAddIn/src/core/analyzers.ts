@@ -1,4 +1,5 @@
 import type { Analyzer, Command } from "./commands.ts";
+import { SINGLE_CHARGE_ION } from "./ions.ts";
 import { B, W, group } from "./regex.ts";
 import { FROM_SUBSCRIPT, FROM_SUPERSCRIPT, TO_SUBSCRIPT, TO_SUPERSCRIPT } from "./scripts.ts";
 
@@ -9,7 +10,7 @@ const ELEMENTS = "H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|
 
 const RE_R_DIGIT = /[A-Za-z](?<x>\d+(-\d+)?)/dgu;
 const RE_SUBSCRIPT = /[)}\]A-Za-z](?<x>\d+(-\d+)?)/dgu;
-const RE_ION = /[)}\]A-Za-z0-9](?<x>[2-7]?[+-])/dgu;
+const RE_ION = new RegExp(String.raw`(?:${SINGLE_CHARGE_ION}|[)}\]A-Za-z0-9])(?<x>[2-7]?[+\-])`, "dgu");
 const RE_ITALIC_PREFIX = new RegExp(`${B}(?<x>${ITALIC_PREFIXES})-`, "dgu");
 const RE_STEREO = new RegExp(`${B}\\d*(?<x>E|Z|EZ|ZE|R|S|RS|SR)${B}`, "dgu");
 const RE_SMALL_CAPS = new RegExp(`${B}(?<x>D|L|DL)-`, "dgu");
