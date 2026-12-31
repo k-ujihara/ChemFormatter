@@ -1,5 +1,5 @@
-# Tests the Google Docs prototype. It uses the analysis code of the web add-in, so changes there are tested too.
-name: Google Docs add-on
+# Tests the prototype for Google Docs, Google Sheets, and Google Slides. It uses the analysis code of the web add-in, so changes there are tested too.
+name: Google add-on
 
 on:
   push:

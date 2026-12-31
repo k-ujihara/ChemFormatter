@@ -13,6 +13,8 @@ ChemFormatter は、化学式や化合物名などの書式を整える、Micros
 
 Windows では VSTO アドインをお勧めします。
 
+ほかに、[Google ドキュメント・スプレッドシート・スライド用の試作版](#google-ドキュメントスプレッドシートスライド-試作版)があります。
+
 ## インストール
 
 ### VSTO アドイン
@@ -34,6 +36,10 @@ msiexec /i ChemFormatter-<version>.msi /qn ADDLOCAL=Main,Word,Excel
 
 https://k-ujihara.github.io/ChemFormatter/ を開き、お使いの環境の手順に従ってください。VSTO アドインとの違いと開発方法は、[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) を参照してください。
 
+### Google ドキュメント・スプレッドシート・スライド (試作版)
+
+Google ドキュメントでは、Word 用アドインのすべての機能が使えます。Google スライドでは、NMR のコマンド以外が使えます。Google スプレッドシートでは、下付きと上付きを CH₃OH のような Unicode の文字に置き換えます。「文字でスタイル」と NMR のコマンドはありません。解析には Web アドインと同じコードを使っています。Google Workspace Marketplace では公開しておらず、リリースにも含まれていません。試すには、Node.js でビルドし、Apps Script としてドキュメント、スプレッドシート、プレゼンテーションに追加します。手順は [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
+
 ### 古いバージョン
 
 - VSTO アドイン: Windows の「設定」でインストール済みのバージョンをアンインストールしてから、[Releases](https://github.com/k-ujihara/ChemFormatter/releases) で古いバージョンのインストーラーをダウンロードします。
@@ -51,11 +57,11 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 コードの構造は[アーキテクチャーの説明](docs/ARCHITECTURE.ja.md)を参照してください。
 
-Web アドインは別にビルドします。[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) を参照してください。
+Web アドインと Google ドキュメント・スプレッドシート・スライド用の試作版は、それぞれ別にビルドします。[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) と [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
 
 ## 使い方
 
-書式を整える文字列を選択し、リボンの「アドイン」タブにある ChemFormatter グループのボタンをクリックします。Web アドインでは、ボタンは「ChemFormatter」タブにあります。
+書式を整える文字列を選択し、リボンの「アドイン」タブにある ChemFormatter グループのボタンをクリックします。Web アドインでは、ボタンは「ChemFormatter」タブにあります。Google ドキュメント、スプレッドシート、スライドでは、「拡張機能」メニューのサブメニューとサイドバーから使います。
 
 [Microsoft Word でのデモ動画 (YouTube)](https://youtu.be/-__dqdZxyFU)
 
@@ -152,7 +158,7 @@ CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
 
 ### <img src="ChemFormatter.Lib/Resources/NMRSpectrum.png?raw=true" width="32" height="32" border="1" /> NMR書式設定: タブ区切りの表から NMR スペクトルの記述を作る
 
-Microsoft Word でのみ使えます。
+Microsoft Word と Google ドキュメント用の試作版でのみ使えます。
 
 1.45&nbsp;<font color="gray">␉</font>&nbsp;1H
 

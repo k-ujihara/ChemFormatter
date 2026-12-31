@@ -1,0 +1,94 @@
+// What the scripts for Google Docs, Google Sheets, and Google Slides share: the menu, the sidebar, and a check of the runtime.
+import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import type { FeatureName } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import type { Command } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
+import { textsFor } from "./strings.ts";
+import type { TextKey } from "./strings.ts";
+
+export interface Host<Name extends TextKey> {
+  names: readonly Name[];
+  getUi(): GoogleAppsScript.Base.Ui;
+  /** Returns the key of what to tell the user. */
+  run(name: Name): TextKey;
+  /** Shows a message about a command that was chosen in the menu. */
+  notify(text: string): void;
+  instruction: TextKey;
+  /** Adds more items after the commands. */
+  extendMenu?(menu: GoogleAppsScript.Base.Menu): void;
+  /** The choices in the sidebar. Without this, the sidebar has only buttons. */
+  nmrFormats?(): { labels: string[]; current: string };
+}
+
+export const texts = () => textsFor(Session.getActiveUserLocale());
+
+export function createAddOn<Name extends TextKey>(host: Host<Name>) {
+  function run(name: Name): TextKey {
+    const start = Date.now();
+    const result = host.run(name);
+    console.log(`${name}: ${result}, ${Date.now() - start} ms`);
+    return result;
+  }
+
+  return {
+    onOpen(): void {
+      const t = texts();
+      const menu = host.getUi().createAddonMenu();
+      for (const name of host.names)
+        menu.addItem(t[name], name);
+      host.extendMenu?.(menu);
+      menu.addSeparator().addItem(t.sidebar, "showSidebar").addToUi();
+    },
+
+    runFromMenu(name: Name): void {
+      const result = run(name);
+      if (result !== "done")
+        host.notify(texts()[result]);
+    },
+
+    /** Returns what to tell the user. */
+    runFromSidebar(name: string): string {
+      const known = host.names.find(n => n === name);
+      if (!known)
+        throw new Error(`Unknown feature: ${name}`);
+      return texts()[run(known)];
+    },
+
+    showSidebar(): void {
+      const t = texts();
+      const formats = host.nmrFormats?.();
+      const template = HtmlService.createTemplateFromFile("sidebar");
+      Object.assign(template, {
+        instruction: t[host.instruction],
+        working: t.working,
+        buttons: host.names.map(name => [name, t[name]]),
+        nmrFormat: t.nmrFormat,
+        nmrFormats: formats?.labels ?? [],
+        currentNmrFormat: formats?.current ?? "",
+      });
+      host.getUi().showSidebar(template.evaluate().setTitle("ChemFormatter"));
+    },
+  };
+}
+
+const CHECKS: [FeatureName, string, string][] = [
+  ["chemFormula", "HC#CCH2OH", "subscript 6+1, replace 2+1"],
+  ["ionFormula", "SO42-", "subscript 2+2, superscript 3+2"],
+  ["chemName", "(2E,4Z)-hexa-2,4-diene", "italic 2+1, italic 5+1"],
+  ["citation", "J. Am. Chem. Soc. 2017, 123, 1-10.", "italic 0+17, bold 18+4, italic 24+3"],
+  ["opticalRotation", "[a]D20 +25.5 (c 1.5)", "replace 1+1, subscript 3+1, superscript 4+2, italic 14+1"],
+  // Letters of any language are word characters, so nothing is found.
+  ["chemName", "化合物t-ブチル", ""],
+];
+
+/** Run this in the Apps Script editor. It checks that the regular expressions work there, without a document. */
+export function checkRuntime(): void {
+  const show = (c: Command) => `${c.kind} ${c.start}+${c.length}`;
+  for (const [name, text, expected] of CHECKS) {
+    const actual = FEATURES[name](text).map(show).join(", ");
+    if (actual !== expected)
+      throw new Error(`${name} "${text}": expected "${expected}", but got "${actual}"`);
+  }
+  const start = Date.now();
+  FEATURES.chemName("(2E,4Z)-hexa-2,4-diene, ".repeat(1000));
+  console.log(`OK. Analysis of 24,000 characters: ${Date.now() - start} ms`);
+}

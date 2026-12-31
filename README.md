@@ -13,6 +13,8 @@ ChemFormatter is a chemical formatter add-in for Microsoft Word, Excel, and Powe
 
 On Windows, the VSTO add-in is recommended.
 
+There is also a [prototype for Google Docs, Google Sheets, and Google Slides](#google-docs-google-sheets-and-google-slides-prototype).
+
 ## Install
 
 ### VSTO add-in
@@ -34,6 +36,10 @@ msiexec /i ChemFormatter-<version>.msi /qn ADDLOCAL=Main,Word,Excel
 
 Open https://k-ujihara.github.io/ChemFormatter/ and follow the instructions for your computer. For the differences from the VSTO add-in and for development, see [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md).
 
+### Google Docs, Google Sheets, and Google Slides (prototype)
+
+In Google Docs, the prototype has all the features of the Word add-ins. In Google Slides, it has all of them except the NMR commands. In Google Sheets, subscripts and superscripts become Unicode characters, such as CH₃OH, and "Style as char" and the NMR commands are not available. The prototype uses the same analysis code as the web add-in. It is not on the Google Workspace Marketplace and is not included in the releases. To try it, build it with Node.js and add it to a document, spreadsheet, or presentation as an Apps Script. See [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
+
 ### Older versions
 
 - VSTO add-in: uninstall the installed version in Windows Settings, and then download the installer of the older version from [Releases](https://github.com/k-ujihara/ChemFormatter/releases).
@@ -51,11 +57,11 @@ This runs the tests and creates the installers in `artifacts`. The version is de
 
 For the structure of the code, see [Architecture](docs/ARCHITECTURE.md).
 
-The web add-in is built separately. See [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md).
+The web add-in and the prototype for Google Docs, Google Sheets, and Google Slides are built separately. See [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md) and [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
 
 ## How to Use
 
-Select text to format and click one of the buttons below in the ChemFormatter group on the Add-ins tab of the ribbon. In the web add-in, the buttons are on the ChemFormatter tab.
+Select text to format and click one of the buttons below in the ChemFormatter group on the Add-ins tab of the ribbon. In the web add-in, the buttons are on the ChemFormatter tab. In Google Docs, Google Sheets, and Google Slides, the commands are in a submenu of the Extensions menu and in the sidebar.
 
 [Demo Movie for Microsoft Word at YouTube](https://youtu.be/-__dqdZxyFU)
 
@@ -152,7 +158,7 @@ CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
 
 ### <img src="ChemFormatter.Lib/Resources/NMRSpectrum.png?raw=true" width="32" height="32" border="1" /> Format NMR spectrum specification from tab separated table.
 
-Only Microsoft Word is supported.
+Only Microsoft Word and the prototype for Google Docs are supported.
 
 1.45&nbsp;<font color="gray">␉</font>&nbsp;1H
 

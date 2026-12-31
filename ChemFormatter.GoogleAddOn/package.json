@@ -1,7 +1,7 @@
 {
   "name": "chemformatter-google-addon",
   "private": true,
-  "description": "Prototype of ChemFormatter for Google Docs",
+  "description": "Prototype of ChemFormatter for Google Docs, Google Sheets, and Google Slides",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -10,6 +10,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "push": "npm run build && clasp push --force",
+    "push:sheets": "npm run build && clasp --project .clasp-sheets.json push --force",
+    "push:slides": "npm run build && clasp --project .clasp-slides.json push --force",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/*.test.ts\""
   },

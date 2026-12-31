@@ -1,3 +1,7 @@
 dist/
+dist-sheets/
+dist-slides/
 node_modules/
 .clasp.json
+.clasp-sheets.json
+.clasp-slides.json
