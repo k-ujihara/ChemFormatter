@@ -34,6 +34,20 @@ namespace ChemFormatter
             set => SetFlag(nameof(UseUnicodeCharacters), value);
         }
 
+        /// <summary>Whether Style as char also converts bold and italic characters. The default is false.</summary>
+        public bool ConvertBoldItalic
+        {
+            get => GetFlag(nameof(ConvertBoldItalic));
+            set => SetFlag(nameof(ConvertBoldItalic), value);
+        }
+
+        /// <summary>Whether Style as char uses sans-serif characters for bold and italic. The default is false.</summary>
+        public bool UseSansSerif
+        {
+            get => GetFlag(nameof(UseSansSerif));
+            set => SetFlag(nameof(UseSansSerif), value);
+        }
+
         bool GetFlag(string name)
         {
             try

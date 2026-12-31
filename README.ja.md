@@ -155,7 +155,7 @@ dichloro(N,N,N',N'-tetramethylethylenediamine)zinc(II) ⇒ dichloro(<i>N</i>,<i>
 
 [a]D20 -25.5° (c 1.5, CHCl<sub>3</sub>) ⇒ [α]<sub>D</sub><sup>20</sup> -25.5° (<i>c</i> 1.5, CHCl<sub>3</sub>)
 
-### <img src="ChemFormatter.Lib/Resources/StyleAsChar.png?raw=true" width="32" height="32" border="1" /> 文字でスタイル: 下付き・上付きの文字を Unicode の文字に変換する
+### <img src="ChemFormatter.Lib/Resources/StyleAsChar.png?raw=true" width="32" height="32" border="1" /> 文字でスタイル: 下付き、上付き、小型大文字、太字、斜体の文字を Unicode の文字に変換する
 
 Excel のセル参照のように、書式情報が失われる場所で役立ちます。
 
@@ -166,6 +166,16 @@ CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
 Word では、小型大文字も変換します。ほかのアプリでは、Unicode の文字を小さい大文字に戻す方向だけ変換できます。
 
 <small>L</small>-phenylalanine ⇔ ʟ-phenylalanine
+
+設定をオンにすると、太字、斜体、太字の斜体にした英字とギリシャ文字と、太字の数字も変換します。既定はオフで、Unicode の文字を使う設定と同じ場所にあります。数字には斜体の文字がないので、斜体は書式のまま残します。変換した文字は、通常の文字で検索しても見つからないことや、フォントに含まれていないことがあります。
+
+*tert*-Bu ⇔ 𝑡𝑒𝑟𝑡-Bu
+
+**12a** ⇔ 𝟏𝟐𝐚
+
+***R*** ⇔ 𝑹
+
+別の設定で、𝘵𝘦𝘳𝘵、𝟭𝟮𝗮、𝙍 のようなサンセリフ体の文字も選べます。Arial やゴシック体のフォントになじみます。斜体だけのギリシャ文字は Unicode にサンセリフ体がないので、セリフ体を使います。書式に戻すときは、どちらの文字も変換します。
 
 
 ### <img src="ChemFormatter.Lib/Resources/NMRSpectrum.png?raw=true" width="32" height="32" border="1" /> NMR書式設定: タブ区切りの表から NMR スペクトルの記述を作る

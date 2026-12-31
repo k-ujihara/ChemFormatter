@@ -155,7 +155,7 @@ dichloro(N,N,N',N'-tetramethylethylenediamine)zinc(II) ⇒ dichloro(<i>N</i>,<i>
 
 [a]D20 -25.5° (c 1.5, CHCl<sub>3</sub>) ⇒ [α]<sub>D</sub><sup>20</sup> -25.5° (<i>c</i> 1.5, CHCl<sub>3</sub>)
 
-### <img src="ChemFormatter.Lib/Resources/StyleAsChar.png?raw=true" width="32" height="32" border="1" /> Convert Subscript/Superscript styled characters to Unicode characters.
+### <img src="ChemFormatter.Lib/Resources/StyleAsChar.png?raw=true" width="32" height="32" border="1" /> Convert subscript, superscript, small capital, bold, and italic characters to Unicode characters.
 
 It is useful for formatting places that loses format information like cell reference in Excel.
 
@@ -166,6 +166,16 @@ CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
 In Word, it also converts small capitals. In the other applications, the Unicode characters become smaller capitals, and the conversion works only in this direction.
 
 <small>L</small>-phenylalanine ⇔ ʟ-phenylalanine
+
+With a setting, it also converts Latin and Greek letters in bold, italic, or both, and bold digits. The setting is off by default, and is in the same place as the setting for Unicode characters described in [How to Use](#how-to-use). Digits have no italic form, so they stay italic by formatting. A search for normal letters may not find these characters, and some fonts do not have them.
+
+*tert*-Bu ⇔ 𝑡𝑒𝑟𝑡-Bu
+
+**12a** ⇔ 𝟏𝟐𝐚
+
+***R*** ⇔ 𝑹
+
+Another setting uses sans-serif characters, such as 𝘵𝘦𝘳𝘵, 𝟭𝟮𝗮, and 𝙍, which look better with fonts such as Arial. Unicode has no sans-serif italic Greek letters, so those are serif. Both kinds are changed back to formatting.
 
 
 ### <img src="ChemFormatter.Lib/Resources/NMRSpectrum.png?raw=true" width="32" height="32" border="1" /> Format NMR spectrum specification from tab separated table.

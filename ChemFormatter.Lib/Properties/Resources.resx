@@ -171,6 +171,12 @@
   <data name="TextSettings" xml:space="preserve">
     <value>Settings...</value>
   </data>
+  <data name="TextSettingsConvertBoldItalic" xml:space="preserve">
+    <value>Convert bold and italic characters also with Style as char, such as 𝑡𝑒𝑟𝑡 and 𝟏𝐚</value>
+  </data>
+  <data name="TextSettingsConvertBoldItalicNote" xml:space="preserve">
+    <value>A search for normal letters may not find these characters, and some fonts do not have them.</value>
+  </data>
   <data name="TextSettingsShowWarnings" xml:space="preserve">
     <value>Show a warning when an ion formula is ambiguous</value>
   </data>
@@ -179,6 +185,12 @@
   </data>
   <data name="TextSettingsTitle" xml:space="preserve">
     <value>ChemFormatter Settings</value>
+  </data>
+  <data name="TextSettingsUseSansSerif" xml:space="preserve">
+    <value>Use sans-serif characters for bold and italic, such as 𝘵𝘦𝘳𝘵 and 𝟭𝗮</value>
+  </data>
+  <data name="TextSettingsUseSansSerifNote" xml:space="preserve">
+    <value>They look better with fonts such as Arial. Unicode has no sans-serif italic Greek letters, so those are serif.</value>
   </data>
   <data name="TextSettingsUseUnicode" xml:space="preserve">
     <value>Use Unicode characters for subscripts, superscripts, and small capitals, such as CH₃OH and ʟ-Ala</value>

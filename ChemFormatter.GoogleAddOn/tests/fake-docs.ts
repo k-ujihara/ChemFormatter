@@ -17,6 +17,8 @@ export class FakeText {
     return this.chars.slice(start, end + 1);
   }
   setItalic(s: number, e: number, italic: boolean) { this.#range(s, e).forEach(c => { c.italic = italic; }); }
+  isItalic(offset: number) { return this.#range(offset, offset)[0]!.italic ?? null; }
+  isBold(offset: number) { return this.#range(offset, offset)[0]!.bold ?? null; }
   setBold(s: number, e: number, bold: boolean) { this.#range(s, e).forEach(c => { c.bold = bold; }); }
   setFontSize(s: number, e: number, size: number) { this.#range(s, e).forEach(c => { c.size = size; }); }
   getFontSize(offset: number) { return this.#range(offset, offset)[0]!.size; }

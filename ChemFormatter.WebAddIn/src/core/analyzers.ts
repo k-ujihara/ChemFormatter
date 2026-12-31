@@ -2,9 +2,9 @@ import type { Analyzer, Command } from "./commands.ts";
 import { endsWithAtoms } from "./ions.ts";
 import { HYPHEN, MINUS, RANGE } from "./normalize.ts";
 import { B, W, group } from "./regex.ts";
-import { FROM_SMALL_CAPITAL, FROM_SUBSCRIPT, FROM_SUPERSCRIPT, TO_SMALL_CAPITAL, TO_SUBSCRIPT, TO_SUPERSCRIPT } from "./scripts.ts";
+import { FROM_MATH, FROM_SMALL_CAPITAL, FROM_SUBSCRIPT, FROM_SUPERSCRIPT, TO_SMALL_CAPITAL, TO_SUBSCRIPT, TO_SUPERSCRIPT, hasMathCharacter } from "./scripts.ts";
 
-type SimpleKind = Exclude<Command["kind"], "replace" | "character">;
+type SimpleKind = Exclude<Command["kind"], "replace" | "character" | "styleByChar">;
 
 const ITALIC_PREFIXES = "syn|anti|meso|racemi|cis|trans|rel|l|d|dl|i|endo|exo|sec|tert|n|s|t|o|m|p|vic|gem|cisoid|transoid|r|t|c|ent|gauche|erythro|threo|rac|ambo|allo|myo|scyllo|chiro|sn|aci|sym|ortho|para|peri|ipso|fac|nido|closo|arachno|catena";
 // These are also parts of ordinary words, such as k-mer-based and meta-analysis. The prefixes of sugars follow D or L, as in D-gluco-hexose.
@@ -143,13 +143,18 @@ export const analyzeJournalReference: Analyzer = text => {
     [...text.matchAll(part)].flatMap(match => toCommands(match, format)));
 };
 
-/** Must be given the text as it is, not normalized. */
-export const analyzeStyleByChar: Analyzer = text => {
-  const chars = text.split("");
-  const isStyled = (c: string) => FROM_SUBSCRIPT.has(c) || FROM_SUPERSCRIPT.has(c) || FROM_SMALL_CAPITAL.has(c);
-  const isStylable = (c: string) => TO_SUBSCRIPT.has(c) || TO_SUPERSCRIPT.has(c) || TO_SMALL_CAPITAL.has(c.toUpperCase());
-  const unstyle = chars.some(isStyled);
+/**
+ * Must be given the text as it is, not normalized. The commands are in order from the end of the text,
+ * because bold and italic characters are longer than the characters they replace, which moves the text after them.
+ */
+export const analyzeStyleByChar = (withBoldItalic: boolean, sansSerif = false): Analyzer => text => {
+  let end = 0;
+  // By code point, because a bold or italic character has two code units.
+  const chars = [...text].map(char => ({ char, start: end, length: (end += char.length, char.length) }));
+  const isStyled = (c: string) => FROM_SUBSCRIPT.has(c) || FROM_SUPERSCRIPT.has(c) || FROM_SMALL_CAPITAL.has(c) || withBoldItalic && FROM_MATH.has(c);
+  const isStylable = (c: string) => TO_SUBSCRIPT.has(c) || TO_SUPERSCRIPT.has(c) || TO_SMALL_CAPITAL.has(c.toUpperCase()) || withBoldItalic && hasMathCharacter(c);
+  const unstyle = chars.some(({ char }) => isStyled(char));
   const target = unstyle ? isStyled : isStylable;
-  return chars.flatMap((c, start): Command[] =>
-    target(c) ? [{ kind: unstyle ? "unstyleByChar" : "styleByChar", start, length: 1 }] : []);
+  return chars.filter(({ char }) => target(char)).reverse()
+    .map(({ start, length }): Command => unstyle ? { kind: "unstyleByChar", start, length } : { kind: "styleByChar", start, length, withBoldItalic, sansSerif });
 };

@@ -1,6 +1,6 @@
 import type { Analyzer, Script } from "../core/commands.ts";
 import { nextScript } from "../core/commands.ts";
-import { style, unstyle } from "../core/scripts.ts";
+import { style, toMathCharacter, unstyle } from "../core/scripts.ts";
 import { UserMessage } from "../errors.ts";
 
 export async function format(analyze: Analyzer): Promise<void> {
@@ -16,7 +16,7 @@ export async function format(analyze: Analyzer): Promise<void> {
       throw new UserMessage("nothingFound");
     const ranges = commands.map(({ start, length }) => {
       const range = selected.getSubstring(start, length);
-      range.load("text,font/subscript,font/superscript,font/size");
+      range.load("text,font/subscript,font/superscript,font/bold,font/italic,font/size");
       return range;
     });
     await context.sync();
@@ -57,6 +57,15 @@ export async function format(analyze: Analyzer): Promise<void> {
           if (char !== undefined) {
             setScript(font, "normal");
             range.text = char;
+          } else if (script === "normal" && command.withBoldItalic) {
+            const math = toMathCharacter(text, font.bold === true, font.italic === true, command.sansSerif);
+            if (!math)
+              break;
+            if (math.bold)
+              font.bold = false;
+            if (math.italic)
+              font.italic = false;
+            range.text = math.text;
           }
           break;
         }
@@ -65,6 +74,11 @@ export async function format(analyze: Analyzer): Promise<void> {
           if (plain.smallCaps) {
             if (font.size)
               font.size *= 0.8;
+          } else if (plain.math) {
+            if (plain.math.bold)
+              font.bold = true;
+            if (plain.math.italic)
+              font.italic = true;
           } else {
             setScript(font, plain.script);
           }

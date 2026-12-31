@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Command } from "../src/core/commands.ts";
-import { FEATURES } from "../src/core/features.ts";
+import { FEATURES, featuresWithBoldItalic } from "../src/core/features.ts";
 import type { FeatureName } from "../src/core/features.ts";
 import { NMR_FORMATS, convertNmr, parseTableLine, parseTextItem, splitItems } from "../src/core/nmr.ts";
 import type { NmrFormat, Peak } from "../src/core/nmr.ts";
 import { normalize } from "../src/core/normalize.ts";
 import { ION_LISTS } from "../src/core/ions.ts";
-import { TO_SMALL_CAPITAL, toSmallCapitals } from "../src/core/scripts.ts";
+import { FROM_MATH, TO_SMALL_CAPITAL, toMathCharacter, toSmallCapitals } from "../src/core/scripts.ts";
 import { formatWithUnicode } from "../src/core/unicode.ts";
 
 const TAGS: Partial<Record<Command["kind"], string>> = { italic: "i", bold: "b", smallCaps: "small", subscript: "sub", superscript: "sup" };
@@ -281,6 +281,23 @@ test("the VSTO add-ins have the same small capitals", () => {
   assert.equal(capitals, [...TO_SMALL_CAPITAL.keys()].join(""));
   assert.equal(small, [...TO_SMALL_CAPITAL.values()].join(""));
   assert.equal(toSmallCapitals("lxFq"), "ʟxꜰꞯ");
+});
+
+test("bold and italic characters", () => {
+  const f = (text: string, bold: boolean, italic: boolean, sansSerif = false) => [...text].map(c => toMathCharacter(c, bold, italic, sansSerif)?.text ?? "?").join("");
+  assert.equal(f("AZazhΑΩαω", false, true), "𝐴𝑍𝑎𝑧ℎ𝛢𝛺𝛼𝜔");
+  assert.equal(f("AZazhΑΩαω09", true, false), "𝐀𝐙𝐚𝐳𝐡𝚨𝛀𝛂𝛚𝟎𝟗");
+  assert.equal(f("AZazhΑΩαω", true, true), "𝑨𝒁𝒂𝒛𝒉𝜜𝜴𝜶𝝎");
+  assert.equal(f("AZazhΑΩαω", false, true, true), "𝘈𝘡𝘢𝘻𝘩𝛢𝛺𝛼𝜔");
+  assert.equal(f("AZazhΑΩαω09", true, false, true), "𝗔𝗭𝗮𝘇𝗵𝝖𝝮𝝰𝞈𝟬𝟵");
+  assert.equal(f("AZazhΑΩαω", true, true, true), "𝘼𝙕𝙖𝙯𝙝𝞐𝞨𝞪𝟂");
+  assert.equal(FROM_MATH.size, 577);
+  // The italic formatting stays, because there is only a bold digit.
+  assert.equal(toMathCharacter("1", true, true)?.italic, false);
+  assert.equal(f("1", false, true) + f("a", false, false), "??");
+  const positions = (features: typeof FEATURES) => features.styleAsChar("𝑡-Bu₃ 𝑁😀").map(c => `${c.start}+${c.length}`);
+  assert.deepEqual(positions(featuresWithBoldItalic(FEATURES)), ["7+2", "5+1", "0+2"]);
+  assert.deepEqual(positions(FEATURES), ["5+1"]);
 });
 
 test("splitItems", () => {

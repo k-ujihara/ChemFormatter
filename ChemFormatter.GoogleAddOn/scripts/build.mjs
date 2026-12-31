@@ -12,7 +12,7 @@ const SHARED = {
   subDigits: "", chemFormula: "", ionFormula: "", chemName: "", citation: "", opticalRotation: "",
   showSidebar: "", runFromSidebar: "name", checkRuntime: "",
 };
-const WITH_FORMATTING = { ...SHARED, styleAsChar: "", setUseCharacters: "value" };
+const WITH_FORMATTING = { ...SHARED, styleAsChar: "", setUseCharacters: "value", setConvertBoldItalic: "value", setUseSansSerif: "value" };
 const PROJECTS = [
   {
     outdir: "dist", entry: "src/main.ts", scope: "documents.currentonly",

@@ -109,7 +109,7 @@ Most analysis classes have a static `MakeCommand(string)`, which makes commands 
 | Chemical name | `ChemNameQuery` | Italic prefixes, stereodescriptors, and element symbols; D/L in small capitals |
 | Journal reference | `JournalReferenceQuery` | Italic journal names, bold or italic years and volumes (ACS, Nature, and IEEE styles) |
 | Optical rotation | `AlphaDQuery` | `a` to `α`, subscript, superscript, italic |
-| Style as characters | `StyleByCharQuery` | Converts between subscript, superscript, and small capital formatting and Unicode characters |
+| Style as characters | `StyleByCharQuery` | Converts between subscript, superscript, small capital, and (with a setting) bold and italic formatting and Unicode characters |
 | NMR | `NMRSpectrumQuery` | Converts between a tab-separated table and running text |
 
 The regular expressions used by the first four are in `CommandFactory`.
@@ -179,6 +179,8 @@ The diagram shows only representative commands. All of them fall into three grou
 Positions count from 0 at the start of the selected text. Converting them to positions in the document is the job of the application side.
 
 The results of `ChangeScriptCommand` and `StyleByCharCommand` depend on the current formatting. Analysis does not know the formatting, so the application side decides.
+
+Commands other than those for NMR normally keep the length of the text. The exception is Style as characters: a mathematical bold or italic character such as 𝑡 takes two UTF-16 code units. `StyleByCharQuery` therefore returns its commands in order from the end of the text, so that the positions of the remaining commands stay valid. Word changes the font of such a character to Cambria Math, so the Word add-ins set the original font again.
 
 ### Unicode characters instead of formatting
 

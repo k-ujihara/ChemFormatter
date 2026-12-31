@@ -2,7 +2,7 @@
 import { createAddOn } from "./addon.ts";
 import { format } from "./slides.ts";
 
-export { checkRuntime, setUseCharacters } from "./addon.ts";
+export { checkRuntime, setConvertBoldItalic, setUseCharacters, setUseSansSerif } from "./addon.ts";
 
 const addOn = createAddOn({
   names: ["subDigits", "chemFormula", "ionFormula", "chemName", "citation", "opticalRotation", "styleAsChar"] as const,

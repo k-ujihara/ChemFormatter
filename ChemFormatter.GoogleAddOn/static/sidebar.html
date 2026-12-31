@@ -20,15 +20,14 @@
       </select>
     </p>
     <? } ?>
-    <? if (useCharacters) { ?>
-    <p><label><input type="checkbox" id="use-characters"<? if (usesCharacters) { ?> checked<? } ?>> <?= useCharacters ?></label></p>
+    <? for (const [setter, label, isOn] of settings) { ?>
+    <p><label><input type="checkbox" data-setter="<?= setter ?>"<? if (isOn) { ?> checked<? } ?>> <?= label ?></label></p>
     <? } ?>
     <p id="status" role="status" style="white-space: pre-line" data-working="<?= working ?>"></p>
   </div>
   <script>
     const status = document.getElementById("status");
     const nmrFormat = document.getElementById("nmr-format");
-    const useCharacters = document.getElementById("use-characters");
     const controls = document.querySelectorAll("button, select, input");
     function finish(text) {
       status.textContent = text || "";
@@ -43,8 +42,8 @@
       button.addEventListener("click", () => start(status.dataset.working).runFromSidebar(button.dataset.feature)));
     if (nmrFormat)
       nmrFormat.addEventListener("change", () => start("").setNmrFormat(nmrFormat.value));
-    if (useCharacters)
-      useCharacters.addEventListener("change", () => start("").setUseCharacters(useCharacters.checked));
+    document.querySelectorAll("input").forEach(box =>
+      box.addEventListener("change", () => start("")[box.dataset.setter](box.checked)));
   </script>
 </body>
 </html>

@@ -11,7 +11,7 @@ import { install as installSlides, shape, text as slideText } from "./fake-slide
 const path = (name: string) => fileURLToPath(new URL(`../${name}`, import.meta.url));
 execFileSync(process.execPath, [path("scripts/build.mjs")]);
 
-const store = (map: Map<string, string>) => ({ getProperty: (k: string) => map.get(k) ?? null, setProperty: (k: string, v: string) => { map.set(k, v); } });
+const store = (map: Map<string, string>) => ({ getProperties: () => Object.fromEntries(map), getProperty: (k: string) => map.get(k) ?? null, setProperty: (k: string, v: string) => { map.set(k, v); } });
 const properties = new Map<string, string>();
 const userProperties = new Map<string, string>();
 Object.assign(globalThis, { PropertiesService: { getDocumentProperties: () => store(properties), getUserProperties: () => store(userProperties) } });
@@ -60,6 +60,22 @@ test("the built script for Google Docs works", () => {
   assert.equal(script.runFromSidebar!("styleAsChar"), "Done.");
   assert.equal(String(formula), "CH<sub>3</sub>");
   script.setUseCharacters!(false);
+  const italic = new FakeText("t-Bu");
+  italic.chars[0]!.italic = true;
+  install([whole(italic)]);
+  script.styleAsChar!();
+  assert.equal(String(italic), "<i>t</i>-Bu");
+  script.setConvertBoldItalic!(true);
+  script.styleAsChar!();
+  assert.equal(String(italic), "𝑡-Bu");
+  script.styleAsChar!();
+  script.setUseSansSerif!(true);
+  install([whole(italic)]);
+  script.styleAsChar!();
+  assert.equal(String(italic), "𝘵-Bu");
+  script.setUseSansSerif!(false);
+  script.setConvertBoldItalic!(false);
+  install([whole(formula)]);
   script.chemFormula!();
   assert.equal(String(formula), "CH<sub>3</sub>");
 
@@ -118,7 +134,7 @@ test("the built script for Google Sheets works", () => {
   script.showSidebar!();
   assert.deepEqual(shown, ["page"]);
   assert.deepEqual(template.nmrFormats, []);
-  assert.equal(template.useCharacters, "");
+  assert.deepEqual(template.settings, []);
   assert.equal(template.instruction, "Select cells and click a button.");
 });
 

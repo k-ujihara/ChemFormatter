@@ -1,6 +1,6 @@
 import { nextScript } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
 import type { Analyzer, Command, Script } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
-import { style, unstyle } from "../../ChemFormatter.WebAddIn/src/core/scripts.ts";
+import { style, toMathCharacter, unstyle } from "../../ChemFormatter.WebAddIn/src/core/scripts.ts";
 
 export type Text = GoogleAppsScript.Document.Text;
 type Element = GoogleAppsScript.Document.Element;
@@ -87,20 +87,34 @@ function apply({ text, start: offset, content }: Part, command: Command): void {
       break;
     case "styleByChar": {
       const script = scriptAt(text, start);
-      const char = script === "normal" ? undefined : style(content[command.start]!, script);
+      const plain = content[command.start]!;
+      const char = script === "normal" ? undefined : style(plain, script);
       if (char !== undefined) {
         replace(text, start, end, char);
         setScript(text, start, end, "normal");
+      } else if (script === "normal" && command.withBoldItalic) {
+        const math = toMathCharacter(plain, Boolean(text.isBold(start)), Boolean(text.isItalic(start)), command.sansSerif);
+        if (!math)
+          break;
+        if (math.bold)
+          text.setBold(start, end, false);
+        if (math.italic)
+          text.setItalic(start, end, false);
+        replace(text, start, end, math.text);
       }
       break;
     }
     case "unstyleByChar": {
-      const plain = unstyle(content[command.start]!);
+      const plain = unstyle(content.slice(command.start, command.start + command.length));
       replace(text, start, end, plain.char);
       if (plain.smallCaps)
-        reduceSize(text, start, end);
-      else
-        setScript(text, start, end, plain.script);
+        reduceSize(text, start, start);
+      else if (!plain.math)
+        setScript(text, start, start, plain.script);
+      if (plain.math?.bold)
+        text.setBold(start, start, true);
+      if (plain.math?.italic)
+        text.setItalic(start, start, true);
       break;
     }
   }
@@ -119,13 +133,13 @@ function setScript(text: Text, start: number, end: number, script: Script): void
   text.setTextAlignment(start, end, { normal: NORMAL, subscript: SUBSCRIPT, superscript: SUPERSCRIPT }[script]);
 }
 
-/** Replaces characters with as many others, and keeps the formatting of the first one. */
+/** Replaces characters, and keeps the formatting of the first one. */
 function replace(text: Text, start: number, end: number, replacement: string): void {
   const style = copyStyle(text, start);
   // Inserted first, because a text element must not become empty.
   text.insertText(end + 1, replacement);
   text.deleteText(start, end);
-  pasteStyle(text, start, end, style);
+  pasteStyle(text, start, start + replacement.length - 1, style);
 }
 
 export const copyStyle = (text: Text, offset: number): Style =>

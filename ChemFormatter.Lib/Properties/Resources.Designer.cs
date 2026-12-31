@@ -223,6 +223,24 @@ namespace ChemFormatter.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Convert bold and italic characters also with Style as char, such as 𝑡𝑒𝑟𝑡 and 𝟏𝐚.
+        /// </summary>
+        public static string TextSettingsConvertBoldItalic {
+            get {
+                return ResourceManager.GetString("TextSettingsConvertBoldItalic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A search for normal letters may not find these characters, and some fonts do not have them..
+        /// </summary>
+        public static string TextSettingsConvertBoldItalicNote {
+            get {
+                return ResourceManager.GetString("TextSettingsConvertBoldItalicNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Show a warning when an ion formula is ambiguous.
         /// </summary>
         public static string TextSettingsShowWarnings {
@@ -246,6 +264,24 @@ namespace ChemFormatter.Properties {
         public static string TextSettingsTitle {
             get {
                 return ResourceManager.GetString("TextSettingsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use sans-serif characters for bold and italic, such as 𝘵𝘦𝘳𝘵 and 𝟭𝗮.
+        /// </summary>
+        public static string TextSettingsUseSansSerif {
+            get {
+                return ResourceManager.GetString("TextSettingsUseSansSerif", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They look better with fonts such as Arial. Unicode has no sans-serif italic Greek letters, so those are serif..
+        /// </summary>
+        public static string TextSettingsUseSansSerifNote {
+            get {
+                return ResourceManager.GetString("TextSettingsUseSansSerifNote", resourceCulture);
             }
         }
         

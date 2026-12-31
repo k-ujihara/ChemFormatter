@@ -21,7 +21,7 @@ Word paragraphs are analyzed one at a time. The NMR format is saved in the same 
 
 ## Unicode characters instead of formatting
 
-In Word and PowerPoint, the task pane has a setting to use Unicode characters, such as `CH₃OH` and `ʟ-Ala`, instead of formatting. It is off by default. It also applies to the ribbon buttons, and is saved in the same way as the setting for [messages](#messages).
+In Word and PowerPoint, the task pane has a setting to use Unicode characters, such as `CH₃OH` and `ʟ-Ala`, instead of formatting. Another setting makes "Style as char" convert bold and italic characters too, such as `𝑡𝑒𝑟𝑡` and `𝟏𝐚`, and a third one makes these sans-serif, such as `𝘵𝘦𝘳𝘵`. All are off by default. They also apply to the ribbon buttons, and are saved in the same way as the setting for [messages](#messages).
 
 ## Messages
 

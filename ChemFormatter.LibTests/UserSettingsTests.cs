@@ -26,6 +26,8 @@ namespace ChemFormatter.Tests
             settings.UseUnicodeCharacters = true;
             Assert.IsTrue(new UserSettings(KeyName).UseUnicodeCharacters);
             Assert.IsFalse(settings.ShowWarnings);
+            Assert.IsFalse(settings.ConvertBoldItalic);
+            Assert.IsFalse(settings.UseSansSerif);
         }
 
         [TestMethod()]

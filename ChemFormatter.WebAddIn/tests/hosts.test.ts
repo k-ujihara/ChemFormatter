@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FEATURES } from "../src/core/features.ts";
+import { FEATURES, featuresWithBoldItalic } from "../src/core/features.ts";
 import { featuresWithCharacters } from "../src/core/unicode.ts";
 import { NMR_FORMATS } from "../src/core/nmr.ts";
 import * as excel from "../src/hosts/excel.ts";
@@ -87,6 +87,73 @@ test("Word: small capitals as characters and back", async () => {
   assert.equal(web.chars[0]!.font.size, 8);
 });
 
+function installPowerPoint(doc: FakeWord) {
+  const selected = Object.assign(doc.selection, {
+    getSubstring(start: number, length: number) {
+      const range = doc.selection.between(start, start + length);
+      return { load() {}, font: range.font, get text() { return range.text; }, set text(value) { range.insertText(value); } };
+    },
+  });
+  Object.assign(globalThis, {
+    PowerPoint: { run: (f: (c: unknown) => unknown) => f({ sync: async () => {}, presentation: { getSelectedTextRangeOrNullObject: () => selected } }) },
+  });
+}
+
+const BOLD_ITALIC = featuresWithBoldItalic(FEATURES);
+
+test("Word and PowerPoint: italic letters as characters and back", async () => {
+  const doc = new FakeWord("t-Bu, N-x\nt H2");
+  for (const i of [0, 6, 10, 13])
+    doc.chars[i]!.font.italic = true;
+  doc.chars[13]!.font.subscript = true;
+  const original = doc.toString();
+  doc.install();
+  await word.format(BOLD_ITALIC.styleAsChar);
+  // Digits have no italic form, but this one has a subscript form.
+  assert.equal(doc.toString(), "𝑡-Bu, 𝑁-x\n𝑡 H<i>₂</i>");
+  assert.ok(doc.chars.every(({ font }) => font.name === "Arial"));
+  doc.select(0, doc.chars.length);
+  await word.format(BOLD_ITALIC.styleAsChar);
+  assert.equal(doc.toString(), original);
+  assert.ok(doc.chars.every(({ font }) => font.name === "Arial"));
+});
+
+test("Word and PowerPoint: bold and bold italic characters", async () => {
+  const doc = new FakeWord("1a 2b 3c");
+  doc.install();
+  for (const i of [0, 1, 3, 4])
+    doc.chars[i]!.font.bold = true;
+  for (const i of [3, 4])
+    doc.chars[i]!.font.italic = true;
+  const original = doc.toString();
+  for (const host of [word, powerpoint]) {
+    doc.select(0, doc.chars.length);
+    if (host === powerpoint)
+      installPowerPoint(doc);
+    await host.format(BOLD_ITALIC.styleAsChar);
+    assert.equal(doc.toString(), "𝟏𝐚 <i>𝟐</i>𝒃 3c");
+    doc.select(0, doc.chars.length);
+    if (host === powerpoint)
+      installPowerPoint(doc);
+    await host.format(BOLD_ITALIC.styleAsChar);
+    assert.equal(doc.toString(), original);
+  }
+});
+
+test("Word: sans-serif characters and back", async () => {
+  const doc = new FakeWord("1a t");
+  doc.install();
+  doc.chars[1]!.font.bold = true;
+  doc.chars[3]!.font.italic = true;
+  const original = doc.toString();
+  await word.format(featuresWithBoldItalic(FEATURES, true).styleAsChar);
+  assert.equal(doc.toString(), "1𝗮 𝘵");
+  // Both kinds are changed back, whichever is used for new characters.
+  doc.select(0, doc.chars.length);
+  await word.format(BOLD_ITALIC.styleAsChar);
+  assert.equal(doc.toString(), original);
+});
+
 const CHARACTERS = featuresWithCharacters(FEATURES);
 
 test("Word: characters instead of formatting", async () => {
@@ -164,19 +231,14 @@ test("PowerPoint", async () => {
   // The same text model works, with positions instead of searches.
   const doc = new FakeWord("t-BuOH, H2O, HC#CH");
   doc.install();
-  const selected = Object.assign(doc.selection, {
-    getSubstring(start: number, length: number) {
-      const range = doc.selection.between(start, start + length);
-      return { load() {}, font: range.font, get text() { return range.text; }, set text(value) { range.insertText(value); } };
-    },
-  });
-  Object.assign(globalThis, {
-    PowerPoint: { run: (f: (c: unknown) => unknown) => f({ sync: async () => {}, presentation: { getSelectedTextRangeOrNullObject: () => selected } }) },
-  });
+  installPowerPoint(doc);
   await powerpoint.format(FEATURES.chemFormula);
   assert.equal(doc.toString(), "<i>t</i>-BuOH, H<sub>2</sub>O, HC≡CH");
   await powerpoint.format(CHARACTERS.chemFormula);
   assert.equal(doc.toString(), "<i>t</i>-BuOH, H₂O, HC≡CH");
+  await powerpoint.format(BOLD_ITALIC.styleAsChar);
+  await powerpoint.format(BOLD_ITALIC.styleAsChar);
+  assert.equal(doc.toString(), "𝑡-BuOH, H₂O, HC≡CH");
 });
 
 test("Excel: cells", async () => {

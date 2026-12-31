@@ -109,7 +109,7 @@ sequenceDiagram
 | 化合物名 | `ChemNameQuery` | 接頭辞、立体表示、元素記号の斜体、D/L の小型大文字 |
 | 文献 | `JournalReferenceQuery` | 誌名の斜体、年や巻の太字・斜体 (ACS、Nature、IEEE の各形式) |
 | 旋光度 | `AlphaDQuery` | `a` から `α` への置換、下付き、上付き、斜体 |
-| 文字への変換 | `StyleByCharQuery` | 上付き、下付き、小型大文字の書式と Unicode 文字の相互変換 |
+| 文字への変換 | `StyleByCharQuery` | 上付き、下付き、小型大文字、太字と斜体 (設定がオンの場合) の書式と Unicode 文字の相互変換 |
 | NMR | `NMRSpectrumQuery` | タブ区切りの表と文章形式の相互変換 |
 
 最初の 4 つが使う正規表現は、`CommandFactory` にまとめています。
@@ -179,6 +179,8 @@ classDiagram
 位置は、選択された文字列の先頭を 0 とします。文書上の位置への換算は適用側の仕事です。
 
 `ChangeScriptCommand` や `StyleByCharCommand` の結果は、現在の書式によって変わります。解析側は書式を知らないため、判断は適用側で行います。
+
+NMR 以外のコマンドは、通常は文字列の長さを変えません。例外は「文字でスタイル」で、𝑡 のような数学用の太字や斜体の文字は UTF-16 で 2 単位になります。そのため `StyleByCharQuery` は、残りのコマンドの位置がずれないように、文字列の末尾から順にコマンドを返します。また、Word はこの文字のフォントを Cambria Math に変えるので、Word 用アドインは元のフォントを設定し直します。
 
 ### 書式の代わりに Unicode の文字を使う
 

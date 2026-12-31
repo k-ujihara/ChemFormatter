@@ -3,7 +3,7 @@ import { nextScript } from "../core/commands.ts";
 import { DEFAULT_NMR_FORMAT, convertNmr, nmrFormatFromLabel } from "../core/nmr.ts";
 import type { NmrFormat } from "../core/nmr.ts";
 import { normalize } from "../core/normalize.ts";
-import { style, toSmallCapitals, unstyle } from "../core/scripts.ts";
+import { style, toMathCharacter, toSmallCapitals, unstyle } from "../core/scripts.ts";
 import { UserMessage } from "../errors.ts";
 import { getPieces, locate } from "./word-text.ts";
 
@@ -26,7 +26,7 @@ export async function format(analyze: Analyzer): Promise<void> {
     // All ranges are taken before anything is changed.
     const ranges = await locate(context, selection, commands);
     const hasSmallCaps = Office.context.requirements.isSetSupported("WordApiDesktop", "1.3");
-    ranges.forEach(range => range.load(`text,font/subscript,font/superscript,font/size${hasSmallCaps ? ",font/smallCaps" : ""}`));
+    ranges.forEach(range => range.load(`text,font/subscript,font/superscript,font/bold,font/italic,font/name,font/size${hasSmallCaps ? ",font/smallCaps" : ""}`));
     await context.sync();
 
     const setSmallCaps = (range: Word.Range, text: string) => {
@@ -77,6 +77,19 @@ export async function format(analyze: Analyzer): Promise<void> {
             // A capital looks like a normal capital also in small capitals, so only lowercase letters are converted.
             font.smallCaps = false;
             range.insertText(toSmallCapitals(text), "Replace");
+          } else if (script === "normal" && command.withBoldItalic) {
+            const math = toMathCharacter(text, font.bold === true, font.italic === true, command.sansSerif);
+            if (!math)
+              break;
+            const { name } = font;
+            if (math.bold)
+              font.bold = false;
+            if (math.italic)
+              font.italic = false;
+            const inserted = range.insertText(math.text, "Replace");
+            // Word changes the font to Cambria Math, which would stay when the letter is changed back.
+            if (name)
+              inserted.font.name = name;
           }
           break;
         }
@@ -84,6 +97,14 @@ export async function format(analyze: Analyzer): Promise<void> {
           const plain = unstyle(text);
           if (plain.smallCaps) {
             setSmallCaps(range, plain.char);
+            break;
+          }
+          if (plain.math) {
+            if (plain.math.bold)
+              font.bold = true;
+            if (plain.math.italic)
+              font.italic = true;
+            range.insertText(plain.char, "Replace");
             break;
           }
           setScript(font, plain.script);
