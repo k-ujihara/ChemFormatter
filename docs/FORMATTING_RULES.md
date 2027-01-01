@@ -19,7 +19,7 @@ The rules are written twice, with the same results: in C# in `ChemFormatter.Lib`
 
 ## Steps common to all commands
 
-1. Normalize the text. Full-width letters, digits, and signs become plain ones, and ’ becomes '. One character always becomes one character, so positions do not change. Only Style as characters skips this step.
+1. Normalize the text. Full-width letters, digits, and signs become plain ones, and ’ becomes '. Articles of the American Chemical Society contain two private use characters, which most fonts do not show: U+E5F8 is read as an em dash, and U+E5FB as =. The text in the document is not changed. One character always becomes one character, so positions do not change. Only Style as characters skips this step.
 2. Find the parts to format with the rules of the command. The rest of the text is not changed.
 3. Apply the formatting. If two rules match the same character, the superscript replaces the subscript.
 
