@@ -3,6 +3,8 @@ const SMALL_FORMS = ",、.・;:?!-(){}[]#&*+-<>=あ\\$%@ああああ";
 const SINGLE: Record<number, string> = {
   // The hyphen (U+2010), the en dash (U+2013), and the minus sign (U+2212) have different meanings, so they stay as they are.
   0x2011: "\u2010", 0x2019: "'", 0x3000: " ",
+  // ACS journals use these private use characters for the em dash and the double bond.
+  0xe5f8: "\u2014", 0xe5fb: "=",
   0xffe0: "¢", 0xffe1: "£", 0xffe2: "¬", 0xffe3: "¯", 0xffe4: "¦", 0xffe5: "¥", 0xffe8: "|",
 };
 

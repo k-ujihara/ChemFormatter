@@ -67,6 +67,10 @@ namespace ChemFormatter
                     return '\'';
                 case 0x3000: // ZenkakuSpace
                     return ' ';
+                case 0xE5F8: // private use character for the em dash in ACS journals
+                    return '\u2014';
+                case 0xE5FB: // private use character for the double bond in ACS journals
+                    return '=';
                 case 0xFFE0: // cent
                     return '¢';
                 case 0xFFE1: // pond
