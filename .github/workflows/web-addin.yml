@@ -9,13 +9,21 @@ name: Web add-in
 on:
   push:
     branches: [master]
-    paths: &paths
+    paths:
       - ChemFormatter.WebAddIn/**
       - ChemFormatter.Lib/Properties/Resources*.resx
       - Version.cs
       - .github/workflows/web-addin.yml
   pull_request:
-    paths: *paths
+    paths:
+      - ChemFormatter.WebAddIn/**
+      - ChemFormatter.Lib/Properties/Resources*.resx
+      - Version.cs
+      - .github/workflows/web-addin.yml
+      # The tests also read these. They are not part of the web add-in, so a push to master does not need them.
+      - ChemFormatter.Lib/*.cs
+      - ChemFormatter.LibTests/*.tsv
+      - docs/FORMATTING_RULES*.md
   workflow_dispatch:
     inputs:
       replace:
