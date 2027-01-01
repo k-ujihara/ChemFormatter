@@ -11,20 +11,22 @@ namespace ChemFormatter
     public class IonFormulaWarnings
     {
         readonly bool enabled;
+        readonly bool ignoreIsotopes;
         readonly List<AmbiguousIon> found = new List<AmbiguousIon>();
 
-        public IonFormulaWarnings() : this(UserSettings.Default.ShowWarnings) { }
+        public IonFormulaWarnings() : this(UserSettings.Default.ShowWarnings, UserSettings.Default.IgnoreIsotopes) { }
 
-        public IonFormulaWarnings(bool enabled)
+        public IonFormulaWarnings(bool enabled, bool ignoreIsotopes = false)
         {
             this.enabled = enabled;
+            this.ignoreIsotopes = ignoreIsotopes;
         }
 
         public IEnumerable<PCommand> MakeCommand(string text)
         {
             if (enabled)
-                found.AddRange(AmbiguousIon.Find(text));
-            return IonFormulaQuery.MakeCommand(text);
+                found.AddRange(AmbiguousIon.Find(text, ignoreIsotopes));
+            return IonFormulaQuery.MakeCommand(text, ignoreIsotopes);
         }
 
         /// <summary>What to tell the user. Empty when there is nothing to check.</summary>

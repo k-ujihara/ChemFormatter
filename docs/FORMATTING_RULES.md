@@ -170,8 +170,29 @@ These results are wrong if something else is meant. The last column shows what t
 | `Re235Cl8` | Re<sub>235</sub>Cl<sub>8</sub> | Re<sub>2</sub><sup>35</sup>Cl<sub>8</sub> is meant. Without C, the number after a metal is never split. Write `Re2(35Cl)8` |
 | `C5H5N18O` | C<sub>5</sub>H<sub>5</sub>N<sub>18</sub>O | 18 atoms of N are still possible with 5 C. Write `C5H5N(18O)` |
 | `12CO2` | 12CO<sub>2</sub> | ¹²C is not in the list, so 12 is always a coefficient |
-| `13CO2` | <sup>13</sup>CO<sub>2</sub> | Wrong if 13 molecules are meant. Write a space after the coefficient, as in `13 CO2` |
+| `13CO2` | <sup>13</sup>CO<sub>2</sub> | Wrong if 13 molecules are meant. Write a space after the coefficient, as in `13 CO2`, or turn on [the setting that does not read isotopes](#the-setting-that-does-not-read-isotopes) |
 | `CuI` | CuI | Unchanged also if copper(I) is meant. Use the character Ⅰ, as in `CuⅠ` |
+
+#### The setting that does not read isotopes
+
+Plain text does not show whether 13 in 13CO2 is the mass number of C or a number of molecules. By default it is the mass number. If the setting "Do not read isotopes in formulas" is on, step 2 above is skipped in Chemical formula and Ion formula, so no number is a mass number: a number at the start of a formula is a coefficient, and a number after a letter is a number of atoms. The other steps do not change.
+
+Real isotopes are not read either, so use it only for text without isotopes:
+
+<!-- examples: chemFormulaWithoutIsotopes -->
+| Text | Result | Reason |
+|---|---|---|
+| `13CO2` | 13CO<sub>2</sub> | 13 molecules |
+| `18H2O` | 18H<sub>2</sub>O | The same as without the setting, because 18 is not a mass number of H |
+| `CuBr79Br` | CuBr<sub>79</sub>Br | 79 is read as a number of atoms, like other digits after a letter |
+| `13C NMR` | 13C NMR | The names of NMR methods have isotopes too |
+
+<!-- examples: ionFormulaWithoutIsotopes -->
+| Text | Result | Reason |
+|---|---|---|
+| `23Na+` | 23Na<sup>+</sup> | 23 ions. The charge is read as usual |
+
+The setting does not change Chemical name. There, a number before an element symbol is not a number of molecules, so 13 in [<sup>13</sup>C]glucose is still read as a mass number.
 
 ### Mass numbers
 

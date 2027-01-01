@@ -6,6 +6,8 @@ import { NMR_FORMATS } from "../src/core/nmr.ts";
 import * as excel from "../src/hosts/excel.ts";
 import * as powerpoint from "../src/hosts/powerpoint.ts";
 import * as word from "../src/hosts/word.ts";
+import { runAction } from "../src/run.ts";
+import { getIgnoreIsotopes, setIgnoreIsotopes } from "../src/settings.ts";
 import { FakeWord } from "./fake-word.ts";
 
 const rejects = (promise: Promise<unknown>, key: string) => assert.rejects(promise, { key });
@@ -23,6 +25,30 @@ test("Word: formats only the selection", async () => {
   doc.select(4, 7);
   await word.format(FEATURES.chemFormula);
   assert.equal(doc.toString(), "CH3 CH<sub>3</sub> CH3");
+});
+
+test("formulas are read without isotopes only while the setting is on", async () => {
+  const stored = new Map<string, string>();
+  const run = async (action: "chemFormula" | "ionFormula" | "chemName", text: string) => {
+    const doc = new FakeWord(text);
+    doc.install(["WordApi"]);
+    const { Office } = globalThis as unknown as { Office: { context: object; HostType?: object } };
+    Office.HostType = { Word: "Word", Excel: "Excel", PowerPoint: "PowerPoint" };
+    Object.assign(Office.context, { host: "Word" });
+    assert.equal(await runAction(action), undefined);
+    return doc.toString();
+  };
+  Object.defineProperty(globalThis, "localStorage", {
+    value: { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => { stored.set(key, value); } }, configurable: true,
+  });
+  assert.equal(await run("chemFormula", "13CO2"), "<sup>13</sup>CO<sub>2</sub>");
+  assert.equal(getIgnoreIsotopes(), false);
+  setIgnoreIsotopes(true);
+  assert.equal(await run("chemFormula", "13CO2"), "13CO<sub>2</sub>");
+  assert.equal(await run("ionFormula", "23Na+"), "23Na<sup>+</sup>");
+  assert.equal(await run("chemName", "[13C]glucose"), "[<sup>13</sup>C]glucose");
+  setIgnoreIsotopes(false);
+  assert.equal(await run("ionFormula", "23Na+"), "<sup>23</sup>Na<sup>+</sup>");
 });
 
 test("Word: sub-digits cycle", async () => {

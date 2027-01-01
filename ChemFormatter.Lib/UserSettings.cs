@@ -48,6 +48,13 @@ namespace ChemFormatter
             set => SetFlag(nameof(UseSansSerif), value);
         }
 
+        /// <summary>Whether Chemical Formula and Ion Formula do not read mass numbers, so that 13CO2 is 13 molecules of CO2. The default is false.</summary>
+        public bool IgnoreIsotopes
+        {
+            get => GetFlag(nameof(IgnoreIsotopes));
+            set => SetFlag(nameof(IgnoreIsotopes), value);
+        }
+
         bool GetFlag(string name)
         {
             try

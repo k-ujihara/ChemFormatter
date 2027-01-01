@@ -6,6 +6,7 @@ const SHOW_DIALOG = "showDialog";
 const USE_CHARACTERS = "useCharacters";
 const USE_SURROGATE_PAIRS = "useSurrogatePairs";
 const USE_SANS_SERIF = "useSansSerif";
+const IGNORE_ISOTOPES = "ignoreIsotopes";
 
 /** The default is false. */
 function getFlag(name: string): boolean {
@@ -41,3 +42,7 @@ export const setUseSurrogatePairs = (value: boolean) => setFlag(USE_SURROGATE_PA
 /** Whether Style as char uses sans-serif characters for bold and italic. */
 export const getUseSansSerif = () => getFlag(USE_SANS_SERIF);
 export const setUseSansSerif = (value: boolean) => setFlag(USE_SANS_SERIF, value);
+
+/** Whether formulas are read without mass numbers, so that 13CO2 is 13 molecules of CO2. */
+export const getIgnoreIsotopes = () => getFlag(IGNORE_ISOTOPES);
+export const setIgnoreIsotopes = (value: boolean) => setFlag(IGNORE_ISOTOPES, value);

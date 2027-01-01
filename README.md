@@ -95,6 +95,8 @@ One digit before the sign is read as a charge or as a number of atoms, whichever
 
 In the VSTO add-ins, Settings... on the ribbon can turn on a dialog that lists ions with another likely reading, such as N3-. It is off by default. The task pane of the web add-in always shows them.
 
+A number such as 13 in 13CO2 is read as a mass number: <sup>13</sup>CO<sub>2</sub>. If you write 13CO2 for 13 molecules of CO<sub>2</sub>, turn on the setting that does not read isotopes. Chem Formula and Ion Formula then leave the 13 as it is: 13CO<sub>2</sub>. The setting is in Settings... on the ribbon of the VSTO add-ins, in the task pane of the web add-in, and in the sidebar of the Google add-on. It is off by default, and does not change Chem Name.
+
 D and L of stereochemistry always become the Unicode small capitals ᴅ and ʟ, as in ʟ-Ala. Subscripts and superscripts are normally made with formatting. A setting changes them to Unicode characters, as in CH₃OH and SO₄²⁻. Turn it on in Settings... on the ribbon of the VSTO add-ins, in the task pane of the web add-in, or in the sidebar in Google Docs and Google Slides. Characters that do not exist in Unicode, such as the subscript D of [α]D, are still formatted. Cells in the web add-in for Excel and in Google Sheets always use Unicode characters, because a part of a cell cannot be made subscript there.
 
 Unicode characters, from this setting or from "Style as char", can look different from the text around them. If the current font does not have a character, the application shows it in another font, so its shape, size, or line height can differ.

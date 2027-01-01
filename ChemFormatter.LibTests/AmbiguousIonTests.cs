@@ -62,6 +62,16 @@ namespace ChemFormatter.Tests
         }
 
         [TestMethod()]
+        public void IgnoresIsotopes()
+        {
+            SuperscriptCommand[] Superscripts(bool ignoreIsotopes) => new IonFormulaWarnings(true, ignoreIsotopes).MakeCommand("23Na+").OfType<SuperscriptCommand>().ToArray();
+            Assert.AreEqual(2, Superscripts(false).Length);
+            Assert.AreEqual(1, Superscripts(true).Length);
+            StringAssert.StartsWith(AmbiguousIon.Format("CuBr79Br3+"), "CuBr⁷⁹Br");
+            StringAssert.StartsWith(AmbiguousIon.Format("CuBr79Br3+", true), "CuBr₇₉Br");
+        }
+
+        [TestMethod()]
         public void DescribesNotTooMany()
         {
             var keep = CommonResourceManager.Culture;

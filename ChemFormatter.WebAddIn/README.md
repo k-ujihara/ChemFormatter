@@ -21,7 +21,7 @@ Word paragraphs are analyzed one at a time. The NMR format is saved in the same 
 
 ## Unicode characters instead of formatting
 
-In Word and PowerPoint, the task pane has a setting to use Unicode characters, such as `CH₃OH`, instead of formatting. Another setting allows characters that take two UTF-16 code units, so that "Style as char" converts bold and italic characters too, such as `𝑡𝑒𝑟𝑡` and `𝟏𝐚`, and the superscript q becomes `𐞥`. A third one makes bold and italic sans-serif, such as `𝘵𝘦𝘳𝘵`. All are off by default. They also apply to the ribbon buttons, and are saved in the same way as the setting for [messages](#messages).
+In Word and PowerPoint, the task pane has a setting to use Unicode characters, such as `CH₃OH`, instead of formatting. Another setting allows characters that take two UTF-16 code units, so that "Style as char" converts bold and italic characters too, such as `𝑡𝑒𝑟𝑡` and `𝟏𝐚`, and the superscript q becomes `𐞥`. A third one makes bold and italic sans-serif, such as `𝘵𝘦𝘳𝘵`. In all three applications, a setting reads 13CO2 as 13 molecules of CO₂ and not as ¹³CO₂. All are off by default. They also apply to the ribbon buttons, and are saved in the same way as the setting for [messages](#messages).
 
 ## Messages
 

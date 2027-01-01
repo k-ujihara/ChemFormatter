@@ -10,7 +10,7 @@ const path = name => fileURLToPath(new URL(name, root));
 const SHARED = {
   onOpen: "", onInstall: "",
   subDigits: "", chemFormula: "", ionFormula: "", chemName: "", citation: "", opticalRotation: "",
-  showSidebar: "", runFromSidebar: "name", checkRuntime: "",
+  showSidebar: "", runFromSidebar: "name", setIgnoreIsotopes: "value", checkRuntime: "",
 };
 const WITH_FORMATTING = { ...SHARED, styleAsChar: "", setUseCharacters: "value", setUseSurrogatePairs: "value", setUseSansSerif: "value" };
 const PROJECTS = [

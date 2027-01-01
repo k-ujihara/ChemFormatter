@@ -30,7 +30,7 @@ const withAtoms = (ion: string) => show(ion, 1);
 const withCharge = (ion: string) => show(ion, 2);
 
 /** Finds only ions for which a mistake is likely. No result does not mean that there is no other reading. */
-export function findAmbiguousIons(original: string): AmbiguousIon[] {
+export function findAmbiguousIons(original: string, { ionFormula } = FEATURES): AmbiguousIon[] {
   const text = normalize(original);
   // C20H22+ is read as C20H22 with +, but could be C20H2 with 2+.
   const hydrocarbons = findHydrocarbonIons(text)
@@ -40,7 +40,7 @@ export function findAmbiguousIons(original: string): AmbiguousIon[] {
   const dashes = [...text.matchAll(RE_DASH)].map(({ 0: match, index }) => {
     const formula = original.slice(index, index + match.length);
     const ion = `${formula.slice(0, -1)}-`;
-    const show = (s: string) => formatWithUnicode(s, FEATURES.ionFormula).text;
+    const show = (s: string) => formatWithUnicode(s, ionFormula).text;
     return { formula, read: show(formula), other: show(ion), dash: formula.slice(-1) };
   });
   const oneDigit = [...text.matchAll(RE_ONE_DIGIT)].map(({ 0: formula, index }) => ({ index, formula, isHydrocarbon: false }));
@@ -49,7 +49,7 @@ export function findAmbiguousIons(original: string): AmbiguousIon[] {
     .map(ion => ({ ...ion, formula: toHyphenMinus(ion.formula) }))
     .filter(({ formula }) => !RE_COMMON.test(formula))
     .flatMap(({ formula, isHydrocarbon }) => {
-      const read = formatWithUnicode(formula, FEATURES.ionFormula).text;
+      const read = formatWithUnicode(formula, ionFormula).text;
       const atoms = withAtoms(formula);
       // When the digit is read as a number of atoms, the other reading is likely only for azide (nitride), hydrocarbons, and ions such as CrCl2+.
       const other = read !== atoms ? atoms : isHydrocarbon || formula === "N3-" || formula.endsWith("+") && isHalideOrHydroxide(formula.slice(0, -1)) ? withCharge(formula) : undefined;
@@ -59,12 +59,12 @@ export function findAmbiguousIons(original: string): AmbiguousIon[] {
 }
 
 /** The features, which also add the ambiguous ions in the text to found. */
-export function featuresWithWarnings(found: AmbiguousIon[]): typeof FEATURES {
+export function featuresWithWarnings(found: AmbiguousIon[], features = FEATURES): typeof FEATURES {
   const ionFormula: Analyzer = text => {
-    found.push(...findAmbiguousIons(text));
-    return FEATURES.ionFormula(text);
+    found.push(...findAmbiguousIons(text, features));
+    return features.ionFormula(text);
   };
-  return { ...FEATURES, ionFormula };
+  return { ...features, ionFormula };
 }
 
 const MAX_WARNINGS = 5;

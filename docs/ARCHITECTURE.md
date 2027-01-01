@@ -179,6 +179,10 @@ Small capitals do not depend on the setting. Every application replaces the lett
 
 The default is formatting. `UserSettings` keeps the setting in the registry, the web add-in in `localStorage`, and the Google add-on in the user properties of the script. Cells in the web add-in for Excel and in Google Sheets always use characters. In the Excel VSTO add-in, formulas and numbers are skipped when the setting is on, because a part of their text cannot be replaced.
 
+### Formulas without isotopes
+
+This setting is a part of the analysis. `ChemFormulaQuery` and `IonFormulaQuery` have a parameter that leaves out the mass numbers, and `src/core/features.ts` has a second set of features, `FEATURES_WITHOUT_ISOTOPES`. The caller reads the setting, so the analysis does not depend on where it is saved. It is kept in the same places as the setting for Unicode characters.
+
 ## Differences between the applications
 
 | | Word | Excel | PowerPoint |

@@ -1,7 +1,7 @@
 // What the scripts for Google Docs, Google Sheets, and Google Slides share: the menu, the sidebar, and a check of the runtime.
 import { describe, featuresWithWarnings } from "../../ChemFormatter.WebAddIn/src/core/ambiguity.ts";
 import type { AmbiguousIon } from "../../ChemFormatter.WebAddIn/src/core/ambiguity.ts";
-import { FEATURES, featuresWithSurrogatePairs } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { FEATURES, FEATURES_WITHOUT_ISOTOPES, featuresWithSurrogatePairs } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
 import type { FeatureName } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
 import { featuresWithCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import type { Command } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
@@ -28,16 +28,23 @@ const USE_CHARACTERS_PROPERTY = "Use Characters";
 
 const USE_SURROGATE_PAIRS_PROPERTY = "Use Surrogate Pairs";
 const USE_SANS_SERIF_PROPERTY = "Use Sans Serif";
+const IGNORE_ISOTOPES_PROPERTY = "Ignore Isotopes";
 
 /** The settings of the user. The default is false. */
 function getSettings() {
   const properties = PropertiesService.getUserProperties().getProperties();
   const isOn = (name: string) => properties[name] === "true";
-  return { useCharacters: isOn(USE_CHARACTERS_PROPERTY), useSurrogatePairs: isOn(USE_SURROGATE_PAIRS_PROPERTY), useSansSerif: isOn(USE_SANS_SERIF_PROPERTY) };
+  return { useCharacters: isOn(USE_CHARACTERS_PROPERTY), useSurrogatePairs: isOn(USE_SURROGATE_PAIRS_PROPERTY), useSansSerif: isOn(USE_SANS_SERIF_PROPERTY), ignoreIsotopes: isOn(IGNORE_ISOTOPES_PROPERTY) };
 }
 
-function applySettings(features: typeof FEATURES): typeof FEATURES {
-  const { useCharacters, useSurrogatePairs, useSansSerif } = getSettings();
+/** Adds the ions that the user should check to ambiguous. */
+function featuresWithSettings(canFormatScripts: boolean, ambiguous?: AmbiguousIon[]): typeof FEATURES {
+  const { useCharacters, useSurrogatePairs, useSansSerif, ignoreIsotopes } = getSettings();
+  let features = ignoreIsotopes ? FEATURES_WITHOUT_ISOTOPES : FEATURES;
+  if (ambiguous)
+    features = featuresWithWarnings(ambiguous, features);
+  if (!canFormatScripts)
+    return features;
   if (useCharacters)
     features = featuresWithCharacters(features, useSurrogatePairs);
   return useSurrogatePairs ? featuresWithSurrogatePairs(features, useSansSerif) : features;
@@ -58,23 +65,30 @@ export function setUseSansSerif(value: boolean): void {
   PropertiesService.getUserProperties().setProperty(USE_SANS_SERIF_PROPERTY, String(value));
 }
 
+/** Saves for the user whether formulas are read without mass numbers, so that 13CO2 is 13 molecules of CO2. */
+export function setIgnoreIsotopes(value: boolean): void {
+  PropertiesService.getUserProperties().setProperty(IGNORE_ISOTOPES_PROPERTY, String(value));
+}
+
 export const texts = () => textsFor(Session.getActiveUserLocale());
 
 /** The function that saves the setting, its label, and the current value. */
-function sidebarSettings(): [string, string, boolean][] {
+function sidebarSettings(canFormatScripts: boolean): [string, string, boolean][] {
   const t = texts();
-  const { useCharacters, useSurrogatePairs, useSansSerif } = getSettings();
-  return [
+  const { useCharacters, useSurrogatePairs, useSansSerif, ignoreIsotopes } = getSettings();
+  const isotopes: [string, string, boolean] = ["setIgnoreIsotopes", t.ignoreIsotopes, ignoreIsotopes];
+  return !canFormatScripts ? [isotopes] : [
     ["setUseCharacters", t.useCharacters, useCharacters],
     ["setUseSurrogatePairs", t.useSurrogatePairs, useSurrogatePairs],
     ["setUseSansSerif", t.useSansSerif, useSansSerif],
+    isotopes,
   ];
 }
 
 export function createAddOn<Name extends TextKey>(host: Host<Name>) {
-  function run(name: Name, features = FEATURES): TextKey {
+  function run(name: Name, ambiguous?: AmbiguousIon[]): TextKey {
     const start = Date.now();
-    const result = host.run(name, host.canFormatScripts ? applySettings(features) : features);
+    const result = host.run(name, featuresWithSettings(host.canFormatScripts, ambiguous));
     console.log(`${name}: ${result}, ${Date.now() - start} ms`);
     return result;
   }
@@ -101,7 +115,7 @@ export function createAddOn<Name extends TextKey>(host: Host<Name>) {
       if (!known)
         throw new Error(`Unknown feature: ${name}`);
       const ambiguous: AmbiguousIon[] = [];
-      const result = run(known, featuresWithWarnings(ambiguous));
+      const result = run(known, ambiguous);
       return [texts()[result], ...describe(ambiguous, Session.getActiveUserLocale())].join("\n");
     },
 
@@ -116,7 +130,7 @@ export function createAddOn<Name extends TextKey>(host: Host<Name>) {
         nmrFormat: t.nmrFormat,
         nmrFormats: formats?.labels ?? [],
         currentNmrFormat: formats?.current ?? "",
-        settings: host.canFormatScripts ? sidebarSettings() : [],
+        settings: sidebarSettings(host.canFormatScripts),
       });
       host.getUi().showSidebar(template.evaluate().setTitle("ChemFormatter"));
     },

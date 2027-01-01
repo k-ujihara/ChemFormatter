@@ -18,6 +18,8 @@ namespace ChemFormatter.Tests
         {
             { "chemFormula", ChemFormulaQuery.MakeCommand },
             { "ionFormula", IonFormulaQuery.MakeCommand },
+            { "chemFormulaWithoutIsotopes", text => ChemFormulaQuery.MakeCommand(text, true) },
+            { "ionFormulaWithoutIsotopes", text => IonFormulaQuery.MakeCommand(text, true) },
             { "chemName", ChemNameQuery.MakeCommand },
             { "citation", JournalReferenceQuery.MakeCommand },
             { "opticalRotation", AlphaDQuery.MakeCommand },

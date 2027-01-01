@@ -65,6 +65,13 @@ test("the built script for Google Docs works", () => {
   install([whole(italic)]);
   script.styleAsChar!();
   assert.equal(String(italic), "<i>t</i>-Bu");
+  script.setIgnoreIsotopes!(true);
+  const molecules = new FakeText("13CO2");
+  install([whole(molecules)]);
+  script.chemFormula!();
+  assert.equal(String(molecules), "13CO<sub>2</sub>");
+  script.setIgnoreIsotopes!(false);
+  install([whole(italic)]);
   script.setUseSurrogatePairs!(true);
   script.styleAsChar!();
   assert.equal(String(italic), "𝑡-Bu");
@@ -134,7 +141,16 @@ test("the built script for Google Sheets works", () => {
   script.showSidebar!();
   assert.deepEqual(shown, ["page"]);
   assert.deepEqual(template.nmrFormats, []);
-  assert.deepEqual(template.settings, []);
+  // Cells always use characters, so the only setting is the one for isotopes.
+  assert.deepEqual((template.settings as unknown[][]).map(([setter, , isOn]) => [setter, isOn]), [["setIgnoreIsotopes", false]]);
+  script.setIgnoreIsotopes!(true);
+  const molecules = [[rich("13CO2"), rich("23Na+")]];
+  installSheets(molecules, [[1, 1, 1, 2]]);
+  script.chemFormula!();
+  assert.equal(String(molecules[0]![0]), "13CO₂");
+  assert.equal(script.runFromSidebar!("ionFormula"), "Done.");
+  assert.equal(String(molecules[0]![1]), "23Na⁺");
+  script.setIgnoreIsotopes!(false);
   assert.equal(template.instruction, "Select cells and click a button.");
 });
 

@@ -195,20 +195,21 @@ const findPrefixesInFormula: Analyzer = text => {
   return findPrefixes(text).filter(({ kind, start, length }) => !(kind === "italic" && length === 1 && atoms.has(start)));
 };
 
-export const analyzeChemFormula: Analyzer = text => [
+/** ignoreIsotopes: 13 of 13CO2 is a number of molecules, and not the mass number of C. */
+export const analyzeChemFormula = (ignoreIsotopes: boolean): Analyzer => text => [
   ...findPrefixesInFormula(text),
   ...findSubscripts(text),
   ...find(text, RE_OXIDATION_STATE, "superscript"),
-  ...findMassNumbers(text),
+  ...(ignoreIsotopes ? [] : findMassNumbers(text)),
   ...find(text, RE_HAPTICITY, "superscript"),
   ...find(text, RE_FLUORINATED_ARYL, "superscript"),
   ...findTripleBonds(text),
 ];
 
-export const analyzeIonFormula: Analyzer = text => [
+export const analyzeIonFormula = (ignoreIsotopes: boolean): Analyzer => text => [
   ...findSubscripts(text),
   ...find(text, RE_OXIDATION_STATE, "superscript"),
-  ...findMassNumbers(text),
+  ...(ignoreIsotopes ? [] : findMassNumbers(text)),
   ...find(text, RE_HAPTICITY, "superscript"),
   ...find(text, RE_FLUORINATED_ARYL, "superscript"),
   ...findCharges(text),
