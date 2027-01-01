@@ -56,10 +56,14 @@ namespace ChemFormatter
 
         // Electrons for the 18-electron rule, with neutral ligands.
         const string ValenceElectrons = "Ti:4 V:5 Cr:6 Mn:7 Fe:8 Co:9 Ni:10 Cu:11 Zn:12 Zr:4 Nb:5 Mo:6 Tc:7 Ru:8 Rh:9 Pd:10 Ag:11 Cd:12 Hf:4 Ta:5 W:6 Re:7 Os:8 Ir:9 Pt:10 Au:11 Hg:12";
-        const string SoftLigands = "(CO):2 (CS):2 (PH3):2 (PF3):2 (PMe3):2 (PEt3):2 (PBu3):2 (PtBu3):2 (PiPr3):2 (PCy3):2 (PPh3):2 (PMe2Ph):2 (PMePh2):2 (P(OMe)3):2 (P(OEt)3):2 (P(OPh)3):2 (AsPh3):2 (C2H4):2 (CNMe):2 (MeNC):2 (CNtBu):2 (tBuNC):2 (CNPh):2 (IMes):2 (IPr):2 (dppm):4 (dppe):4 (dppp):4 (dppb):4 (dppf):4 (dmpe):4 (depe):4 (dcpe):4 (cod):4 (COD):4 (nbd):4 (C6H6):6 (C6Me6):6 (triphos):6";
-        const string HardLigands = "(NH3):2 (H2O):2 (OH2):2 (py):2 (MeCN):2 (NCMe):2 (CH3CN):2 (NCCH3):2 (PhCN):2 (thf):2 (THF):2 (dmso):2 (DMSO):2 (dmf):2 (DMF):2 (Et2O):2 (MeOH):2 (NMe3):2 (NEt3):2 (en):4 (pn):4 (bpy):4 (bipy):4 (phen):4 (dmbpy):4 (tmeda):4 (TMEDA):4 (dme):4 (dien):6 (terpy):6 (tpy):6 (tacn):6 (trien):8 (tren):8 (cyclam):8 (cyclen):8";
+        const string SoftLigands = "(CO):2 (CS):2 (PH3):2 (PF3):2 (PMe3):2 (PEt3):2 (PBu3):2 (PtBu3):2 (PiPr3):2 (PCy3):2 (PPh3):2 (PMe2Ph):2 (PMePh2):2 (P(OMe)3):2 (P(OEt)3):2 (P(OPh)3):2 (AsPh3):2 (C2H4):2 (CNMe):2 (MeNC):2 (CNtBu):2 (tBuNC):2 (CNPh):2 (IMes):2 (IPr):2 (dppm):4 (dppe):4 (dppp):4 (dppb):4 (dppf):4 (dmpe):4 (depe):4 (dcpe):4 (cod):4 (COD):4 (nbd):4 (C6H6):6 (C6Me6):6 (triphos):6 (CO2):2 (PR3):2 (PTol3):2 (C3H6):2 (C8H14):2 (coe):2 (C4H6):4 (C8H12):4 (dmpm):4 (C6H5Me):6 (C6H5CH3):6 (C6H3Me3):6 (C10H14):6 (cymene):6 (np3):8";
+        const string HardLigands = "(NH3):2 (H2O):2 (OH2):2 (py):2 (MeCN):2 (NCMe):2 (CH3CN):2 (NCCH3):2 (PhCN):2 (thf):2 (THF):2 (dmso):2 (DMSO):2 (dmf):2 (DMF):2 (Et2O):2 (MeOH):2 (NMe3):2 (NEt3):2 (en):4 (pn):4 (bpy):4 (bipy):4 (phen):4 (dmbpy):4 (tmeda):4 (TMEDA):4 (dme):4 (dien):6 (terpy):6 (tpy):6 (tacn):6 (trien):8 (tren):8 (cyclam):8 (cyclen):8 (pz):2 (pyz):2 (C5H5N):2 (NC5H5):2 (trpy):6 (TACN):6 (Me3tacn):6 (Me3TACN):6 (TMC):8";
         // Each of these raises the oxidation state by one.
-        const string AnionicLigands = "(CN):1 (NC):1 (NCS):1 (SCN):1 (NCO):1 (OCN):1 (N3):1 (OH):1 (NO2):1 (ONO):1 (NO3):1 (OAc):1 (OTf):1 (CH3):1 (C6H5):1 (NO):3 (acac):3 (hfac):3 (ppy):3 (pic):3 (C3H5):3 (allyl):3 (C2H5):1 (CH2Ph):1 Cl:1 Br:1 Me:1 Et:1 Pr:1 Bu:1 Ph:1 Ar:1 Bn:1 Cy:1 Tol:1 Mes:1 (Ph):1 (Ar):1 F:1 I:1 H:1 R:1";
+        const string AnionicLigands = "(CN):1 (NC):1 (NCS):1 (SCN):1 (NCO):1 (OCN):1 (N3):1 (OH):1 (NO2):1 (ONO):1 (NO3):1 (OAc):1 (OTf):1 (CH3):1 (C6H5):1 (NO):3 (acac):3 (hfac):3 (ppy):3 (pic):3 (C3H5):3 (allyl):3 (C2H5):1 (CH2Ph):1 Cl:1 Br:1 Me:1 Et:1 Pr:1 Bu:1 Ph:1 Ar:1 Bn:1 Cy:1 Tol:1 Mes:1 (Ph):1 (Ar):1 F:1 I:1 H:1 R:1 (CH3COO):1 (CH3CO2):1 (O2CMe):1 (CF3SO3):1 (ONO2):1 (gly):3 (dmgH):3 (Hdmg):3 (dbm):3 (tfac):3 (Tp):5 Tp:5 (C7H7):7";
+        // Each of these raises the oxidation state by two.
+        const string DianionicLigands = "(O):2 (S):2 (SO3):2 (SO4):2 (CO3):2 (ox):2 (C2O4):2 (mnt):2 (bdt):2 (cat):2 (ida):4 (IDA):4 (salen):6 (por):6 (TPP):6 (tpp):6 (OEP):6 (oep):6 (Pc):6 (pc):6";
+        // Ligands that take one place, although they give as many electrons as those with two.
+        const string OnePlace = "(NO) (O) (S) (SO3) (SO4)";
 
         static readonly HashSet<string> OxoDicationSet = SetOf(OxoDications);
         static readonly HashSet<string> AnionSet = SetOf(Anions);
@@ -84,7 +88,10 @@ namespace ChemFormatter
         static readonly Dictionary<string, int> Soft = ElectronsOf(SoftLigands);
         static readonly Dictionary<string, int> Hard = ElectronsOf(HardLigands);
         static readonly Dictionary<string, int> Anionic = ElectronsOf(AnionicLigands);
-        static readonly Regex ReComplex = new Regex("^" + LigandPattern + "*(?<metal>" + Alternatives(MetalElectrons) + ")" + LigandPattern + @"+\z", RegexOptions.Compiled);
+        static readonly Dictionary<string, int> Dianionic = ElectronsOf(DianionicLigands);
+        static readonly HashSet<string> OnePlaceSet = SetOf(OnePlace);
+        static readonly HashSet<string> SixCoordinateSet = SetOf(SixCoordinate);
+        static readonly Regex ReComplex = new Regex("^" + LigandPattern + "*(?<metal>" + Alternatives(MetalElectrons) + @")(?<oxo>O[23]?(?=\())?" + LigandPattern + @"+\z", RegexOptions.Compiled);
 
         // Cyclopentadienyl groups: Cp, MeCp, Ind, and a ring with any substituents, such as (C5H4Me) and (C5Me5). Cp* is read as Cp.
         const string Substituent = @"(?:SiMe3|CO2Me|CO2Et|CO2H|COOH|COMe|CHO|CF3|CH3|C2H5|PPh2|NH2|NMe2|[nist](?:Pr|Bu)|Me|Et|Pr|Bu|Ph|Ar|Bn|Cl|Br|F|I|R|H|\([^()]+\))";
@@ -95,7 +102,7 @@ namespace ChemFormatter
         static readonly Regex RePositions = new Regex(@"(?<=C[0-9]*H[0-9]+)[\-\u2010][0-9][0-9,]*[\-\u2010](?=[A-Z(])", RegexOptions.Compiled);
         static readonly Regex ReDecoratedCp = new Regex(CommandFactory.DecoratedCp, RegexOptions.Compiled);
 
-        static string LigandPattern => "(?:(?<ligand>" + Cyclopentadienyl + "|" + Alternatives(Soft) + "|" + Alternatives(Hard) + "|" + Alternatives(Anionic) + ")(?<n>[2-9]?))";
+        static string LigandPattern => "(?:(?<ligand>" + Cyclopentadienyl + "|" + Alternatives(Soft) + "|" + Alternatives(Hard) + "|" + Alternatives(Anionic) + "|" + Alternatives(Dianionic) + ")(?<n>[2-9]?))";
         static string Alternatives(Dictionary<string, int> electrons) => string.Join("|", electrons.Keys.Select(Regex.Escape));
         static Dictionary<string, int> ElectronsOf(string list) => list.Split(' ').Select(s => s.Split(':')).ToDictionary(s => s[0], s => int.Parse(s[1], CultureInfo.InvariantCulture));
         // Halogens, H, (OH), alkyl and aryl groups, and cyclopentadienyl groups, which all raise the oxidation state by one. Ar is an aryl group here, but argon if it is alone, as in Ar2+.
@@ -191,53 +198,96 @@ namespace ChemFormatter
         /// <summary>Returns true for a metal with two or three halogens or (OH), such as CrCl2 and Fe(OH)2. With +, CrCl2+ could also be [CrCl]2+.</summary>
         public static bool IsHalideOrHydroxide(string text) => ReHalideOrHydroxide.IsMatch(text);
 
-        /// <summary>
-        /// Decides whether the last digit of a complex cation of one metal is a number of ligands, as in [CpFe(CO)2]+ and [Co(en)2Cl2]+.
-        /// It is, unless this would give more than 18 electrons, as with Ru(NH3)5(CO)2+, a seventh ligand in a complex with NH3 and the like,
-        /// as with Cr(H2O)5Cl2+, or an unusual oxidation state: +1 without soft ligands, as with Ni(NH3)2+, except for Cu, Ag and Au, and
-        /// other than +2 for Zn, Cd and Hg.
-        /// Returns null if the text is not a complex with known ligands.
-        /// </summary>
-        static bool? IsComplexWithAtoms(string text)
+        class Complex
+        {
+            public string Metal;
+            public int Electrons, Charges, Places;
+            public bool HasSoft, HasHard, HasOxo, HasDianionic, HasCyclopentadienyl;
+        }
+
+        /// <summary>Reads a complex of one metal, with the last digit as a number of ligands. Returns null if a ligand is not known.</summary>
+        static Complex ReadComplex(string text)
         {
             var match = ReComplex.Match(text);
-            if (!match.Success)
+            // Oxides without other ligands, such as V(O)2, have their own rule.
+            if (!match.Success || match.Groups["ligand"].Captures.Cast<Capture>().All(c => c.Value == "(O)"))
                 return null;
-            var metal = match.Groups["metal"].Value;
-            var electrons = MetalElectrons[metal] - 1;
-            int state = 1, places = 0;
-            bool hasSoft = false, hasHard = false;
             // Both groups are captured once for each ligand.
-            for (int i = 0; i < match.Groups["ligand"].Captures.Count; i++)
+            var ligands = match.Groups["ligand"].Captures.Cast<Capture>().Select(c => c.Value).ToList();
+            var counts = match.Groups["n"].Captures.Cast<Capture>().Select(c => c.Length == 0 ? 1 : c.Value[0] - '0').ToList();
+            if (match.Groups["oxo"].Success)
             {
-                var ligand = match.Groups["ligand"].Captures[i].Value;
-                var n = match.Groups["n"].Captures[i].Value;
-                var count = n.Length == 0 ? 1 : n[0] - '0';
-                int donated;
+                ligands.Add("(O)");
+                counts.Add(match.Groups["oxo"].Length == 1 ? 1 : match.Groups["oxo"].Value[1] - '0');
+            }
+            var complex = new Complex { Metal = match.Groups["metal"].Value };
+            complex.Electrons = MetalElectrons[complex.Metal];
+            for (int i = 0; i < ligands.Count; i++)
+            {
+                var ligand = ligands[i];
+                int donated, charge;
                 if (ReCyclopentadienyl.IsMatch(ligand))
                 {
                     // (C5H11) is not a ring.
                     if (ligand.StartsWith("(C5") && ReSubstituent.Matches(ligand.Substring(3, ligand.Length - 4)).Cast<Match>().Sum(r => r.Groups["n"].Length == 0 ? 1 : r.Groups["n"].Value[0] - '0') != 5)
                         return null;
                     donated = 5;
-                    state += count;
+                    charge = 1;
+                    complex.HasCyclopentadienyl = true;
                 }
                 else if (Anionic.TryGetValue(ligand, out donated))
-                    state += count;
-                else if (Soft.TryGetValue(ligand, out donated))
-                    hasSoft = true;
+                    charge = 1;
+                else if (Dianionic.TryGetValue(ligand, out donated))
+                {
+                    charge = 2;
+                    complex.HasDianionic = true;
+                }
                 else
                 {
-                    donated = Hard[ligand];
-                    hasHard = true;
+                    charge = 0;
+                    if (Soft.TryGetValue(ligand, out donated))
+                        complex.HasSoft = true;
+                    else
+                    {
+                        donated = Hard[ligand];
+                        complex.HasHard = true;
+                    }
                 }
-                electrons += donated * count;
-                places += (ligand == "(NO)" ? 1 : (donated + 1) / 2) * count;
+                complex.HasOxo |= ligand == "(O)";
+                complex.Electrons += donated * counts[i];
+                complex.Charges += charge * counts[i];
+                // With its charge, a ligand has two electrons for each place.
+                complex.Places += (OnePlaceSet.Contains(ligand) ? 1 : (donated + charge) / 2) * counts[i];
             }
-            if (MetalElectrons[metal] == 12)
-                return state == 2;
-            return electrons <= 18 && !(hasHard && places > 6) && (state > 1 || hasSoft || MetalElectrons[metal] == 11);
+            return complex;
         }
+
+        /// <summary>
+        /// Decides whether the last digit of a complex cation of one metal is a number of ligands, as in [CpFe(CO)2]+ and [Co(en)2Cl2]+.
+        /// It is, unless this would give more than 18 electrons, as with Ru(NH3)5(CO)2+, a seventh ligand in a complex with NH3 and the like,
+        /// as with Cr(H2O)5Cl2+, or an unusual oxidation state: +1 without soft ligands, as with Ni(NH3)2+, except for Cu, Ag and Au, and
+        /// other than +2 for Zn, Cd and Hg. With ligands such as oxalate, it must not be above the highest one, and with an oxo ligand, it is at least +4.
+        /// Returns null if the text is not a complex with known ligands.
+        /// </summary>
+        static bool? IsComplexWithAtoms(string text)
+        {
+            var complex = ReadComplex(text);
+            if (complex == null)
+                return null;
+            var group = MetalElectrons[complex.Metal];
+            var state = complex.Charges + 1;
+            if (group == 12)
+                return state == 2;
+            return complex.Electrons - 1 <= 18 && !(complex.HasHard && complex.Places > 6) && (state > 1 || complex.HasSoft || group == 11)
+                && !(complex.HasDianionic && state > HighestState[complex.Metal]) && !(complex.HasOxo && state < 4);
+        }
+
+        /// <summary>
+        /// Returns true for a complex anion in which the last digit is a charge, because the metal would have more than six places taken,
+        /// as in Fe(CN)4(bpy)2-. Complexes with cyclopentadienyl groups are left out.
+        /// </summary>
+        static bool IsAnionWithoutPlace(Complex complex, int digit)
+            => digit <= 4 && complex.Places > 6 && !complex.HasCyclopentadienyl && SixCoordinateSet.Contains(complex.Metal);
 
         /// <summary>
         /// Returns true for a metal with two or three oxygen atoms that has no more than its highest oxidation state as a cation with a single charge:
@@ -294,6 +344,15 @@ namespace ChemFormatter
                         return isAtoms.Value || end[end.Length - 1] >= '4' || CationSet.Contains(end);
                 }
                 var formula = Parse(end);
+                if (isAnion && ReOneDigit.IsMatch(end) && before.All(c => '0' <= c && c <= '9'))
+                {
+                    var complex = ReadComplex(end);
+                    if (complex != null && IsAnionWithoutPlace(complex, end[end.Length - 1] - '0'))
+                        return false;
+                    // Ligands such as (thf) and (ox) are not formulas.
+                    if (complex != null && formula == null)
+                        return complex.Charges - 1 <= HighestState[complex.Metal];
+                }
                 if (formula == null)
                     continue;
                 if ((isAnion ? AnionSet : CationSet).Contains(end) || isAnion && IsPolyfluoroAnion(end))

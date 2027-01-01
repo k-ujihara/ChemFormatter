@@ -30,12 +30,16 @@ const HIGHEST = "B3 Si4 Ge4 P5 As5 S6 Se6 Te6 Li1 Na1 K1 Rb1 Cs1 Fr1 Be2 Mg2 Ca2
 const OXO_DICATIONS = "VO2 FeO2 RuO2 OsO2";
 /** Electrons for the 18-electron rule, with neutral ligands. */
 const VALENCE_ELECTRONS = "Ti:4 V:5 Cr:6 Mn:7 Fe:8 Co:9 Ni:10 Cu:11 Zn:12 Zr:4 Nb:5 Mo:6 Tc:7 Ru:8 Rh:9 Pd:10 Ag:11 Cd:12 Hf:4 Ta:5 W:6 Re:7 Os:8 Ir:9 Pt:10 Au:11 Hg:12";
-const SOFT_LIGANDS = "(CO):2 (CS):2 (PH3):2 (PF3):2 (PMe3):2 (PEt3):2 (PBu3):2 (PtBu3):2 (PiPr3):2 (PCy3):2 (PPh3):2 (PMe2Ph):2 (PMePh2):2 (P(OMe)3):2 (P(OEt)3):2 (P(OPh)3):2 (AsPh3):2 (C2H4):2 (CNMe):2 (MeNC):2 (CNtBu):2 (tBuNC):2 (CNPh):2 (IMes):2 (IPr):2 (dppm):4 (dppe):4 (dppp):4 (dppb):4 (dppf):4 (dmpe):4 (depe):4 (dcpe):4 (cod):4 (COD):4 (nbd):4 (C6H6):6 (C6Me6):6 (triphos):6";
-const HARD_LIGANDS = "(NH3):2 (H2O):2 (OH2):2 (py):2 (MeCN):2 (NCMe):2 (CH3CN):2 (NCCH3):2 (PhCN):2 (thf):2 (THF):2 (dmso):2 (DMSO):2 (dmf):2 (DMF):2 (Et2O):2 (MeOH):2 (NMe3):2 (NEt3):2 (en):4 (pn):4 (bpy):4 (bipy):4 (phen):4 (dmbpy):4 (tmeda):4 (TMEDA):4 (dme):4 (dien):6 (terpy):6 (tpy):6 (tacn):6 (trien):8 (tren):8 (cyclam):8 (cyclen):8";
+const SOFT_LIGANDS = "(CO):2 (CS):2 (PH3):2 (PF3):2 (PMe3):2 (PEt3):2 (PBu3):2 (PtBu3):2 (PiPr3):2 (PCy3):2 (PPh3):2 (PMe2Ph):2 (PMePh2):2 (P(OMe)3):2 (P(OEt)3):2 (P(OPh)3):2 (AsPh3):2 (C2H4):2 (CNMe):2 (MeNC):2 (CNtBu):2 (tBuNC):2 (CNPh):2 (IMes):2 (IPr):2 (dppm):4 (dppe):4 (dppp):4 (dppb):4 (dppf):4 (dmpe):4 (depe):4 (dcpe):4 (cod):4 (COD):4 (nbd):4 (C6H6):6 (C6Me6):6 (triphos):6 (CO2):2 (PR3):2 (PTol3):2 (C3H6):2 (C8H14):2 (coe):2 (C4H6):4 (C8H12):4 (dmpm):4 (C6H5Me):6 (C6H5CH3):6 (C6H3Me3):6 (C10H14):6 (cymene):6 (np3):8";
+const HARD_LIGANDS = "(NH3):2 (H2O):2 (OH2):2 (py):2 (MeCN):2 (NCMe):2 (CH3CN):2 (NCCH3):2 (PhCN):2 (thf):2 (THF):2 (dmso):2 (DMSO):2 (dmf):2 (DMF):2 (Et2O):2 (MeOH):2 (NMe3):2 (NEt3):2 (en):4 (pn):4 (bpy):4 (bipy):4 (phen):4 (dmbpy):4 (tmeda):4 (TMEDA):4 (dme):4 (dien):6 (terpy):6 (tpy):6 (tacn):6 (trien):8 (tren):8 (cyclam):8 (cyclen):8 (pz):2 (pyz):2 (C5H5N):2 (NC5H5):2 (trpy):6 (TACN):6 (Me3tacn):6 (Me3TACN):6 (TMC):8";
 /** Each of these raises the oxidation state by one. */
-const ANIONIC_LIGANDS = "(CN):1 (NC):1 (NCS):1 (SCN):1 (NCO):1 (OCN):1 (N3):1 (OH):1 (NO2):1 (ONO):1 (NO3):1 (OAc):1 (OTf):1 (CH3):1 (C6H5):1 (NO):3 (acac):3 (hfac):3 (ppy):3 (pic):3 (C3H5):3 (allyl):3 (C2H5):1 (CH2Ph):1 Cl:1 Br:1 Me:1 Et:1 Pr:1 Bu:1 Ph:1 Ar:1 Bn:1 Cy:1 Tol:1 Mes:1 (Ph):1 (Ar):1 F:1 I:1 H:1 R:1";
+const ANIONIC_LIGANDS = "(CN):1 (NC):1 (NCS):1 (SCN):1 (NCO):1 (OCN):1 (N3):1 (OH):1 (NO2):1 (ONO):1 (NO3):1 (OAc):1 (OTf):1 (CH3):1 (C6H5):1 (NO):3 (acac):3 (hfac):3 (ppy):3 (pic):3 (C3H5):3 (allyl):3 (C2H5):1 (CH2Ph):1 Cl:1 Br:1 Me:1 Et:1 Pr:1 Bu:1 Ph:1 Ar:1 Bn:1 Cy:1 Tol:1 Mes:1 (Ph):1 (Ar):1 F:1 I:1 H:1 R:1 (CH3COO):1 (CH3CO2):1 (O2CMe):1 (CF3SO3):1 (ONO2):1 (gly):3 (dmgH):3 (Hdmg):3 (dbm):3 (tfac):3 (Tp):5 Tp:5 (C7H7):7";
+/** Each of these raises the oxidation state by two. */
+const DIANIONIC_LIGANDS = "(O):2 (S):2 (SO3):2 (SO4):2 (CO3):2 (ox):2 (C2O4):2 (mnt):2 (bdt):2 (cat):2 (ida):4 (IDA):4 (salen):6 (por):6 (TPP):6 (tpp):6 (OEP):6 (oep):6 (Pc):6 (pc):6";
+/** Ligands that take one place, although they give as many electrons as those with two. */
+const ONE_PLACE = "(NO) (O) (S) (SO3) (SO4)";
 
-export const ION_LISTS = { ANIONS, CATIONS, NONMETALS_AND_GROUPS, METALS, SIX_COORDINATE, LIGANDS, HIGHEST, OXO_DICATIONS, VALENCE_ELECTRONS, SOFT_LIGANDS, HARD_LIGANDS, ANIONIC_LIGANDS };
+export const ION_LISTS = { ANIONS, CATIONS, NONMETALS_AND_GROUPS, METALS, SIX_COORDINATE, LIGANDS, HIGHEST, OXO_DICATIONS, VALENCE_ELECTRONS, SOFT_LIGANDS, HARD_LIGANDS, ANIONIC_LIGANDS, DIANIONIC_LIGANDS, ONE_PLACE };
 
 const setOf = (list: string) => new Set(list.split(" "));
 const ANION_SET = setOf(ANIONS);
@@ -86,7 +90,11 @@ const METAL_ELECTRONS = electronsOf(VALENCE_ELECTRONS);
 const SOFT = electronsOf(SOFT_LIGANDS);
 const HARD = electronsOf(HARD_LIGANDS);
 const ANIONIC = electronsOf(ANIONIC_LIGANDS);
-const alternatives = (...maps: Map<string, number>[]) => maps.flatMap(map => [...map.keys()]).map(s => s.replace(/[()]/g, "\\$&")).join("|");
+const DIANIONIC = electronsOf(DIANIONIC_LIGANDS);
+const ONE_PLACE_SET = setOf(ONE_PLACE);
+const SIX_COORDINATE_SET = setOf(SIX_COORDINATE);
+/** The longest first, so that Mes is not read as Me. */
+const alternatives = (...maps: Map<string, number>[]) => maps.flatMap(map => [...map.keys()]).sort((a, b) => b.length - a.length).map(s => s.replace(/[()]/g, "\\$&")).join("|");
 /** Cyclopentadienyl groups: Cp, MeCp, Ind, and a ring with any substituents, such as (C5H4Me) and (C5Me5). Cp* is read as Cp. */
 const SUBSTITUENT = String.raw`(?:SiMe3|CO2Me|CO2Et|CO2H|COOH|COMe|CHO|CF3|CH3|C2H5|PPh2|NH2|NMe2|[nist](?:Pr|Bu)|Me|Et|Pr|Bu|Ph|Ar|Bn|Cl|Br|F|I|R|H|\([^()]+\))`;
 const CYCLOPENTADIENYL = String.raw`(?:Me|Et)?Cp|Ind|\((?:(?:Me|Et|[nist]Pr|[nist]Bu)?Cp|Ind|Flu|C9H7|C13H9|C5(?:${SUBSTITUENT}[2-5]?)+)\)`;
@@ -96,46 +104,70 @@ const RE_SUBSTITUENT = new RegExp(`${SUBSTITUENT}(?<n>[2-5]?)`, "g");
 const MONOVALENT = String.raw`(?:${CYCLOPENTADIENYL}|F|Cl|Br|I|H|[nist]?(?:Pr|Bu)|Me|Et|Ph|Ar|Bn|Cy|Tol|Mes|R|\((?:OH|CH3|C2H5|C3H7|C4H9|C6H5|[nist]?(?:Pr|Bu)|Me|Et|Ph|Ar|Bn|Cy|Tol|Mes|R)\))`;
 const RE_METAL_WITH_MONOVALENT = new RegExp(`^(?:${MONOVALENT}[2-9]?)*(?:Pr|${METALS.replaceAll(" ", "|")})(?:${MONOVALENT}[2-9]?)*${MONOVALENT}[23]$`);
 
-const LIGAND = `(?:${CYCLOPENTADIENYL}|${alternatives(SOFT, HARD, ANIONIC)})[2-9]?`;
-const RE_COMPLEX = new RegExp(`^(?<before>(?:${LIGAND})*)(?<metal>${alternatives(METAL_ELECTRONS)})(?<after>(?:${LIGAND})+)$`);
-const RE_LIGAND = new RegExp(`(?<ligand>${CYCLOPENTADIENYL}|${alternatives(SOFT, HARD, ANIONIC)})(?<n>[2-9]?)`, "g");
+const LIGAND = `(?:${CYCLOPENTADIENYL}|${alternatives(SOFT, HARD, ANIONIC, DIANIONIC)})[2-9]?`;
+const RE_COMPLEX = new RegExp(`^(?<before>(?:${LIGAND})*)(?<metal>${alternatives(METAL_ELECTRONS)})(?<oxo>O[23]?(?=\\())?(?<after>(?:${LIGAND})+)$`);
+const RE_LIGAND = new RegExp(`(?<ligand>${CYCLOPENTADIENYL}|${alternatives(SOFT, HARD, ANIONIC, DIANIONIC)})(?<n>[2-9]?)`, "g");
 
-/**
- * Decides whether the last digit of a complex cation of one metal is a number of ligands, as in [CpFe(CO)2]+ and [Co(en)2Cl2]+.
- * It is, unless this would give more than 18 electrons, as with Ru(NH3)5(CO)2+, a seventh ligand in a complex with NH3 and the like,
- * as with Cr(H2O)5Cl2+, or an unusual oxidation state: +1 without soft ligands, as with Ni(NH3)2+, except for Cu, Ag and Au, and
- * other than +2 for Zn, Cd and Hg.
- * Returns undefined if the text is not a complex with known ligands.
- */
-function isComplexWithAtoms(text: string): boolean | undefined {
+interface Complex { metal: string; electrons: number; /** The sum of the charges of the ligands. */ charges: number; places: number; hasSoft: boolean; hasHard: boolean; hasOxo: boolean; hasDianionic: boolean; hasCyclopentadienyl: boolean }
+
+/** Reads a complex of one metal, with the last digit as a number of ligands. Returns undefined if a ligand is not known. */
+function readComplex(text: string): Complex | undefined {
   const groups = RE_COMPLEX.exec(text)?.groups;
   if (!groups)
     return undefined;
-  const metalElectrons = METAL_ELECTRONS.get(groups.metal!)!;
-  let electrons = metalElectrons - 1;
-  let state = 1;
-  let places = 0;
-  let hasSoft = false;
-  let hasHard = false;
-  for (const match of [groups.before!, groups.after!].flatMap(ligands => [...ligands.matchAll(RE_LIGAND)])) {
-    const ligand = match.groups!.ligand!;
-    const count = Number(match.groups!.n || 1);
+  const ligands = [groups.before!, groups.after!].flatMap(part => [...part.matchAll(RE_LIGAND)]).map(m => ({ ligand: m.groups!.ligand!, count: Number(m.groups!.n || 1) }));
+  // Oxides without other ligands, such as V(O)2, have their own rule.
+  if (ligands.every(({ ligand }) => ligand === "(O)"))
+    return undefined;
+  if (groups.oxo)
+    ligands.push({ ligand: "(O)", count: Number(groups.oxo.slice(1) || 1) });
+  const complex: Complex = { metal: groups.metal!, electrons: METAL_ELECTRONS.get(groups.metal!)!, charges: 0, places: 0, hasSoft: false, hasHard: false, hasOxo: false, hasDianionic: false, hasCyclopentadienyl: false };
+  for (const { ligand, count } of ligands) {
     const isCyclopentadienyl = RE_CYCLOPENTADIENYL.test(ligand);
     // (C5H11) is not a ring.
     if (isCyclopentadienyl && ligand.startsWith("(C5")
       && [...ligand.slice(3, -1).matchAll(RE_SUBSTITUENT)].reduce((sum, r) => sum + Number(r.groups!.n || 1), 0) !== 5)
       return undefined;
-    const donated = isCyclopentadienyl ? 5 : (ANIONIC.get(ligand) ?? SOFT.get(ligand) ?? HARD.get(ligand))!;
-    if (isCyclopentadienyl || ANIONIC.has(ligand))
-      state += count;
-    hasSoft ||= SOFT.has(ligand);
-    hasHard ||= HARD.has(ligand);
-    electrons += donated * count;
-    places += (ligand === "(NO)" ? 1 : Math.ceil(donated / 2)) * count;
+    const donated = isCyclopentadienyl ? 5 : (ANIONIC.get(ligand) ?? DIANIONIC.get(ligand) ?? SOFT.get(ligand) ?? HARD.get(ligand))!;
+    const charge = isCyclopentadienyl || ANIONIC.has(ligand) ? 1 : DIANIONIC.has(ligand) ? 2 : 0;
+    complex.hasSoft ||= SOFT.has(ligand);
+    complex.hasHard ||= HARD.has(ligand);
+    complex.hasOxo ||= ligand === "(O)";
+    complex.hasDianionic ||= charge === 2;
+    complex.hasCyclopentadienyl ||= isCyclopentadienyl;
+    complex.electrons += donated * count;
+    complex.charges += charge * count;
+    // With its charge, a ligand has two electrons for each place.
+    complex.places += (ONE_PLACE_SET.has(ligand) ? 1 : (donated + charge) / 2) * count;
   }
-  if (metalElectrons === 12)
+  return complex;
+}
+
+/**
+ * Decides whether the last digit of a complex cation of one metal is a number of ligands, as in [CpFe(CO)2]+ and [Co(en)2Cl2]+.
+ * It is, unless this would give more than 18 electrons, as with Ru(NH3)5(CO)2+, a seventh ligand in a complex with NH3 and the like,
+ * as with Cr(H2O)5Cl2+, or an unusual oxidation state: +1 without soft ligands, as with Ni(NH3)2+, except for Cu, Ag and Au, and
+ * other than +2 for Zn, Cd and Hg. With ligands such as oxalate, it must not be above the highest one, and with an oxo ligand, it is at least +4.
+ * Returns undefined if the text is not a complex with known ligands.
+ */
+function isComplexWithAtoms(text: string): boolean | undefined {
+  const complex = readComplex(text);
+  if (!complex)
+    return undefined;
+  const group = METAL_ELECTRONS.get(complex.metal)!;
+  const state = complex.charges + 1;
+  if (group === 12)
     return state === 2;
-  return electrons <= 18 && !(hasHard && places > 6) && (state > 1 || hasSoft || metalElectrons === 11);
+  return complex.electrons - 1 <= 18 && !(complex.hasHard && complex.places > 6) && (state > 1 || complex.hasSoft || group === 11)
+    && !(complex.hasDianionic && state > HIGHEST_STATE.get(complex.metal)!) && !(complex.hasOxo && state < 4);
+}
+
+/**
+ * Returns true for a complex anion in which the last digit is a charge, because the metal would have more than six places taken,
+ * as in Fe(CN)4(bpy)2-. Complexes with cyclopentadienyl groups are left out.
+ */
+function isAnionWithoutPlace(complex: Complex, digit: number): boolean {
+  return digit <= 4 && complex.places > 6 && !complex.hasCyclopentadienyl && SIX_COORDINATE_SET.has(complex.metal);
 }
 
 interface Formula { counts: Map<string, number>; hasPraseodymium: boolean; first: string; /** undefined after a parenthesis */ last: string | undefined }
@@ -222,6 +254,14 @@ export function endsWithAtoms(text: string, isAnion: boolean): boolean {
         return isAtoms || text.slice(-1) >= "4" || CATION_SET.has(text);
     }
     const formula = parseFormula(text);
+    if (isAnion && /(?<![0-9])[2-9]$/.test(text) && /^[0-9]*$/.test(before)) {
+      const complex = readComplex(text);
+      if (complex && isAnionWithoutPlace(complex, Number(text.slice(-1))))
+        return false;
+      // Ligands such as (thf) and (ox) are not formulas.
+      if (complex && !formula)
+        return complex.charges - 1 <= HIGHEST_STATE.get(complex.metal)!;
+    }
     if (!formula)
       continue;
     if ((isAnion ? ANION_SET : CATION_SET).has(text) || isAnion && isPolyfluoroAnion(text))
