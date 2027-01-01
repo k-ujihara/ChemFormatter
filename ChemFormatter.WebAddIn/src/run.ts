@@ -1,6 +1,6 @@
 import { featuresWithWarnings } from "./core/ambiguity.ts";
 import type { AmbiguousIon } from "./core/ambiguity.ts";
-import { featuresWithSurrogatePairs } from "./core/features.ts";
+import { FEATURES, FEATURES_WITHOUT_ISOTOPES, featuresWithSurrogatePairs } from "./core/features.ts";
 import type { FeatureName } from "./core/features.ts";
 import { featuresWithCharacters } from "./core/unicode.ts";
 import { UserMessage } from "./errors.ts";
@@ -8,7 +8,7 @@ import type { MessageKey } from "./errors.ts";
 import * as excel from "./hosts/excel.ts";
 import * as powerpoint from "./hosts/powerpoint.ts";
 import * as word from "./hosts/word.ts";
-import { getUseSurrogatePairs, getUseCharacters, getUseSansSerif } from "./settings.ts";
+import { getIgnoreIsotopes, getUseSurrogatePairs, getUseCharacters, getUseSansSerif } from "./settings.ts";
 
 export type ActionName = FeatureName | "nmr";
 
@@ -18,7 +18,7 @@ const supports = (set: string, version: string) => {
 };
 
 async function dispatch(action: ActionName, ambiguous: AmbiguousIon[]): Promise<void> {
-  let features = featuresWithWarnings(ambiguous);
+  let features = featuresWithWarnings(ambiguous, getIgnoreIsotopes() ? FEATURES_WITHOUT_ISOTOPES : FEATURES);
   // Excel uses characters anyway.
   if (Office.context.host !== Office.HostType.Excel && getUseCharacters())
     features = featuresWithCharacters(features, getUseSurrogatePairs());

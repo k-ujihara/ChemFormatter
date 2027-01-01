@@ -2,7 +2,7 @@
 import { createAddOn } from "./addon.ts";
 import { format } from "./sheets.ts";
 
-export { checkRuntime } from "./addon.ts";
+export { checkRuntime, setIgnoreIsotopes } from "./addon.ts";
 
 // "Style as char" is left out because cells have no subscript or superscript formatting to convert.
 const addOn = createAddOn({

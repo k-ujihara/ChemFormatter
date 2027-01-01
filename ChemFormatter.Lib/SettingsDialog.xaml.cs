@@ -19,6 +19,8 @@ namespace ChemFormatter
             UseSurrogatePairsNote.Text = CommonResourceManager.TextSettingsUseSurrogatePairsNote;
             UseSansSerifText.Text = CommonResourceManager.TextSettingsUseSansSerif;
             UseSansSerifNote.Text = CommonResourceManager.TextSettingsUseSansSerifNote;
+            IgnoreIsotopesText.Text = CommonResourceManager.TextSettingsIgnoreIsotopes;
+            IgnoreIsotopesNote.Text = CommonResourceManager.TextSettingsIgnoreIsotopesNote;
             ShowWarningsText.Text = CommonResourceManager.TextSettingsShowWarnings;
             ShowWarningsNote.Text = CommonResourceManager.TextSettingsShowWarningsNote;
             OKButton.Content = CommonResourceManager.TextOK;
@@ -26,6 +28,7 @@ namespace ChemFormatter
             UseUnicodeBox.IsChecked = settings.UseUnicodeCharacters;
             UseSurrogatePairsBox.IsChecked = settings.UseSurrogatePairs;
             UseSansSerifBox.IsChecked = settings.UseSansSerif;
+            IgnoreIsotopesBox.IsChecked = settings.IgnoreIsotopes;
             ShowWarningsBox.IsChecked = settings.ShowWarnings;
         }
 
@@ -36,6 +39,7 @@ namespace ChemFormatter
                 settings.UseUnicodeCharacters = UseUnicodeBox.IsChecked == true;
                 settings.UseSurrogatePairs = UseSurrogatePairsBox.IsChecked == true;
                 settings.UseSansSerif = UseSansSerifBox.IsChecked == true;
+                settings.IgnoreIsotopes = IgnoreIsotopesBox.IsChecked == true;
                 settings.ShowWarnings = ShowWarningsBox.IsChecked == true;
             }
             catch (Exception ex)

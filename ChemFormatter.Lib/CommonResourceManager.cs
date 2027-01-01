@@ -77,6 +77,8 @@ namespace ChemFormatter
         public static string TextSettings => Resources.TextSettings;
         public static string TextSettingsUseSurrogatePairs => Resources.TextSettingsUseSurrogatePairs;
         public static string TextSettingsUseSurrogatePairsNote => Resources.TextSettingsUseSurrogatePairsNote;
+        public static string TextSettingsIgnoreIsotopes => Resources.TextSettingsIgnoreIsotopes;
+        public static string TextSettingsIgnoreIsotopesNote => Resources.TextSettingsIgnoreIsotopesNote;
         public static string TextSettingsShowWarnings => Resources.TextSettingsShowWarnings;
         public static string TextSettingsShowWarningsNote => Resources.TextSettingsShowWarningsNote;
         public static string TextSettingsTitle => Resources.TextSettingsTitle;

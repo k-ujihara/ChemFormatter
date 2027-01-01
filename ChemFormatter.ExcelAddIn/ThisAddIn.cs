@@ -148,7 +148,8 @@ namespace ChemFormatter.ExcelAddIn
 
         internal void ButtonChemFormular_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)
         {
-            Fire(ChemFormulaQuery.MakeCommand);
+            var ignoreIsotopes = UserSettings.Default.IgnoreIsotopes;
+            Fire(text => ChemFormulaQuery.MakeCommand(text, ignoreIsotopes));
         }
 
         internal void ButtonIonFormular_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)

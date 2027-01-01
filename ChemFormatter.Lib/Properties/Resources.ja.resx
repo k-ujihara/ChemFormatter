@@ -177,6 +177,12 @@
   <data name="TextSettingsUseSurrogatePairsNote" xml:space="preserve">
     <value>この文字を 2 文字と数えるソフトウェアもあります。通常の文字で検索しても見つからないことや、フォントに含まれていないことがあります。</value>
   </data>
+  <data name="TextSettingsIgnoreIsotopes" xml:space="preserve">
+    <value>化学式とイオン式で同位体を認識しない (13CO2 は、¹³CO₂ ではなく 13 個の CO₂)</value>
+  </data>
+  <data name="TextSettingsIgnoreIsotopesNote" xml:space="preserve">
+    <value>「化合物名」では、この設定でも [13C]glucose のような同位体を認識します。</value>
+  </data>
   <data name="TextSettingsShowWarnings" xml:space="preserve">
     <value>イオン式の読み方があいまいなときに警告を表示する</value>
   </data>

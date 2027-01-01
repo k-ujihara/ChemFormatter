@@ -28,6 +28,15 @@ namespace ChemFormatter.Tests
             Assert.IsFalse(settings.ShowWarnings);
             Assert.IsFalse(settings.UseSurrogatePairs);
             Assert.IsFalse(settings.UseSansSerif);
+            Assert.IsFalse(settings.IgnoreIsotopes);
+        }
+
+        [TestMethod()]
+        public void IsotopesCanBeIgnored()
+        {
+            new UserSettings(KeyName).IgnoreIsotopes = true;
+            Assert.IsTrue(new UserSettings(KeyName).IgnoreIsotopes);
+            Assert.IsFalse(new UserSettings(KeyName).ShowWarnings);
         }
 
         [TestMethod()]

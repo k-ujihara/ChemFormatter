@@ -179,6 +179,10 @@ Unicode の文字を使う設定がオンのときは、解析と適用の間で
 
 既定は書式です。設定の保存先は、`UserSettings` がレジストリ、Web アドインが `localStorage`、Google アドオンがスクリプトのユーザー プロパティです。Web アドインの Excel のセルと Google スプレッドシートでは、いつも文字を使います。VSTO アドインの Excel では、設定がオンのとき、数式と数値のセルを飛ばします。文字列の一部を置き換えられないためです。
 
+### 同位体を認識しない設定
+
+この設定は、解析の段階で使います。`ChemFormulaQuery` と `IonFormulaQuery` には質量数を除く引数があり、`src/core/features.ts` には別の機能の組 `FEATURES_WITHOUT_ISOTOPES` があります。設定は呼び出す側が読むので、解析の部分は設定の保存先を知りません。保存先は、Unicode の文字を使う設定と同じです。
+
 ## アプリケーションごとの違い
 
 | | Word | Excel | PowerPoint |

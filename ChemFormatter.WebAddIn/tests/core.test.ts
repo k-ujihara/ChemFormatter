@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Analyzer, Command, Script } from "../src/core/commands.ts";
 import { COUNTED_BEFORE_MASS, ISOTOPES, SOLVENTS_WITH_DIGITS } from "../src/core/analyzers.ts";
-import { FEATURES, featuresWithSurrogatePairs } from "../src/core/features.ts";
+import { FEATURES, FEATURES_WITHOUT_ISOTOPES, featuresWithSurrogatePairs } from "../src/core/features.ts";
 import type { FeatureName } from "../src/core/features.ts";
 import { NMR_FORMATS, convertNmr, parseTableLine, parseTextItem, splitItems } from "../src/core/nmr.ts";
 import type { NmrFormat, Peak } from "../src/core/nmr.ts";
@@ -14,10 +14,12 @@ import { formatWithUnicode, withCharacters } from "../src/core/unicode.ts";
 
 const TAGS: Partial<Record<Command["kind"], string>> = { italic: "i", bold: "b", smallCaps: "small", subscript: "sub", superscript: "sup" };
 
+const TESTED = { ...FEATURES, chemFormulaWithoutIsotopes: FEATURES_WITHOUT_ISOTOPES.chemFormula, ionFormulaWithoutIsotopes: FEATURES_WITHOUT_ISOTOPES.ionFormula };
+
 /** Shows the result in the notation of README.md. */
-function render(feature: FeatureName, text: string): string {
+function render(feature: keyof typeof TESTED, text: string): string {
   const chars = text.split("").map(char => ({ char, tag: "", script: "" }));
-  for (const c of FEATURES[feature](text))
+  for (const c of TESTED[feature](text))
     for (let i = c.start; i < c.start + c.length; i++) {
       if (c.kind === "replace")
         chars[i]!.char = c.text[i - c.start]!;
@@ -224,8 +226,8 @@ test("texts are formatted as in the shared file", () => {
   // The VSTO add-ins read the same file in their tests, so both give the same results.
   const cases = readFileSync(new URL("../../ChemFormatter.LibTests/Formatting.tsv", import.meta.url), "utf8")
     .replace(/\\u([0-9a-f]{4})/g, (_, code: string) => String.fromCharCode(parseInt(code, 16)))
-    .trim().split(/\r?\n/).map(line => line.split("\t") as [FeatureName, string, string]);
-  assert.equal(new Set(cases.map(([feature]) => feature)).size, 5);
+    .trim().split(/\r?\n/).map(line => line.split("\t") as [keyof typeof TESTED, string, string]);
+  assert.equal(new Set(cases.map(([feature]) => feature)).size, 7);
   const wrong = cases.filter(([feature, text, expected]) => render(feature, text) !== expected).map(([feature, text]) => `${feature} ${render(feature, text)}`);
   assert.deepEqual(wrong, []);
 });
@@ -237,7 +239,7 @@ test("the examples in docs/FORMATTING_RULES.md are correct", () => {
     return readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8").split(/\r?\n/).flatMap(line => {
       feature = /^<!-- examples: (\w+) -->$/.exec(line)?.[1] ?? (line.startsWith("#") ? "" : feature);
       const match = feature ? /^\| `(.+?)` \| (.+?) \| .+ \|$/.exec(line) : null;
-      return match ? [{ feature: feature as FeatureName, text: match[1]!, expected: match[2]! }] : [];
+      return match ? [{ feature: feature as keyof typeof TESTED, text: match[1]!, expected: match[2]! }] : [];
     });
   };
   const examples = read("FORMATTING_RULES.md");

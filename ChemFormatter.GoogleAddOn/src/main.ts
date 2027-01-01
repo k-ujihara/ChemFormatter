@@ -5,7 +5,7 @@ import { createAddOn, texts } from "./addon.ts";
 import { format } from "./docs.ts";
 import { formatNmr } from "./nmr.ts";
 
-export { checkRuntime, setUseSurrogatePairs, setUseCharacters, setUseSansSerif } from "./addon.ts";
+export { checkRuntime, setIgnoreIsotopes, setUseSurrogatePairs, setUseCharacters, setUseSansSerif } from "./addon.ts";
 
 /** The same name and values as in the Word add-ins. */
 const NMR_FORMAT_PROPERTY = "NMR Format";

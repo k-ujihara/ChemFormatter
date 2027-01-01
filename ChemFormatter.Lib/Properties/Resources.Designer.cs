@@ -223,6 +223,24 @@ namespace ChemFormatter.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Do not read isotopes in formulas: 13CO2 is 13 molecules of CO₂, not ¹³CO₂.
+        /// </summary>
+        public static string TextSettingsIgnoreIsotopes {
+            get {
+                return ResourceManager.GetString("TextSettingsIgnoreIsotopes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This applies to Chem Formula and Ion Formula. Chem Name still reads isotopes, as in [13C]glucose..
+        /// </summary>
+        public static string TextSettingsIgnoreIsotopesNote {
+            get {
+                return ResourceManager.GetString("TextSettingsIgnoreIsotopesNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Show a warning when an ion formula is ambiguous.
         /// </summary>
         public static string TextSettingsShowWarnings {

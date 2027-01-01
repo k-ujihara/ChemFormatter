@@ -14,6 +14,8 @@
                 <CheckBox x:Name="UseSansSerifBox"><TextBlock x:Name="UseSansSerifText" TextWrapping="Wrap" /></CheckBox>
                 <TextBlock x:Name="UseSansSerifNote" Margin="20,6,0,0" TextWrapping="Wrap" Foreground="#606060" />
             </StackPanel>
+            <CheckBox x:Name="IgnoreIsotopesBox"><TextBlock x:Name="IgnoreIsotopesText" TextWrapping="Wrap" /></CheckBox>
+            <TextBlock x:Name="IgnoreIsotopesNote" Margin="20,6,0,16" TextWrapping="Wrap" Foreground="#606060" />
             <CheckBox x:Name="ShowWarningsBox"><TextBlock x:Name="ShowWarningsText" TextWrapping="Wrap" /></CheckBox>
             <TextBlock x:Name="ShowWarningsNote" Margin="20,6,0,0" TextWrapping="Wrap" Foreground="#606060" />
         </StackPanel>

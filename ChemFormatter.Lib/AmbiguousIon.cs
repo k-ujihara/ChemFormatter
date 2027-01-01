@@ -33,13 +33,13 @@ namespace ChemFormatter
         /// Finds only ions for which a mistake is likely. No result does not mean that there is no other reading.
         /// </summary>
         /// <param name="text">Normalized text.</param>
-        public static IEnumerable<AmbiguousIon> Find(string text)
+        public static IEnumerable<AmbiguousIon> Find(string text, bool ignoreIsotopes = false)
         {
             foreach (Match match in ReDash.Matches(text))
             {
                 var formula = match.Value;
                 var body = formula.Substring(0, formula.Length - 1);
-                yield return new AmbiguousIon { Formula = formula, Read = Format(formula), Other = Format(body + "-"), Dash = formula.Substring(body.Length) };
+                yield return new AmbiguousIon { Formula = formula, Read = Format(formula, ignoreIsotopes), Other = Format(body + "-", ignoreIsotopes), Dash = formula.Substring(body.Length) };
             }
 
             // C20H22+ is read as C20H22 with +, but could be C20H2 with 2+.
@@ -55,7 +55,7 @@ namespace ChemFormatter
                 var formula = Utility.ToHyphenMinus(text.Substring(ion.Index, ion.Length));
                 if (ReCommon.IsMatch(formula))
                     continue;
-                var read = Format(formula);
+                var read = Format(formula, ignoreIsotopes);
                 var atoms = FormatWithAtoms(formula);
                 // When the digit is read as a number of atoms, the other reading is likely only for azide (nitride), hydrocarbons, and ions such as CrCl2+.
                 var other = read != atoms ? atoms : ion.IsHydrocarbon || formula == "N3-" || formula.EndsWith("+") && SingleChargeIons.IsHalideOrHydroxide(formula.Substring(0, formula.Length - 1)) ? FormatWithCharge(formula) : null;
@@ -65,7 +65,7 @@ namespace ChemFormatter
         }
 
         /// <summary>Shows how Ion Formula formats the text.</summary>
-        public static string Format(string formula) => CharacterFormatting.Format(formula, IonFormulaQuery.MakeCommand);
+        public static string Format(string formula, bool ignoreIsotopes = false) => CharacterFormatting.Format(formula, text => IonFormulaQuery.MakeCommand(text, ignoreIsotopes));
 
         /// <summary>Shows the formula with every digit as a number of atoms.</summary>
         static string FormatWithAtoms(string formula) => Format(formula, formula.Length - 1);

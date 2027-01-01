@@ -4,7 +4,7 @@ import { NMR_FORMATS, nmrFormatFromLabel } from "./core/nmr.ts";
 import { getNmrFormat, setNmrFormat } from "./hosts/word.ts";
 import { attempt, runAction } from "./run.ts";
 import type { ActionName } from "./run.ts";
-import { getUseSurrogatePairs, getShowDialog, getUseCharacters, getUseSansSerif, setUseSurrogatePairs, setShowDialog, setUseCharacters, setUseSansSerif } from "./settings.ts";
+import { getIgnoreIsotopes, getUseSurrogatePairs, getShowDialog, getUseCharacters, getUseSansSerif, setIgnoreIsotopes, setUseSurrogatePairs, setShowDialog, setUseCharacters, setUseSansSerif } from "./settings.ts";
 import { message, shared, version } from "./strings.ts";
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -36,6 +36,7 @@ void Office.onReady(async ({ host }) => {
   bind("use-characters", getUseCharacters, setUseCharacters);
   bind("use-surrogate-pairs", getUseSurrogatePairs, setUseSurrogatePairs);
   bind("use-sans-serif", getUseSansSerif, setUseSansSerif);
+  bind("ignore-isotopes", getIgnoreIsotopes, setIgnoreIsotopes);
 
   const isWord = host === Office.HostType.Word;
   element("nmr").hidden = !isWord;

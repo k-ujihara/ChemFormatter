@@ -177,6 +177,12 @@
   <data name="TextSettingsUseSurrogatePairsNote" xml:space="preserve">
     <value>Some programs count such a character as two. A search for normal letters may not find these characters, and some fonts do not have them.</value>
   </data>
+  <data name="TextSettingsIgnoreIsotopes" xml:space="preserve">
+    <value>Do not read isotopes in formulas: 13CO2 is 13 molecules of CO₂, not ¹³CO₂</value>
+  </data>
+  <data name="TextSettingsIgnoreIsotopesNote" xml:space="preserve">
+    <value>This applies to Chem Formula and Ion Formula. Chem Name still reads isotopes, as in [13C]glucose.</value>
+  </data>
   <data name="TextSettingsShowWarnings" xml:space="preserve">
     <value>Show a warning when an ion formula is ambiguous</value>
   </data>

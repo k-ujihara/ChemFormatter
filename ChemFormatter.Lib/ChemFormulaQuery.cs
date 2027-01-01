@@ -26,14 +26,18 @@ namespace ChemFormatter
 {
     public static class ChemFormulaQuery
     {
-        public static IEnumerable<PCommand> MakeCommand(string text)
+        public static IEnumerable<PCommand> MakeCommand(string text) => MakeCommand(text, false);
+
+        /// <param name="ignoreIsotopes">Whether 13 of 13CO2 is a number of molecules, and not the mass number of C.</param>
+        public static IEnumerable<PCommand> MakeCommand(string text, bool ignoreIsotopes)
         {
             var commands = new List<PCommand>();
 
             CommandFactory.AddChemFormulaPrefixCommands(commands, text);
             CommandFactory.AddSubscriptCommands(commands, text);
             CommandFactory.AddOxidationStateCommands(commands, text);
-            CommandFactory.AddMassNumberCommands(commands, text);
+            if (!ignoreIsotopes)
+                CommandFactory.AddMassNumberCommands(commands, text);
             CommandFactory.AddHapticityCommands(commands, text);
             CommandFactory.AddFluorinatedArylCommands(commands, text);
             CommandFactory.AddTripleBondCommands(commands, text);

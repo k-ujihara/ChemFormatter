@@ -763,3 +763,12 @@ chemName	Bi-2-naphthol	Bi-2-naphthol
 chemName	15N-benzylamine	<sup>15</sup>N-benzylamine
 chemName	5N-HCl	5N-HCl
 chemName	2N-donor	2N-donor
+chemFormulaWithoutIsotopes	13CO2	13CO<sub>2</sub>
+chemFormulaWithoutIsotopes	35Cl2 + 13CO2	35Cl<sub>2</sub> + 13CO<sub>2</sub>
+chemFormulaWithoutIsotopes	18H2O	18H<sub>2</sub>O
+chemFormulaWithoutIsotopes	CuBr79Br	CuBr<sub>79</sub>Br
+chemFormulaWithoutIsotopes	CH313CO2H	CH<sub>313</sub>CO<sub>2</sub>H
+chemFormulaWithoutIsotopes	13C NMR	13C NMR
+chemFormulaWithoutIsotopes	(R)-13CO2	(<i>R</i>)-13CO<sub>2</sub>
+ionFormulaWithoutIsotopes	23Na+	23Na<sup>+</sup>
+ionFormulaWithoutIsotopes	34SO42-	34SO<sub>4</sub><sup>2-</sup>
