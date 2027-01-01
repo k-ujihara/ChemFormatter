@@ -33,8 +33,11 @@ namespace ChemFormatter
         public static NMRFormat DefaultFormat = NMRFormat.IPJC;
         
         const string RepShift = @"(?<shift>(?:\+|" + Utility.Minus + @")?\d+(?:\.\d*)?(?:(?: ?" + Utility.Range + @" ?| to )(?:\+|" + Utility.Minus + @")?\d+(?:\.\d*)?)?)";
+        // 1.35 ppm (s, 3H). The unit is left out of the table.
+        const string RepTextShift = RepShift + "(?: ?ppm)?";
         const string Rep3H = @"(?<integration>\d+(?:\.\d+)? ?(?!Hz)[A-Z][a-z]?)";
-        const string RepPattern = @"(?<pattern>(?:(?:br\.?|app\.?),? |br?\.?)?(?:m|s|h|oct|[dtqp]{1,5}|qn|quint?|quintet|sext|sextet|sept?|septet|hept|heptet)\.?|br\.?)";
+        // qi, qu, st, and sxt are short for quintet or sextet. c, ls, and sl are Spanish or Portuguese: cuarteto and broad singlet.
+        const string RepPattern = @"(?<pattern>(?:(?:br\.?|app?\.?|broad),? |br?\.?)?(?:m|s|h|c|oct|[dtqp]{1,5}|d[hm]|ds|qn|qi|qu|quint?|quintet|st|sxt|sext|sextet|sept?|septet|hept|heptet|heptuplet|ls|sl)\.?(?:,? ?br\.?|,? broad)?|br\.?)";
         const string RepJvalue = @"(?<JValue>\d+(?:\.\d+)?)(?:\s*Hz)?";
         const string RepJvalues = RepJvalue + @"(?:\s*\,\s*" + RepJvalue + ")*";
         const string Separator = @"(?:\s*[,;]\s*(?:and )?| and )";
@@ -70,42 +73,42 @@ namespace ChemFormatter
         /// <summary>
         /// Regular expression for '14.6 (<i>C</i>H<sub>3</sub>).' A single letter is a comment, because it is often the name of an atom.
         /// </summary>
-        public static Regex ReRsSC = new Regex("^" + RepShift + @" \(" + RepShortComment + @"\)$", RegexOptions.Compiled);
+        public static Regex ReRsSC = new Regex("^" + RepTextShift + @" \(" + RepShortComment + @"\)$", RegexOptions.Compiled);
 
         /// <summary>
         /// Regular expression for '1.23 (1H, d, <i>J</i> = 7.3 Hz).'
         /// </summary>
-        public static Regex ReRsSIPJC = new Regex("^" + RepShift + @"( \(" + Rep3H + "(, ?" + RepPattern + "(, ?" + RepTextJvalues + ")?)?([,;] ?" + RepComment + @")?\))?$", RegexOptions.Compiled);
+        public static Regex ReRsSIPJC = new Regex("^" + RepTextShift + @"( \(" + Rep3H + "(, ?" + RepPattern + "(, ?" + RepTextJvalues + ")?)?([,;] ?" + RepComment + @")?\))?$", RegexOptions.Compiled);
 
         /// <summary>
         /// Regular expression for '1.23 (d, <i>J</i> = 7.3 Hz, 1H).'
         /// </summary>
-        public static Regex ReRsSPJIC = new Regex("^" + RepShift + @" \((" + RepPattern + "(, ?" + RepTextJvalues + ")?, ?)?" + Rep3H + "([,;] ?" + RepComment + @")?\)$", RegexOptions.Compiled);
+        public static Regex ReRsSPJIC = new Regex("^" + RepTextShift + @" \((" + RepPattern + "(, ?" + RepTextJvalues + ")?, ?)?" + Rep3H + "([,;] ?" + RepComment + @")?\)$", RegexOptions.Compiled);
 
         /// <summary>
         /// Regular expression for '1.23 (d, 1H, <i>J</i> = 7.3 Hz).'
         /// </summary>
-        public static Regex ReRsSPIJC = new Regex("^" + RepShift + @" \(" + RepPattern + ", ?" + Rep3H + ", ?" + RepTextJvalues + "([,;] ?" + RepComment + @")?\)$", RegexOptions.Compiled);
+        public static Regex ReRsSPIJC = new Regex("^" + RepTextShift + @" \(" + RepPattern + ", ?" + Rep3H + ", ?" + RepTextJvalues + "([,;] ?" + RepComment + @")?\)$", RegexOptions.Compiled);
 
         /// <summary>
         /// Regular expression for '14.6 (d, <i>J</i> = 7.3 Hz).'
         /// </summary>
-        public static Regex ReRsSPJC = new Regex("^" + RepShift + @" \(" + RepPattern + ", ?" + RepTextJvalues + "([,;] ?" + RepComment + @")?\)$", RegexOptions.Compiled);
+        public static Regex ReRsSPJC = new Regex("^" + RepTextShift + @" \(" + RepPattern + ", ?" + RepTextJvalues + "([,;] ?" + RepComment + @")?\)$", RegexOptions.Compiled);
 
         /// <summary>
         /// Regular expression for '14.6 (d, CH).'
         /// </summary>
-        public static Regex ReRsSPC = new Regex("^" + RepShift + @" \(" + RepPattern + "[,;] ?" + RepComment + @"\)$", RegexOptions.Compiled);
+        public static Regex ReRsSPC = new Regex("^" + RepTextShift + @" \(" + RepPattern + "[,;] ?" + RepComment + @"\)$", RegexOptions.Compiled);
 
         /// <summary>
         /// Regular expression for '1.23 (1H, d, CH, <i>J</i> = 7.3 Hz).'
         /// </summary>
-        public static Regex ReRsSIPCJ = new Regex("^" + RepShift + @" \((?:" + Rep3H + ", ?)?" + RepPattern + "[,;] ?" + RepCommentBeforeJ + "[,;] ?" + RepTextJvalues + @"\)$", RegexOptions.Compiled);
+        public static Regex ReRsSIPCJ = new Regex("^" + RepTextShift + @" \((?:" + Rep3H + ", ?)?" + RepPattern + "[,;] ?" + RepCommentBeforeJ + "[,;] ?" + RepTextJvalues + @"\)$", RegexOptions.Compiled);
 
         /// <summary>
         /// Regular expression for '1.23 (d, 1H, CH, <i>J</i> = 7.3 Hz).'
         /// </summary>
-        public static Regex ReRsSPICJ = new Regex("^" + RepShift + @" \(" + RepPattern + ", ?" + Rep3H + "[,;] ?" + RepCommentBeforeJ + "[,;] ?" + RepTextJvalues + @"\)$", RegexOptions.Compiled);
+        public static Regex ReRsSPICJ = new Regex("^" + RepTextShift + @" \(" + RepPattern + ", ?" + Rep3H + "[,;] ?" + RepCommentBeforeJ + "[,;] ?" + RepTextJvalues + @"\)$", RegexOptions.Compiled);
 
         /// <summary>In the order to try.</summary>
         static readonly Regex[] TextRegexes = { ReRsSIPJC, ReRsSPJIC, ReRsSPIJC, ReRsSC, ReRsSPJC, ReRsSPC, ReRsSIPCJ, ReRsSPICJ };

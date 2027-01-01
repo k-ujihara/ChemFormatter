@@ -95,7 +95,7 @@ One digit before the sign is read as a charge or as a number of atoms, whichever
 
 In the VSTO add-ins, Settings... on the ribbon can turn on a dialog that lists ions with another likely reading, such as N3-. It is off by default. The task pane of the web add-in always shows them.
 
-Subscripts, superscripts, and small capitals are normally made with formatting. A setting changes them to Unicode characters, as in CH₃OH, SO₄²⁻, and ʟ-Ala. Turn it on in Settings... on the ribbon of the VSTO add-ins, in the task pane of the web add-in, or in the sidebar in Google Docs and Google Slides. Characters that do not exist in Unicode, such as the subscript D of [α]D, are still formatted. Cells in the web add-in for Excel and in Google Sheets always use Unicode characters, because a part of a cell cannot be made subscript there.
+D and L of stereochemistry always become the Unicode small capitals ᴅ and ʟ, as in ʟ-Ala. Subscripts and superscripts are normally made with formatting. A setting changes them to Unicode characters, as in CH₃OH and SO₄²⁻. Turn it on in Settings... on the ribbon of the VSTO add-ins, in the task pane of the web add-in, or in the sidebar in Google Docs and Google Slides. Characters that do not exist in Unicode, such as the subscript D of [α]D, are still formatted. Cells in the web add-in for Excel and in Google Sheets always use Unicode characters, because a part of a cell cannot be made subscript there.
 
 Unicode characters, from this setting or from "Style as char", can look different from the text around them. If the current font does not have a character, the application shows it in another font, so its shape, size, or line height can differ.
 
@@ -118,7 +118,7 @@ tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
 
 benzo[d]thiazole ⇒ benzo[<i>d</i>]thiazole
 
-L-phenylalanine ⇒ <small>L</small>-phenylalanine (a smaller L in applications without small capitals, or ʟ-phenylalanine with Unicode characters)
+L-phenylalanine ⇒ ʟ-phenylalanine (the Unicode character ʟ in all applications)
 
 acetone O-ethyl S-methyl monothioketal ⇒ acetone <i>O</i>-ethyl <i>S</i>-methyl monothioketal
 
@@ -182,9 +182,9 @@ CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
 
 Unicode does not have all letters. Superscripts exist for all lowercase Latin letters, all capitals except X, Y, and Z, and the Greek letters β, γ, δ, θ, φ, χ, ψ, and ω. Subscripts exist for the letters a, e, h to p, r to z, β, γ, ρ, φ, and χ. Other letters stay formatted. Superscript S, ψ, and ω and subscript w, y, and z were added to Unicode in 2025 and 2026, so most fonts do not have them yet, and show a box instead.
 
-In Word, it also converts small capitals. In the other applications, the Unicode characters become smaller capitals, and the conversion works only in this direction.
+In Word, it also converts lowercase letters that are formatted as small capitals. Unicode small capitals are not changed back.
 
-<small>L</small>-phenylalanine ⇔ ʟ-phenylalanine
+<small>L</small>-phenylalanine ⇒ ʟ-phenylalanine
 
 Some Unicode characters take two UTF-16 code units, and some programs count them as two characters. A setting decides whether these are used. It is off by default, and is in the same place as the setting for Unicode characters described in [How to Use](#how-to-use). When it is on, superscript q, ψ, and ω are also used, and this command also converts Latin and Greek letters in bold, italic, or both, and bold digits. Digits have no italic form, so they stay italic by formatting. A search for normal letters may not find these characters, and some fonts do not have them.
 

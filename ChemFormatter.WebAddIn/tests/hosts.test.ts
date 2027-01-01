@@ -81,27 +81,36 @@ test("Word and PowerPoint: a superscript with two code units and back", async ()
   }
 });
 
-test("Word: small capitals, or a smaller size without the API", async () => {
-  const desktop = new FakeWord("L-Ala");
-  desktop.install(["WordApiDesktop"]);
-  await word.format(FEATURES.chemName);
-  assert.equal(desktop.toString(), "<small>l</small>-Ala");
-
-  const web = new FakeWord("L-Ala");
-  web.install();
-  await word.format(FEATURES.chemName);
-  assert.equal(web.toString(), "L-Ala");
-  assert.equal(web.chars[0]!.font.size, 8);
+test("Word and PowerPoint: small capitals are characters without formatting", async () => {
+  for (const host of [word, powerpoint]) {
+    for (const apis of [[], ["WordApiDesktop"]]) {
+      const doc = new FakeWord("DL-Ala, D-gluco-hexose");
+      if (host === powerpoint)
+        installPowerPoint(doc);
+      else
+        doc.install(apis);
+      const size = doc.chars[0]!.font.size;
+      // The second time, D is still found before gluco.
+      for (let i = 0; i < 2; i++) {
+        await host.format(FEATURES.chemName);
+        assert.equal(doc.toString(), "ᴅʟ-Ala, ᴅ-<i>gluco</i>-hexose");
+        doc.select(0, doc.chars.length);
+        if (host === powerpoint)
+          installPowerPoint(doc);
+      }
+      assert.ok(doc.chars.every(({ font }) => font.size === size));
+    }
+  }
 });
 
-test("Word: small capitals as characters and back", async () => {
-  const doc = new FakeWord("L-Ala");
+test("Word: formatted small capitals become characters, which stay", async () => {
+  const doc = new FakeWord("l-Ala");
   doc.install(["WordApiDesktop"]);
-  await word.format(FEATURES.chemName);
+  doc.chars[0]!.font.smallCaps = true;
   await word.format(FEATURES.styleAsChar);
   assert.equal(doc.toString(), "ʟ-Ala");
   await word.format(FEATURES.styleAsChar);
-  assert.equal(doc.toString(), "<small>l</small>-Ala");
+  assert.equal(doc.toString(), "ʟ-Ala");
 
   // A capital in small capitals looks like a normal capital.
   const capital = new FakeWord("L");
@@ -109,12 +118,6 @@ test("Word: small capitals as characters and back", async () => {
   capital.chars[0]!.font.smallCaps = true;
   await word.format(FEATURES.styleAsChar);
   assert.equal(capital.toString(), "<small>L</small>");
-
-  const web = new FakeWord("ʟ-Ala");
-  web.install();
-  await word.format(FEATURES.styleAsChar);
-  assert.equal(web.toString(), "L-Ala");
-  assert.equal(web.chars[0]!.font.size, 8);
 });
 
 function installPowerPoint(doc: FakeWord) {
@@ -197,7 +200,7 @@ test("Word: characters instead of formatting", async () => {
   assert.equal(doc.toString(), "SO₄²⁻ ʟ-Ala, <i>t</i>-BuOH");
   // This command still converts between characters and formatting.
   await word.format(CHARACTERS.styleAsChar);
-  assert.equal(doc.toString(), "SO<sub>4</sub><sup>2-</sup> <small>l</small>-Ala, <i>t</i>-BuOH");
+  assert.equal(doc.toString(), "SO<sub>4</sub><sup>2-</sup> ʟ-Ala, <i>t</i>-BuOH");
 });
 
 test("Word and PowerPoint: characters with two code units instead of formatting", async () => {

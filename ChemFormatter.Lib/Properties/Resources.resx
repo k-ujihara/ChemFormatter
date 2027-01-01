@@ -193,7 +193,7 @@
     <value>They look better with fonts such as Arial. Unicode has no sans-serif italic Greek letters, so those are serif.</value>
   </data>
   <data name="TextSettingsUseUnicode" xml:space="preserve">
-    <value>Use Unicode characters for subscripts, superscripts, and small capitals, such as CH₃OH and ʟ-Ala</value>
+    <value>Use Unicode characters for subscripts and superscripts, such as CH₃OH</value>
   </data>
   <data name="TextSettingsUseUnicodeNote" xml:space="preserve">
     <value>Characters that do not exist in Unicode, such as the subscript D of [α]D, are formatted. This setting does not change Style as char.</value>

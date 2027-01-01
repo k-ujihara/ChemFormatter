@@ -26,20 +26,9 @@ export async function format(analyze: Analyzer): Promise<void> {
     // All ranges are taken before anything is changed.
     const ranges = await locate(context, selection, commands);
     const hasSmallCaps = Office.context.requirements.isSetSupported("WordApiDesktop", "1.3");
-    ranges.forEach(range => range.load(`text,font/subscript,font/superscript,font/bold,font/italic,font/name,font/size${hasSmallCaps ? ",font/smallCaps" : ""}`));
+    ranges.forEach(range => range.load(`text,font/subscript,font/superscript,font/bold,font/italic,font/name${hasSmallCaps ? ",font/smallCaps" : ""}`));
     await context.sync();
 
-    const setSmallCaps = (range: Word.Range, text: string) => {
-      if (hasSmallCaps) {
-        range.font.smallCaps = true;
-        range.insertText(text.toLowerCase(), "Replace");
-      } else {
-        if (range.font.size)
-          range.font.size *= 0.8;
-        if (text !== range.text)
-          range.insertText(text, "Replace");
-      }
-    };
     commands.forEach((command, i) => {
       const range = ranges[i]!;
       const { font, text } = range;
@@ -52,7 +41,10 @@ export async function format(analyze: Analyzer): Promise<void> {
           font.bold = true;
           break;
         case "smallCaps":
-          setSmallCaps(range, text);
+          // Always a character such as ʟ, not formatting.
+          if (hasSmallCaps)
+            font.smallCaps = false;
+          insertCharacter(range, toSmallCapitals(text));
           break;
         case "subscript":
         case "superscript":
@@ -91,10 +83,6 @@ export async function format(analyze: Analyzer): Promise<void> {
         }
         case "unstyleByChar": {
           const plain = unstyle(text);
-          if (plain.smallCaps) {
-            setSmallCaps(range, plain.char);
-            break;
-          }
           if (plain.math) {
             if (plain.math.bold)
               font.bold = true;

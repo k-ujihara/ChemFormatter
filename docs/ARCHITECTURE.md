@@ -175,6 +175,8 @@ Commands other than those for NMR normally keep the length of the text. The exce
 
 If the user turned on the setting for Unicode characters, `CharacterFormatting` (`src/core/unicode.ts` in TypeScript) changes the commands between analysis and application. It replaces the commands for subscripts, superscripts, and small capitals with `CharacterCommand`, which puts in a character such as ₃ and removes the subscript or superscript formatting. When a character does not exist in Unicode, such as the subscript D, the original command stays. The analysis rules do not know about the setting. Style as characters and NMR do not use it.
 
+Small capitals do not depend on the setting. Every application replaces the letter with a character such as ʟ. `Utility.Normalize` reads ᴅ and ʟ as D and L, so that the text can be formatted again.
+
 The default is formatting. `UserSettings` keeps the setting in the registry, the web add-in in `localStorage`, and the Google add-on in the user properties of the script. Cells in the web add-in for Excel and in Google Sheets always use characters. In the Excel VSTO add-in, formulas and numbers are skipped when the setting is on, because a part of their text cannot be replaced.
 
 ## Differences between the applications
@@ -184,7 +186,7 @@ The default is formatting. `UserSettings` keeps the setting in the registry, the
 | Applying class | `WordApplyer` | `Applyer` | `Applyer` |
 | Operates on | `Selection` | `Characters` of a cell or shape | `TextRange.Characters` |
 | Selections handled | Text, table columns, shapes | Cells, shapes, chart titles | Text |
-| Small capitals | Sets `SmallCaps` and converts to lowercase | Font size × 0.8 | Font size × 0.8 |
+| Small capitals | Unicode character, such as ʟ | Unicode character (not in formulas) | Unicode character |
 | Progress dialog | Yes (except NMR) | Yes | No |
 | NMR | Supported | Not supported | Not supported |
 

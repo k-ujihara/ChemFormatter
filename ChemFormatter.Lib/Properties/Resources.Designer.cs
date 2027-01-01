@@ -286,7 +286,7 @@ namespace ChemFormatter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Use Unicode characters for subscripts, superscripts, and small capitals, such as CH₃OH and ʟ-Ala.
+        ///   Looks up a localized string similar to Use Unicode characters for subscripts and superscripts, such as CH₃OH.
         /// </summary>
         public static string TextSettingsUseUnicode {
             get {

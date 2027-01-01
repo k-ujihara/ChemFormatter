@@ -15,8 +15,7 @@ namespace ChemFormatter.Tests
         }
 
         [TestMethod()]
-        [DataRow("ʟ-Ala", 1)]
-        [DataRow("ᴅʟ-Ala", 2)]
+        [DataRow("ᴅʟ-Ala, CHCl₃", 1)]
         [DataRow("CHCl₃", 1)]
         public void ConvertsBack(string text, int count)
         {
@@ -85,6 +84,8 @@ namespace ChemFormatter.Tests
         public void ConvertsSmallCapitals()
         {
             Assert.IsTrue(StyleByCharQuery.MakeCommand("d", false).Single() is StyleByCharCommand);
+            // Small capitals are always characters, so they are not changed back.
+            Assert.AreEqual(0, StyleByCharQuery.MakeCommand("ʟ", false).Count());
         }
     }
 }

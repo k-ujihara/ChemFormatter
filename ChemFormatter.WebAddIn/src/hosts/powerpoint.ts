@@ -1,6 +1,6 @@
 import type { Analyzer, Script } from "../core/commands.ts";
 import { nextScript } from "../core/commands.ts";
-import { style, toMathCharacter, unstyle } from "../core/scripts.ts";
+import { style, toMathCharacter, toSmallCapitals, unstyle } from "../core/scripts.ts";
 import { UserMessage } from "../errors.ts";
 
 export async function format(analyze: Analyzer): Promise<void> {
@@ -16,7 +16,7 @@ export async function format(analyze: Analyzer): Promise<void> {
       throw new UserMessage("nothingFound");
     const ranges = commands.map(({ start, length }) => {
       const range = selected.getSubstring(start, length);
-      range.load("text,font/subscript,font/superscript,font/bold,font/italic,font/size");
+      range.load("text,font/subscript,font/superscript,font/bold,font/italic");
       return range;
     });
     await context.sync();
@@ -34,9 +34,8 @@ export async function format(analyze: Analyzer): Promise<void> {
           font.bold = true;
           break;
         case "smallCaps":
-          // The same as the VSTO add-in.
-          if (font.size)
-            font.size *= 0.8;
+          // Always a character such as ʟ, not formatting.
+          range.text = toSmallCapitals(text);
           break;
         case "subscript":
         case "superscript":
@@ -71,10 +70,7 @@ export async function format(analyze: Analyzer): Promise<void> {
         }
         case "unstyleByChar": {
           const plain = unstyle(text);
-          if (plain.smallCaps) {
-            if (font.size)
-              font.size *= 0.8;
-          } else if (plain.math) {
+          if (plain.math) {
             if (plain.math.bold)
               font.bold = true;
             if (plain.math.italic)

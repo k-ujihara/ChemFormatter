@@ -1,6 +1,6 @@
 import { nextScript } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
 import type { Analyzer, Command, Script } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
-import { style, toMathCharacter, unstyle } from "../../ChemFormatter.WebAddIn/src/core/scripts.ts";
+import { style, toMathCharacter, toSmallCapitals, unstyle } from "../../ChemFormatter.WebAddIn/src/core/scripts.ts";
 
 export type Text = GoogleAppsScript.Document.Text;
 type Element = GoogleAppsScript.Document.Element;
@@ -10,9 +10,6 @@ export interface Part { text: Text; start: number; content: string }
 
 /** The formatting of a character. */
 export interface Style { attributes: object; alignment: GoogleAppsScript.Document.TextAlignment | null }
-
-/** The font size of new documents, for text whose size cannot be read. */
-const DEFAULT_FONT_SIZE = 11;
 
 /** Formats the selection. Each text element, which is normally a paragraph, is analyzed separately. */
 export function format(analyze: Analyzer): "done" | "noSelection" | "nothingFound" {
@@ -69,7 +66,8 @@ function apply({ text, start: offset, content }: Part, command: Command): void {
       text.setBold(start, end, true);
       break;
     case "smallCaps":
-      reduceSize(text, start, end);
+      // Always a character such as ʟ, not formatting.
+      replace(text, start, end, toSmallCapitals(content.slice(command.start, command.start + command.length)));
       break;
     case "subscript":
     case "superscript":
@@ -107,9 +105,7 @@ function apply({ text, start: offset, content }: Part, command: Command): void {
     case "unstyleByChar": {
       const plain = unstyle(content.slice(command.start, command.start + command.length));
       replace(text, start, end, plain.char);
-      if (plain.smallCaps)
-        reduceSize(text, start, start);
-      else if (!plain.math)
+      if (!plain.math)
         setScript(text, start, start, plain.script);
       if (plain.math?.bold)
         text.setBold(start, start, true);
@@ -149,25 +145,4 @@ export function pasteStyle(text: Text, start: number, end: number, { attributes,
   text.setAttributes(start, end, attributes);
   if (alignment)
     text.setTextAlignment(start, end, alignment);
-}
-
-/** Apps Script has no small capitals. The same as in PowerPoint. */
-function reduceSize(text: Text, start: number, end: number): void {
-  text.setFontSize(start, end, fontSizeAt(text, start) * 0.8);
-}
-
-function fontSizeAt(text: Text, offset: number): number {
-  const own = text.getFontSize(offset) as number | null;
-  if (own)
-    return own;
-  // The size comes from the style of the paragraph.
-  const parent = text.getParent();
-  const type = parent.getType();
-  const heading = type === DocumentApp.ElementType.PARAGRAPH ? parent.asParagraph().getHeading()
-    : type === DocumentApp.ElementType.LIST_ITEM ? parent.asListItem().getHeading()
-    : DocumentApp.ParagraphHeading.NORMAL;
-  const body = DocumentApp.getActiveDocument().getBody();
-  const sizeOf = (h: GoogleAppsScript.Document.ParagraphHeading) =>
-    (body.getHeadingAttributes(h) as Record<string, number | null>)[String(DocumentApp.Attribute.FONT_SIZE)];
-  return sizeOf(heading) || sizeOf(DocumentApp.ParagraphHeading.NORMAL) || DEFAULT_FONT_SIZE;
 }

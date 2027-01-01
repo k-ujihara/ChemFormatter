@@ -30,15 +30,22 @@ namespace ChemFormatter
         const string Temperature = @"[0-9]{2}(?:\.[0-9])?(?: ?°C)?";
         const string Sign = @"[+\-\u2010\u2212\u2013±]";
 
+        // Signs such as = and ~ before the value.
+        const string BeforeValue = @"[=:~\u223c\u2248]";
+
         /// <summary>
         /// [α]<sub>D</sub><sup>20</sup> +25.4° (<i>c</i> 1.23, CHCl<sub>3</sub>).
         /// The temperature is also written before D, or after a space if a value follows. The conditions are in parentheses,
         /// or after a comma, as in [α]25D = +14.6, c = 2.0, in MeOH.
         /// </summary>
-        public static Regex ReAlphaD20 = new Regex(@"\[(?<a>a|α)\] ?(?:(?<temp>" + Temperature + ") ?(?<d>D)|(?<d>D)(?:(?<temp>" + Temperature + ")| (?<temp>" + Temperature + ")(?= ?(?:=|" + Sign + @")))?)(?!\w)"
-            + "(?: ?[=:]? ?(?:" + Sign + @" ?)?[0-9]+(?:\.[0-9]+)?(?: ?± ?[0-9]+(?:\.[0-9]+)?)? ?°?)?"
-            + @"(?: ?\((?<conditions>[^()\[\]\r\n]*)\)|,? (?<conditions>c(?: ?= ?| )[0-9]+(?:\.[0-9]+)?(?:, (?:in )?[A-Za-z0-9/]+)?))?", RegexOptions.Compiled);
-        static Regex ReConcentration { get; } = new Regex("(?<=^|[,;] )c(?= ?=? ?[0-9])", RegexOptions.Compiled);
+        public static Regex ReAlphaD20 = new Regex(@"\[(?<a>a|α)\] ?(?:(?<temp>" + Temperature + ") ?(?<d>D)|(?<d>D)(?:(?<temp>" + Temperature + ")| (?<temp>" + Temperature + ")(?= ?(?:" + BeforeValue + "|" + Sign + @")))?)(?!\w)"
+            + "(?:(?: ?(?:" + BeforeValue + @"|was |of )){0,2} ?(?:(?:\u2014|" + Sign + @") ?)?[0-9]+(?:\.[0-9]+)?(?: ?± ?[0-9]+(?:\.[0-9]+)?)? ?°?)?"
+            + @"(?: ?\((?<conditions>[^()\[\]\r\n]*)\)|,? (?<conditions>c(?:\.? ?= ?|\. ?| )[0-9]+(?:\.[0-9]+)?(?:, (?:in )?[A-Za-z0-9/]+)?))?", RegexOptions.Compiled);
+        static Regex ReConcentration { get; } = new Regex("(?<=^|[,;] )c(?=\\.? ?=? ?[0-9])", RegexOptions.Compiled);
+        // Solvents with digits. Without a concentration, the conditions are read only if they are the names of solvents, as in (CHCl3) and (in CH3OH/H2O).
+        const string SolventsWithDigits = "CHCl3 CDCl3 CH2Cl2 CCl4 CH3OH CD3OD C2H5OH CF3CH2OH CH3CN CD3CN H2O D2O C6H6 C5H5N CS2 CH3NO2";
+        static readonly string Solvent = "(?:" + SolventsWithDigits.Replace(' ', '|') + "|[A-Za-z]+)";
+        static Regex ReSolvents { get; } = new Regex("^(?:in )?" + Solvent + @"(?:[/:,\-\u2010\u2013 ]+" + Solvent + @")*\z", RegexOptions.Compiled);
         static Regex ReSolventDigits { get; } = new Regex("(?<=[A-Za-z)])(?<!(?:^|[,;] )c)[0-9]+", RegexOptions.Compiled);
 
         public static IEnumerable<PCommand> MakeCommand(string text)
@@ -58,7 +65,7 @@ namespace ChemFormatter
                     commands.Add(new SuperscriptCommand(g.Index, g.Length));
                 g = match.Groups["conditions"];
                 // Without a concentration, the parentheses may contain anything, such as (Table S2).
-                if (g.Success && ReConcentration.IsMatch(g.Value))
+                if (g.Success && (ReConcentration.IsMatch(g.Value) || ReSolvents.IsMatch(g.Value)))
                 {
                     foreach (Match c in ReConcentration.Matches(g.Value))
                         commands.Add(new ItalicCommand(g.Index + c.Index, c.Length));

@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Analyzer, Command, Script } from "../src/core/commands.ts";
-import { COUNTED_BEFORE_MASS, ISOTOPES } from "../src/core/analyzers.ts";
+import { COUNTED_BEFORE_MASS, ISOTOPES, SOLVENTS_WITH_DIGITS } from "../src/core/analyzers.ts";
 import { FEATURES, featuresWithSurrogatePairs } from "../src/core/features.ts";
 import type { FeatureName } from "../src/core/features.ts";
 import { NMR_FORMATS, convertNmr, parseTableLine, parseTextItem, splitItems } from "../src/core/nmr.ts";
 import type { NmrFormat, Peak } from "../src/core/nmr.ts";
 import { normalize } from "../src/core/normalize.ts";
-import { ION_LISTS } from "../src/core/ions.ts";
+import { ELEMENTS_WITH_NUMERALS, ION_LISTS } from "../src/core/ions.ts";
 import { FROM_MATH, TO_SMALL_CAPITAL, TO_SUBSCRIPT, TO_SUPERSCRIPT, style, toMathCharacter, toSmallCapitals, unstyle } from "../src/core/scripts.ts";
 import { formatWithUnicode, withCharacters } from "../src/core/unicode.ts";
 
@@ -16,15 +16,19 @@ const TAGS: Partial<Record<Command["kind"], string>> = { italic: "i", bold: "b",
 
 /** Shows the result in the notation of README.md. */
 function render(feature: FeatureName, text: string): string {
-  const chars = text.split("").map(char => ({ char, tag: "" }));
+  const chars = text.split("").map(char => ({ char, tag: "", script: "" }));
   for (const c of FEATURES[feature](text))
     for (let i = c.start; i < c.start + c.length; i++) {
       if (c.kind === "replace")
         chars[i]!.char = c.text[i - c.start]!;
+      else if (c.kind === "subscript" || c.kind === "superscript")
+        chars[i]!.script = TAGS[c.kind]!;
       else
         chars[i]!.tag = TAGS[c.kind]!;
     }
-  return chars.map(({ char, tag }) => tag ? `<${tag}>${char}</${tag}>` : char).join("").replace(/<\/(\w+)><\1>/g, "");
+  // A character can have both, as x in O7-x.
+  const wrap = (text: string, tag: string) => tag ? `<${tag}>${text}</${tag}>` : text;
+  return chars.map(({ char, tag, script }) => wrap(wrap(char, tag), script)).join("").replace(/<\/(su[bp])><\1>/g, "").replace(/<\/(\w+)><\1>/g, "");
 }
 
 test("examples in README.md", () => {
@@ -262,6 +266,17 @@ test("the VSTO add-ins have the same lists for mass numbers", () => {
   const code = readFileSync(new URL("../../ChemFormatter.Lib/CommandFactory.cs", import.meta.url), "utf8");
   assert.equal(/const string Isotopes = "([^"]*)"/.exec(code)?.[1], ISOTOPES);
   assert.equal(/const string CountedBeforeMass = "([^"]*)"/.exec(code)?.[1], COUNTED_BEFORE_MASS);
+});
+
+test("the VSTO add-ins have the same lists for oxidation states and solvents", () => {
+  const read = (file: string) => readFileSync(new URL(`../../ChemFormatter.Lib/${file}`, import.meta.url), "utf8");
+  assert.equal(/const string ElementsWithNumerals = "([^"]*)"/.exec(read("SingleChargeIons.cs"))?.[1], ELEMENTS_WITH_NUMERALS);
+  assert.equal(/const string SolventsWithDigits = "([^"]*)"/.exec(read("AlphaDQuery.cs"))?.[1], SOLVENTS_WITH_DIGITS);
+  for (const [file, separator] of [["FORMATTING_RULES.md", ", "], ["FORMATTING_RULES.ja.md", "、"]] as const) {
+    const text = readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8");
+    assert.ok(text.includes(ELEMENTS_WITH_NUMERALS.replaceAll(" ", separator)), file);
+    assert.ok(text.includes(SOLVENTS_WITH_DIGITS.replaceAll(" ", separator)), file);
+  }
 });
 
 test("the ligands in docs/FORMATTING_RULES.md are those of the rules", () => {

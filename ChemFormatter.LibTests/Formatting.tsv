@@ -295,8 +295,8 @@ chemFormula	C20H32S	C<sub>20</sub>H<sub>32</sub>S
 chemFormula	C80H132S2	C<sub>80</sub>H<sub>132</sub>S<sub>2</sub>
 chemFormula	C700H1100N190O234S6	C<sub>700</sub>H<sub>1100</sub>N<sub>190</sub>O<sub>234</sub>S<sub>6</sub>
 chemFormula	C9H7N132Se	C<sub>9</sub>H<sub>7</sub>N<sub>132</sub>Se
-chemName	N1-benzyl-N2,N2-dimethylethane-1,2-diamine	<i>N</i>1-benzyl-<i>N</i>2,<i>N</i>2-dimethylethane-1,2-diamine
-chemName	N1-(4-chlorophenyl)benzene-1,4-diamine	<i>N</i>1-(4-chlorophenyl)benzene-1,4-diamine
+chemName	N1-benzyl-N2,N2-dimethylethane-1,2-diamine	<i>N</i><sup>1</sup>-benzyl-<i>N</i><sup>2</sup>,<i>N</i><sup>2</sup>-dimethylethane-1,2-diamine
+chemName	N1-(4-chlorophenyl)benzene-1,4-diamine	<i>N</i><sup>1</sup>-(4-chlorophenyl)benzene-1,4-diamine
 chemName	N2 atmosphere	N2 atmosphere
 chemName	poly(styrene-co-4-vinylpyridine)	poly(styrene-<i>co</i>-4-vinylpyridine)
 chemName	co-crystal	co-crystal
@@ -320,3 +320,446 @@ chemName	N2-purged solution	N2-purged solution
 chemFormula	Fe(N4Py)Cl2	Fe(N4Py)Cl<sub>2</sub>
 chemFormula	H3ED3A	H<sub>3</sub>ED3A
 chemFormula	FeN4Py2	FeN<sub>4</sub>Py<sub>2</sub>
+chemFormula	FeIV	Fe<sup>IV</sup>
+chemFormula	FeII(CN)5	Fe<sup>II</sup>(CN)<sub>5</sub>
+chemFormula	FeII/III(CN)6	Fe<sup>II/III</sup>(CN)<sub>6</sub>
+chemFormula	[FeIII2(L2)2(O)]	[Fe<sup>III</sup><sub>2</sub>(L<sub>2</sub>)<sub>2</sub>(O)]
+chemFormula	FeIIFeIII	Fe<sup>II</sup>Fe<sup>III</sup>
+chemFormula	CuIICl2	Cu<sup>II</sup>Cl<sub>2</sub>
+chemFormula	CuI	CuI
+chemFormula	CuI2	CuI<sub>2</sub>
+chemFormula	PdIIbis	Pd<sup>II</sup>bis
+chemFormula	FeV	FeV
+chemFormula	FeV(O)	Fe<sup>V</sup>(O)
+chemFormula	MnV=O	Mn<sup>V</sup>=O
+chemFormula	MnVO4	MnVO<sub>4</sub>
+chemFormula	VIV	V<sup>IV</sup>
+chemFormula	VIII	VIII
+chemFormula	VIII(acac)3	V<sup>III</sup>(acac)<sub>3</sub>
+chemFormula	VV(O)	V<sup>V</sup>(O)
+chemFormula	UV(254)	UV(254)
+chemFormula	UVI	U<sup>VI</sup>
+chemFormula	MII	M<sup>II</sup>
+chemFormula	GMII	GMII
+chemFormula	LnIII	Ln<sup>III</sup>
+chemFormula	HIV	HIV
+chemFormula	FeIn	FeIn
+chemFormula	NiIr2	NiIr<sub>2</sub>
+chemFormula	SIV	S<sup>IV</sup>
+chemFormula	SVI	S<sup>VI</sup>
+chemFormula	PIII	P<sup>III</sup>
+chemFormula	PI3	PI<sub>3</sub>
+chemFormula	57FeIII	<sup>57</sup>Fe<sup>III</sup>
+ionFormula	[FeIV=O(L4)]2+	[Fe<sup>IV</sup>=O(L<sub>4</sub>)]<sup>2+</sup>
+ionFormula	FeIII(H2O)63+	Fe<sup>III</sup>(H<sub>2</sub>O)<sub>6</sub><sup>3+</sup>
+ionFormula	FeIV(O)(tpa)2+	Fe<sup>IV</sup>(O)(tpa)<sup>2+</sup>
+ionFormula	RuII(bpy)32+	Ru<sup>II</sup>(bpy)<sub>3</sub><sup>2+</sup>
+ionFormula	CoIICl42-	Co<sup>II</sup>Cl<sub>4</sub><sup>2-</sup>
+ionFormula	FeIII(edta)-	Fe<sup>III</sup>(edta)<sup>-</sup>
+opticalRotation	[α]D25 +5 (c. 0.5, MeOH)	[α]<sub>D</sub><sup>25</sup> +5 (<i>c</i>. 0.5, MeOH)
+opticalRotation	[α]D19.1 —0.14 (c. 0.0148 g/mL, MeOH)	[α]<sub>D</sub><sup>19.1</sup> —0.14 (<i>c</i>. 0.0148 g/mL, MeOH)
+opticalRotation	[α]D 26 −54.3 ± 0.9° (lit. [α]D 25 −38.8° (CHCl3))	[α]<sub>D</sub> <sup>26</sup> −54.3 ± 0.9° (lit. [α]<sub>D</sub> <sup>25</sup> −38.8° (CHCl<sub>3</sub>))
+opticalRotation	[α]25D was +89.3 (c = 0.3, CHCl3)	[α]<sup>25</sup><sub>D</sub> was +89.3 (<i>c</i> = 0.3, CHCl<sub>3</sub>)
+opticalRotation	[α]D18: = +88 (c = 0.8, CHCl3)	[α]<sub>D</sub><sup>18</sup>: = +88 (<i>c</i> = 0.8, CHCl<sub>3</sub>)
+opticalRotation	[α]D20 +5 (in CH3OH/H2O)	[α]<sub>D</sub><sup>20</sup> +5 (in CH<sub>3</sub>OH/H<sub>2</sub>O)
+opticalRotation	[α]D20 +5 (compound 3)	[α]<sub>D</sub><sup>20</sup> +5 (compound 3)
+opticalRotation	[α]D20 of +5.1, c. 1.0, CHCl3	[α]<sub>D</sub><sup>20</sup> of +5.1, <i>c</i>. 1.0, CHCl<sub>3</sub>
+chemFormula	La0.7Sr0.3MnO3	La<sub>0.7</sub>Sr<sub>0.3</sub>MnO<sub>3</sub>
+chemFormula	Fe0.95O	Fe<sub>0.95</sub>O
+chemFormula	LiNi0.8Mn0.1Co0.1O2	LiNi<sub>0.8</sub>Mn<sub>0.1</sub>Co<sub>0.1</sub>O<sub>2</sub>
+chemFormula	CsPb(I0.6Br0.4)3	CsPb(I<sub>0.6</sub>Br<sub>0.4</sub>)<sub>3</sub>
+chemFormula	Ba1.5Fe2.5O4	Ba<sub>1.5</sub>Fe<sub>2.5</sub>O<sub>4</sub>
+chemFormula	CaSO4.2H2O	CaSO<sub>4</sub>.2H<sub>2</sub>O
+chemFormula	CuSO4.5H2O	CuSO<sub>4</sub>.5H<sub>2</sub>O
+chemFormula	SO4.0.5H2O	SO<sub>4</sub>.0.5H<sub>2</sub>O
+chemFormula	Na2CO3.10H2O	Na<sub>2</sub>CO<sub>3</sub>.10H<sub>2</sub>O
+chemFormula	C10H12N2O2.2HCl	C<sub>10</sub>H<sub>12</sub>N<sub>2</sub>O<sub>2</sub>.2HCl
+chemFormula	NiCl2.6(H2O)	NiCl<sub>2</sub>.6(H<sub>2</sub>O)
+chemFormula	CsPbBr0.35Cl2.65	CsPbBr<sub>0.35</sub>Cl<sub>2.65</sub>
+chemFormula	TaO2.5	TaO<sub>2.5</sub>
+chemFormula	LaNi5H6.5	LaNi<sub>5</sub>H<sub>6.5</sub>
+chemFormula	YBa2Cu3O7-x	YBa<sub>2</sub>Cu<sub>3</sub>O<sub>7-<i>x</i></sub>
+chemFormula	YBa2Cu3O7−δ	YBa<sub>2</sub>Cu<sub>3</sub>O<sub>7−<i>δ</i></sub>
+chemFormula	TiO2-x	TiO<sub>2-<i>x</i></sub>
+chemFormula	LixCoO2	Li<sub><i>x</i></sub>CoO<sub>2</sub>
+chemFormula	Li1-xCoO2	Li<sub>1-<i>x</i></sub>CoO<sub>2</sub>
+chemFormula	La1-xSrxMnO3	La<sub>1-<i>x</i></sub>Sr<sub><i>x</i></sub>MnO<sub>3</sub>
+chemFormula	CoxMnyO2	Co<sub><i>x</i></sub>Mn<sub><i>y</i></sub>O<sub>2</sub>
+chemFormula	LixNiyMnzO2	Li<sub><i>x</i></sub>Ni<sub><i>y</i></sub>Mn<sub><i>z</i></sub>O<sub>2</sub>
+chemFormula	Ce1-x-yZrxO2	Ce<sub>1-<i>x</i>-<i>y</i></sub>Zr<sub><i>x</i></sub>O<sub>2</sub>
+chemFormula	O3+δ	O<sub>3+<i>δ</i></sub>
+chemFormula	SrTiO3-x/2	SrTiO<sub>3-<i>x</i>/2</sub>
+chemFormula	AlxGa1-xAs	Al<sub><i>x</i></sub>Ga<sub>1-<i>x</i></sub>As
+chemFormula	NOx	NO<sub><i>x</i></sub>
+chemFormula	SiNx	SiN<sub><i>x</i></sub>
+chemFormula	Ti3C2Tx	Ti<sub>3</sub>C<sub>2</sub>T<sub><i>x</i></sub>
+chemFormula	Ox	Ox
+chemFormula	Dy2O3	Dy<sub>2</sub>O<sub>3</sub>
+chemFormula	(CH2)n	(CH<sub>2</sub>)<sub><i>n</i></sub>
+chemFormula	(CH2)nCH3	(CH<sub>2</sub>)<sub><i>n</i></sub>CH<sub>3</sub>
+chemFormula	(CH2)n-OH	(CH<sub>2</sub>)<sub><i>n</i></sub>-OH
+chemFormula	(CH2)n+1	(CH<sub>2</sub>)<sub><i>n</i>+1</sub>
+chemFormula	[Fe(L)]n+	[Fe(L)]n+
+chemFormula	(ESI)m/z 200	(ESI)m/z 200
+chemFormula	(5)nM	(5)nM
+chemFormula	CnH2n+2	C<sub><i>n</i></sub>H<sub>2<i>n</i>+2</sub>
+chemFormula	CnH2n+1OH	C<sub><i>n</i></sub>H<sub>2<i>n</i>+1</sub>OH
+chemFormula	CmHn	C<sub><i>m</i></sub>H<sub><i>n</i></sub>
+chemFormula	CF3(CF2)nCF3	CF<sub>3</sub>(CF<sub>2</sub>)<sub><i>n</i></sub>CF<sub>3</sub>
+chemFormula	MnO2	MnO<sub>2</sub>
+chemFormula	ZnO	ZnO
+chemFormula	C6H4-4-Me	C<sub>6</sub>H<sub>4</sub>-4-Me
+chemFormula	C60	C<sub>60</sub>
+chemFormula	P(O)(S)	P(O)(S)
+chemFormula	Ph2P(S)Cl	Ph<sub>2</sub>P(S)Cl
+chemFormula	P(S)2	P(S)<sub>2</sub>
+chemFormula	C(R)3	C(R)<sub>3</sub>
+chemFormula	(S)-BINAP	(<i>S</i>)-BINAP
+chemFormula	RuCl2(S)-BINAP	RuCl<sub>2</sub>(<i>S</i>)-BINAP
+chemFormula	RuCl2[(R)-binap]	RuCl<sub>2</sub>[(<i>R</i>)-binap]
+chemFormula	C=S	C=S
+chemFormula	S=C=S	S=C=S
+chemFormula	C–S	C–S
+chemFormula	S–S	S–S
+chemFormula	(R)-C6H5CH(OH)CH3	(<i>R</i>)-C<sub>6</sub>H<sub>5</sub>CH(OH)CH<sub>3</sub>
+chemFormula	C81H115N6P678Se80Se2	C<sub>81</sub>H<sub>115</sub>N<sub>6</sub>P<sub>6</sub><sup>78</sup>Se<sup>80</sup>Se<sub>2</sub>
+chemFormula	13C15N	<sup>13</sup>C<sup>15</sup>N
+chemFormula	K13C15N	K<sub>13</sub>C<sub>15</sub>N
+chemFormula	13C2H6	<sup>13</sup>C<sub>2</sub>H<sub>6</sub>
+chemFormula	13C6H12O6	<sup>13</sup>C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>
+chemFormula	18O18O	<sup>18</sup>O<sup>18</sup>O
+chemFormula	13 Hz, NOx	13 Hz, NO<sub><i>x</i></sub>
+chemFormula	pro-S hydrogen	pro-<i>S</i> hydrogen
+chemFormula	3.28)m, 4H	3.28)m, 4H
+chemFormula	[Zn(bpy)2]n	[Zn(bpy)<sub>2</sub>]<sub><i>n</i></sub>
+chemFormula	N-S bond	N-S bond
+ionFormula	La0.7Sr0.3MnO3	La<sub>0.7</sub>Sr<sub>0.3</sub>MnO<sub>3</sub>
+ionFormula	O3+δ	O<sub>3+<i>δ</i></sub>
+ionFormula	YBa2Cu3O7-x	YBa<sub>2</sub>Cu<sub>3</sub>O<sub>7-<i>x</i></sub>
+ionFormula	CnH2n+2	C<sub><i>n</i></sub>H<sub>2<i>n</i>+2</sub>
+ionFormula	[Fe(L)]n+	[Fe(L)]n<sup>+</sup>
+ionFormula	NiO2.5-	NiO<sub>2.5</sub><sup>-</sup>
+ionFormula	Li1-xCoO2	Li<sub>1-<i>x</i></sub>CoO<sub>2</sub>
+ionFormula	3.45-3.53	3.45-3.53
+ionFormula	[Fe0.5Ni0.5(CN)6]3-	[Fe<sub>0.5</sub>Ni<sub>0.5</sub>(CN)<sub>6</sub>]<sup>3-</sup>
+chemName	[13C]urea	[<sup>13</sup>C]urea
+chemName	[1-13C]glucose	[1-<sup>13</sup>C]glucose
+chemName	[13C6]glucose	[<sup>13</sup>C<sub>6</sub>]glucose
+chemName	[1,2-13C2]acetate	[1,2-<sup>13</sup>C<sub>2</sub>]acetate
+chemName	[U-13C6]-D-glucose	[U-<sup>13</sup>C<sub>6</sub>]-<small>D</small>-glucose
+chemName	18F-FDG	<sup>18</sup>F-FDG
+chemName	[18F]fluoride	[<sup>18</sup>F]fluoride
+chemName	[99mTc]Tc-sestamibi	[<sup>99m</sup>Tc]Tc-sestamibi
+chemName	[35S]methionine	[<sup>35</sup>S]methionine
+chemName	(1R,30S,32S,35R)-x	(1<i>R</i>,30<i>S</i>,32<i>S</i>,35<i>R</i>)-x
+chemName	[2H3]methanol	[<sup>2</sup>H<sub>3</sub>]methanol
+chemName	[2H]chloroform	[<sup>2</sup>H]chloroform
+chemName	(2-2H)ethanol	(2-<sup>2</sup>H)ethanol
+chemName	(2,2-2H2)acetic acid	(2,2-<sup>2</sup>H<sub>2</sub>)acetic acid
+chemName	2-(2H3)methyl	2-(<sup>2</sup>H<sub>3</sub>)methyl
+chemName	[methyl-3H]thymidine	[methyl-<sup>3</sup>H]thymidine
+chemName	[13C,2H3]methyl iodide	[<sup>13</sup>C,<sup>2</sup>H<sub>3</sub>]methyl iodide
+chemName	3H-labeled ligand	<sup>3</sup>H-labeled ligand
+chemName	3H-pyrrole	3<i>H</i>-pyrrole
+chemName	2(3H)-furanone	2(3<i>H</i>)-furanone
+chemName	quinolin-2(1H)-one	quinolin-2(1<i>H</i>)-one
+chemName	spiro[indole-3,2'-[2H]pyran]	spiro[indole-3,2'-[2<i>H</i>]pyran]
+chemName	spiro[2H-indole-2,1'-x]	spiro[2<i>H</i>-indole-2,1'-x]
+chemName	DMSO-d6	DMSO-<i>d</i><sub>6</sub>
+chemName	methanol-d4	methanol-<i>d</i><sub>4</sub>
+chemName	ethan-1,1-d2-ol	ethan-1,1-<i>d</i><sub>2</sub>-ol
+chemName	d6-DMSO	<i>d</i><sub>6</sub>-DMSO
+chemName	[D6]DMSO	[D<sub>6</sub>]DMSO
+chemName	d8-metal	d8-metal
+chemName	Ni-d8	Ni-d8
+chemName	(Ra)-BINOL	(<i>R</i><sub>a</sub>)-BINOL
+chemName	(Sa)-BINAP	(<i>S</i><sub>a</sub>)-BINAP
+chemName	(Rax)-x	(<i>R</i><sub>ax</sub>)-x
+chemName	(Rp)-ferrocene	(<i>R</i><sub>p</sub>)-ferrocene
+chemName	(R,Sp)-Josiphos	(<i>R</i>,<i>S</i><sub>p</sub>)-Josiphos
+chemName	(R,SFe)-x	(<i>R</i>,<i>S</i><sub>Fe</sub>)-x
+chemName	(aR)-BINOL	(a<i>R</i>)-BINOL
+chemName	(3aR,7aS)-x	(3a<i>R</i>,7a<i>S</i>)-x
+chemName	(aR,9S)-x	(a<i>R</i>,9<i>S</i>)-x
+chemName	(M)-helicene	(<i>M</i>)-helicene
+chemName	(P)-helicene	(<i>P</i>)-helicene
+chemName	(P,M)-x	(<i>P</i>,<i>M</i>)-x
+chemName	0.5 (M)	0.5 (M)
+chemName	(1r,4r)-4-methyl	(1<i>r</i>,4<i>r</i>)-4-methyl
+chemName	(1s,4s)-x	(1<i>s</i>,4<i>s</i>)-x
+chemName	(3aR,5r,6aS)-x	(3a<i>R</i>,5<i>r</i>,6a<i>S</i>)-x
+chemName	compound (6r) and (6s)	compound (6r) and (6s)
+chemName	1λ4-thiadiazole	1λ<sup>4</sup>-thiadiazole
+chemName	λ5-phosphane	λ<sup>5</sup>-phosphane
+chemName	1λ4,3λ4-x	1λ<sup>4</sup>,3λ<sup>4</sup>-x
+chemName	1H-1λ4-thiine	1<i>H</i>-1λ<sup>4</sup>-thiine
+chemName	λ950	λ950
+chemName	λ1 and λ2	λ1 and λ2
+chemName	PS-b-PMMA	PS-<i>b</i>-PMMA
+chemName	polystyrene-block-poly(ethylene oxide)	polystyrene-<i>block</i>-poly(ethylene oxide)
+chemName	poly(styrene-block-butadiene)	poly(styrene-<i>block</i>-butadiene)
+chemName	poly(ethylene-alt-maleic anhydride)	poly(ethylene-<i>alt</i>-maleic anhydride)
+chemName	PEG-b-PLA	PEG-<i>b</i>-PLA
+chemName	a-O-acetyl-b-D-galactose	a-<i>O</i>-acetyl-b-<small>D</small>-galactose
+chemName	building-block-based	building-block-based
+chemName	Tert-butyl	Tert-butyl
+chemName	Rac-alanine	Rac-alanine
+chemName	RaCl2	RaCl2
+chemName	chloroform-d	chloroform-<i>d</i>
+chemName	ethen-1-d	ethen-1-<i>d</i>
+chemName	(phenyl-d5)vinyl-2-d)phenol	(phenyl-<i>d</i><sub>5</sub>)vinyl-2-<i>d</i>)phenol
+chemName	[x-2H,6H,7H-y]	[x-2<i>H</i>,6<i>H</i>,7<i>H</i>-y]
+chemName	3-d structure	3-d structure
+chemName	vitamin-d	vitamin-d
+chemName	[2H,13C]methanol	[<sup>2</sup>H,<sup>13</sup>C]methanol
+chemName	1-bromo-2,2-d\u2019imethylpropane	1-bromo-2,2-d\u2019imethylpropane
+chemName	\u1d05-gluco-hexose	<small>\u1d05</small>-<i>gluco</i>-hexose
+chemName	\u1d05\u029f-Ala	<small>\u1d05\u029f</small>-Ala
+chemName	4-epi-passifetilactone	4-<i>epi</i>-passifetilactone
+chemName	1,6-epi-cyclophellitol	1,6-<i>epi</i>-cyclophellitol
+chemName	epi-quinine	<i>epi</i>-quinine
+chemName	epi-fluorescence microscopy	epi-fluorescence microscopy
+chemName	L,L-dipeptide	<small>L</small>,<small>L</small>-dipeptide
+chemName	L,D-transpeptidase	<small>L</small>,<small>D</small>-transpeptidase
+chemName	D,L-alanine	<small>D</small>,<small>L</small>-alanine
+citation	Cell Metab. 2018, 27, 419-427 e414.	<i>Cell Metab.</i> <b>2018</b>, <i>27</i>, 419-427 e414.
+citation	Cell 2018, 172, 419-427.e4.	<i>Cell</i> <b>2018</b>, <i>172</i>, 419-427.e4.
+citation	Microbiol Spectrum 2016, 4, funk-0009-2016.	<i>Microbiol Spectrum</i> <b>2016</b>, <i>4</i>, funk-0009-2016.
+citation	eNeuro 2017, 4, ENEURO.0100-17.2017.	<i>eNeuro</i> <b>2017</b>, <i>4</i>, ENEURO.0100-17.2017.
+citation	Curr. Drug Targets: Inflammation Allergy 2002, 1, 23-44.	<i>Curr. Drug Targets: Inflammation Allergy</i> <b>2002</b>, <i>1</i>, 23-44.
+citation	Chem. - eur. J. 2019, 25, 3477-3482.	<i>Chem. - eur. J.</i> <b>2019</b>, <i>25</i>, 3477-3482.
+citation	Acta Crystallogr., Sect. A: found. Adv. 2015, 71, 3-8.	<i>Acta Crystallogr., Sect. A: found. Adv.</i> <b>2015</b>, <i>71</i>, 3-8.
+citation	Acta Crystallogr., Sect. B: struct. Sci. 1990, 46, 256-262.	<i>Acta Crystallogr., Sect. B: struct. Sci.</i> <b>1990</b>, <i>46</i>, 256-262.
+citation	Fette, Seife, Anstrichmittel 1968, 70, 851-856.	<i>Fette, Seife, Anstrichmittel</i> <b>1968</b>, <i>70</i>, 851-856.
+citation	Chem. Ber./Recl. 1957, 90, 2203-2206.	<i>Chem. Ber./Recl.</i> <b>1957</b>, <i>90</i>, 2203-2206.
+citation	Biochim. Biophys. Acta (BBA) - Rev. Biomembr. 1983, 737, 285-304.	<i>Biochim. Biophys. Acta (BBA) - Rev. Biomembr.</i> <b>1983</b>, <i>737</i>, 285-304.
+citation	Ber. Dtsch. Chem. Ges. A/B 1929, 62, 1-10.	<i>Ber. Dtsch. Chem. Ges. A/B</i> <b>1929</b>, <i>62</i>, 1-10.
+chemFormula	Fe\u2160	Fe<sup>\u2160</sup>
+chemFormula	Fe\u2161	Fe<sup>\u2161</sup>
+chemFormula	Fe\u2162	Fe<sup>\u2162</sup>
+chemFormula	Fe\u2163	Fe<sup>\u2163</sup>
+chemFormula	Fe\u2164	Fe<sup>\u2164</sup>
+chemFormula	Fe\u2165	Fe<sup>\u2165</sup>
+chemFormula	Fe\u2166	Fe<sup>\u2166</sup>
+chemFormula	Cu\u2160I	Cu<sup>\u2160</sup>I
+chemFormula	V\u2164OCl3	V<sup>\u2164</sup>OCl<sub>3</sub>
+chemFormula	Cl\u2166	Cl<sup>\u2166</sup>
+chemFormula	Fe\u2161Fe\u21622O4	Fe<sup>\u2161</sup>Fe<sup>\u2162</sup><sub>2</sub>O<sub>4</sub>
+chemFormula	57Fe\u2162	<sup>57</sup>Fe<sup>\u2162</sup>
+chemFormula	Fe\u2161/\u2162(CN)6	Fe<sup>\u2161/\u2162</sup>(CN)<sub>6</sub>
+chemFormula	Cu\u2161-catalyzed	Cu<sup>\u2161</sup>-catalyzed
+chemFormula	Ln\u2162	Ln<sup>\u2162</sup>
+chemFormula	M\u2163	M<sup>\u2163</sup>
+chemFormula	Fe(\u2162)	Fe(\u2162)
+chemFormula	Part\u2161	Part\u2161
+ionFormula	[Fe\u2163=O(L4)]2+	[Fe<sup>\u2163</sup>=O(L<sub>4</sub>)]<sup>2+</sup>
+ionFormula	Fe\u2162(H2O)63+	Fe<sup>\u2162</sup>(H<sub>2</sub>O)<sub>6</sub><sup>3+</sup>
+ionFormula	Mn\u2166O4-	Mn<sup>\u2166</sup>O<sub>4</sub><sup>-</sup>
+ionFormula	Fe\u2162(edta)-	Fe<sup>\u2162</sup>(edta)<sup>-</sup>
+chemFormula	Os\u2167O4	Os<sup>\u2167</sup>O<sub>4</sub>
+ionFormula	[Os\u2167(N)O3]-	[Os<sup>\u2167</sup>(N)O<sub>3</sub>]<sup>-</sup>
+chemName	copper(I) iodide	copper(I) iodide
+chemName	vanadium(V) oxide	vanadium(V) oxide
+chemName	copper(I/II) complex	copper(I/II) complex
+chemName	iron(II,V) oxide	iron(II,V) oxide
+chemName	Cu(I)-catalyzed	Cu(I)-catalyzed
+ionFormula	C134H137Cl8O30+	C<sub>134</sub>H<sub>137</sub>Cl<sub>8</sub>O<sub>30</sub><sup>+</sup>
+chemFormula	C70H135Cl	C<sub>70</sub>H<sub>135</sub>Cl
+chemFormula	CuBr79Br	CuBr<sup>79</sup>Br
+chemFormula	PtCl235Cl	PtCl<sub>2</sub><sup>35</sup>Cl
+chemFormula	C10H6Cl37Cl	C<sub>10</sub>H<sub>6</sub>Cl<sup>37</sup>Cl
+chemFormula	35Cl2 + 2Na	35Cl<sub>2</sub> + 2Na
+chemName	O6-methylguanine	<i>O</i><sup>6</sup>-methylguanine
+chemName	O4-ethylthymidine	<i>O</i><sup>4</sup>-ethylthymidine
+chemName	O6-(4-bromothenyl)guanine	<i>O</i><sup>6</sup>-(4-bromothenyl)guanine
+chemName	2-amino-O6-benzylpurine	2-amino-<i>O</i><sup>6</sup>-benzylpurine
+chemName	O4-H4	O4-H4
+chemName	O6-coordinated	O6-coordinated
+chemName	O2-saturated	O2-saturated
+chemName	N2-purged	N2-purged
+chemName	[U-13C6,15N2]lysine	[U-<sup>13</sup>C<sub>6</sub>,<sup>15</sup>N<sub>2</sub>]lysine
+chemName	[13C5,15N,2H3]x	[<sup>13</sup>C<sub>5</sub>,<sup>15</sup>N,<sup>2</sup>H<sub>3</sub>]x
+chemName	[2H3,13C]methyl	[<sup>2</sup>H<sub>3</sub>,<sup>13</sup>C]methyl
+chemName	[13C2,15N2,18O2]x	[<sup>13</sup>C<sub>2</sub>,<sup>15</sup>N<sub>2</sub>,<sup>18</sup>O<sub>2</sub>]x
+chemName	13C6,15N2-lysine	<sup>13</sup>C<sub>6</sub>,<sup>15</sup>N<sub>2</sub>-lysine
+chemName	[13C3,35S]cysteine	[<sup>13</sup>C<sub>3</sub>,<sup>35</sup>S]cysteine
+chemName	(30S,32S,35R)-x	(30<i>S</i>,32<i>S</i>,35<i>R</i>)-x
+chemName	(R, Sp)-Josiphos	(<i>R</i>, <i>S</i><sub>p</sub>)-Josiphos
+chemName	(2R, 3S, SFe)-ferrocene	(2<i>R</i>, 3<i>S</i>, <i>S</i><sub>Fe</sub>)-ferrocene
+chemName	(RC,SFe)-ferrocene	(<i>R</i><sub>C</sub>,<i>S</i><sub>Fe</sub>)-ferrocene
+chemName	(SFe,RC)-ferrocene	(<i>S</i><sub>Fe</sub>,<i>R</i><sub>C</sub>)-ferrocene
+chemName	(RC, SFe)-ferrocene	(<i>R</i><sub>C</sub>, <i>S</i><sub>Fe</sub>)-ferrocene
+chemName	(1RC,2Sp)-x	(1<i>R</i><sub>C</sub>,2<i>S</i><sub>p</sub>)-x
+chemName	(RC,RC,Sp)-x	(<i>R</i><sub>C</sub>,<i>R</i><sub>C</sub>,<i>S</i><sub>p</sub>)-x
+chemName	(Ba, Ra)SO4	(Ba, Ra)SO4
+chemName	(Ba, Ra)-x	(Ba, Ra)-x
+chemName	(RC)-x	(<i>R</i><sub>C</sub>)-x
+chemName	(SC,RC)-x	(<i>S</i><sub>C</sub>,<i>R</i><sub>C</sub>)-x
+chemName	(ligand, Sp)-x	(ligand, Sp)-x
+chemName	[RC,SFe]-x	[<i>R</i><sub>C</sub>,<i>S</i><sub>Fe</sub>]-x
+chemName	(RRu,SC)-complex	(<i>R</i><sub>Ru</sub>,<i>S</i><sub>C</sub>)-complex
+chemName	(SRh)-x	(<i>S</i><sub>Rh</sub>)-x
+chemName	(RIr,SC,SC)-x	(<i>R</i><sub>Ir</sub>,<i>S</i><sub>C</sub>,<i>S</i><sub>C</sub>)-x
+chemName	(RSi)-x	(<i>R</i><sub>Si</sub>)-x
+chemName	(RCo)-x	(<i>R</i><sub>Co</sub>)-x
+chemName	(SRe, RC)-x	(<i>S</i><sub>Re</sub>, <i>R</i><sub>C</sub>)-x
+chemName	(SP,SFe)-x	(<i>S</i><sub>P</sub>,<i>S</i><sub>Fe</sub>)-x
+chemName	(RP,Sp)-x	(<i>R</i><sub>P</sub>,<i>S</i><sub>p</sub>)-x
+chemName	(ROs,SRu)-x	(<i>R</i><sub>Os</sub>,<i>S</i><sub>Ru</sub>)-x
+chemName	(SP)-phosphine oxide	(<i>S</i><sub>P</sub>)-phosphine oxide
+chemName	(SP,RC)-x	(<i>S</i><sub>P</sub>,<i>R</i><sub>C</sub>)-x
+chemName	(SOs)-x	(<i>S</i><sub>Os</sub>)-x
+chemName	(SN,RC)-x	(SN,RC)-x
+chemName	(SCr)	(SCr)
+chemName	As shown	As shown
+chemName	As-prepared sample	As-prepared sample
+chemName	As-phenyl-x	<i>As</i>-phenyl-x
+chemName	In vivo	In vivo
+chemName	Pd-catalyzed	Pd-catalyzed
+chemName	Pd	Pd
+chemName	pyridine N-oxide	pyridine <i>N</i>-oxide
+chemName	(O,N)-chelate	(<i>O</i>,<i>N</i>)-chelate
+chemName	(glycinato-N,O)copper	(glycinato-<i>N</i>,<i>O</i>)copper
+chemName	N,C(sp3),C(sp2),O-tetradentate	<i>N</i>,<i>C</i>(sp3),<i>C</i>(sp2),<i>O</i>-tetradentate
+chemName	C(sp3)-H activation	C(sp3)-H activation
+chemName	C-H activation	C-H activation
+chemName	6N HCl	6N HCl
+chemName	4-F-phenyl	4-F-phenyl
+chemName	tri-N,N\u2032,N\u2033-x	tri-<i>N</i>,<i>N</i>′,<i>N</i>″-x
+chemName	N-ethyl-N\u00b4-x	<i>N</i>-ethyl-<i>N</i>´-x
+chemName	N, N-dimethyl	<i>N</i>, <i>N</i>-dimethyl
+chemName	N,2-dimethyl	<i>N</i>,2-dimethyl
+chemName	(P,P)-x	(<i>P</i>,<i>P</i>)-x
+chemName	O-Ac	<i>O</i>-Ac
+chemName	1H,3H-naphtho	1<i>H</i>,3<i>H</i>-naphtho
+chemName	[11C]C-methyl	[<sup>11</sup>C]<i>C</i>-methyl
+chemName	U-shaped	U-shaped
+chemName	O2-methylcytosine	<i>O</i><sup>2</sup>-methylcytosine
+chemName	O2-benzyluridine	<i>O</i><sup>2</sup>-benzyluridine
+chemName	O3-tert-butyl-x	<i>O</i><sup>3</sup>-<i>tert</i>-butyl-x
+chemName	O3-isopropyl-x	<i>O</i><sup>3</sup>-isopropyl-x
+chemName	O2'-methyladenosine	<i>O</i><sup>2</sup>'-methyladenosine
+chemName	O2-saturated	O2-saturated
+chemName	O3-treated	O3-treated
+chemName	O2-hydroxylation	O2-hydroxylation
+chemName	O2-dependent	O2-dependent
+chemName	O6-Benzylguanine	<i>O</i><sup>6</sup>-Benzylguanine
+chemName	O6-MeG	<i>O</i><sup>6</sup>-MeG
+chemName	O2-Acetyl-x	<i>O</i><sup>2</sup>-Acetyl-x
+chemName	O2-Et	<i>O</i><sup>2</sup>-Et
+chemName	N6-methyladenosine	<i>N</i><sup>6</sup>-methyladenosine
+chemName	N10-formylfolate	<i>N</i><sup>10</sup>-formylfolate
+chemName	N1-Pd1	N1-Pd1
+chemName	N1-H	N1-H
+chemName	N1-atom	N1-atom
+chemName	N15-labeled	N15-labeled
+chemName	N1-Ac	<i>N</i><sup>1</sup>-Ac
+chemName	N1,N1'-dimethyl	<i>N</i><sup>1</sup>,<i>N</i><sup>1</sup>'-dimethyl
+chemName	N1	N1
+chemName	(SC,RC)-ferrocene	(<i>S</i><sub>C</sub>,<i>R</i><sub>C</sub>)-ferrocene
+chemName	(SC, RC)-ferrocene	(<i>S</i><sub>C</sub>, <i>R</i><sub>C</sub>)-ferrocene
+chemName	(R,SP)-x	(<i>R</i>,<i>S</i><sub>P</sub>)-x
+chemName	(SP,1S)-x	(<i>S</i><sub>P</sub>,1<i>S</i>)-x
+chemName	(ROs)-x	(<i>R</i><sub>Os</sub>)-x
+chemName	reversed phase (RP) column	reversed phase (RP) column
+chemName	(RC)	(RC)
+chemName	(SC,RC)	(SC,RC)
+chemName	(ligand,SP)-x	(ligand,SP)-x
+chemName	(SN)-x	(SN)-x
+chemName	[SP]-x	[<i>S</i><sub>P</sub>]-x
+chemName	Rp-isomer	<i>R</i><sub>p</sub>-isomer
+chemName	the Rp isomer	the <i>R</i><sub>p</sub> isomer
+chemName	Sa-enantiomer	<i>S</i><sub>a</sub>-enantiomer
+chemName	the Sax configuration	the <i>S</i><sub>ax</sub> configuration
+chemName	Sp-configured	<i>S</i><sub>p</sub>-configured
+chemName	Rp diastereomers	<i>R</i><sub>p</sub> diastereomers
+chemName	Ra-226	Ra-226
+chemName	Rp	Rp
+chemName	Rp-ferrocene	Rp-ferrocene
+chemName	(Rp)-isomer	(<i>R</i><sub>p</sub>)-isomer
+chemName	E. coli	E. coli
+chemName	S. aureus	S. aureus
+chemName	E.	E.
+chemName	vitamin E	vitamin E
+chemName	vitamin E acetate	vitamin E acetate
+chemName	cytochalasin E	cytochalasin E
+chemName	prostaglandin E	prostaglandin E
+chemName	the S isomer	the <i>S</i> isomer
+chemName	R and S	<i>R</i> and <i>S</i>
+chemName	E/Z	<i>E</i>/<i>Z</i>
+chemName	E-isomer	<i>E</i>-isomer
+chemName	absolute configuration R	absolute configuration <i>R</i>
+chemName	between E and Z isomers	between <i>E</i> and <i>Z</i> isomers
+chemName	compound S-methyl	compound <i>S</i>-methyl
+chemName	8S.	8<i>S</i>.
+chemName	S	S
+chemName	stilbene E isomer	stilbene <i>E</i> isomer
+chemName	acetone S-methyl	acetone <i>S</i>-methyl
+chemName	the 3S configuration	the 3<i>S</i> configuration
+chemName	pro-S hydrogen	pro-<i>S</i> hydrogen
+chemName	light-induced E\u2192Z isomerization	light-induced <i>E</i>→<i>Z</i> isomerization
+chemName	pro-S.	pro-<i>S</i>.
+chemName	discorhabdin E	discorhabdin E
+chemName	R	R
+chemName	Z	Z
+chemName	the S atom	the S atom
+chemName	where R is methyl	where R is methyl
+chemName	R = Me	R = Me
+chemName	R group	R group
+chemName	N, O, and S	N, O, and S
+chemName	C-S bond	C-S bond
+chemName	S-S bond	S-S bond
+chemName	R-OH	R-OH
+chemName	R-BINAP	<i>R</i>-BINAP
+chemName	S-BINAP	<i>S</i>-BINAP
+chemName	(S,S)	(<i>S</i>,<i>S</i>)
+chemName	(R*,S*)-x	(<i>R</i>*,<i>S</i>*)-x
+chemName	(R,R/S,S)-x	(<i>R</i>,<i>R</i>/<i>S</i>,<i>S</i>)-x
+chemName	R,R enantiomer	<i>R</i>,<i>R</i> enantiomer
+chemName	S-configured	<i>S</i>-configured
+chemName	configuration is R.	configuration is <i>R</i>.
+chemName	assigned as S	assigned as <i>S</i>
+chemName	Gramicidin S	Gramicidin S
+chemName	S,S-dimethyl	<i>S</i>,<i>S</i>-dimethyl
+chemName	Z-Ala-OH	Z-Ala-OH
+chemName	Z-L-alanine	Z-<small>L</small>-alanine
+chemName	Z-alanine	Z-alanine
+chemName	H-Lys(Z)-OH	<i>H</i>-Lys(Z)-OH
+chemName	Z-protected amine	Z-protected amine
+chemName	N-Z-glycine	<i>N</i>-Z-glycine
+chemName	Z-VAD-FMK	Z-VAD-FMK
+chemName	Z group	Z group
+chemName	Z-stilbene	<i>Z</i>-stilbene
+chemName	E-configured	<i>E</i>-configured
+chemName	Z-alkene	<i>Z</i>-alkene
+chemName	Z alkene	<i>Z</i> alkene
+chemName	Z-3-hexen-1-ol	<i>Z</i>-3-hexen-1-ol
+chemName	Z,Z-diene	<i>Z</i>,<i>Z</i>-diene
+chemName	E-selective	<i>E</i>-selective
+chemName	(E/Z)-x	(<i>E</i>/<i>Z</i>)-x
+chemName	(2E,Z)-x	(2<i>E</i>,<i>Z</i>)-x
+chemName	pent-(Z)-en	pent-(<i>Z</i>)-en
+chemName	E/Z = 98:2	<i>E</i>/<i>Z</i> = 98:2
+chemName	E\u2013Z isomerization	<i>E</i>–<i>Z</i> isomerization
+chemName	E and Z isomers	<i>E</i> and <i>Z</i> isomers
+chemName	Cys(S)	Cys(<i>S</i>)
+chemName	R/S	<i>R</i>/<i>S</i>
+chemFormula	the S atom	the S atom
+chemFormula	R = Me	R = Me
+chemFormula	R-OH	R-OH
+chemFormula	R-BINAP	<i>R</i>-BINAP
+chemFormula	Z-Ala-OH	Z-Ala-OH
+chemName	(6S,8S,7\u2032S*)-x	(6<i>S</i>,8<i>S</i>,7′<i>S</i>*)-x
+chemName	(4 R)-x	(4 <i>R</i>)-x
+chemName	(4aS,5 R)-x	(4a<i>S</i>,5 <i>R</i>)-x
+chemName	Z-\u03b1-bisabolene	<i>Z</i>-α-bisabolene
+chemName	7'S	7'<i>S</i>
+chemName	2',4',6'(1'H,3'H)-trione	2',4',6'(1'<i>H</i>,3'<i>H</i>)-trione
+chemName	1R-5N,6O-oxomethylidenenojirimycin	1<i>R</i>-5<i>N</i>,6<i>O</i>-oxomethylidenenojirimycin
+chemName	N,6O-dimethyl	<i>N</i>,6<i>O</i>-dimethyl
+chemName	6'N-acetyl	6'<i>N</i>-acetyl
+chemName	1,1'-Bi-2-naphthol	1,1'-Bi-2-naphthol
+chemName	Bi-2-naphthol	Bi-2-naphthol
+chemName	15N-benzylamine	<sup>15</sup>N-benzylamine
+chemName	5N-HCl	5N-HCl
+chemName	2N-donor	2N-donor

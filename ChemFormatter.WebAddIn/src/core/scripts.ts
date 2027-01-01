@@ -61,13 +61,13 @@ export function toMathCharacter(char: string, bold: boolean, italic: boolean, sa
 export const toSmallCapitals = (text: string) => [...text].map(c => TO_SMALL_CAPITAL.get(c.toUpperCase()) ?? c).join("");
 
 /** Splits a Unicode subscript, superscript, small capital, or mathematical character into the plain character and its style. A small capital gives a capital. */
-export function unstyle(char: string): { char: string; script: Script; smallCaps?: true; math?: MathCharacter } {
+export function unstyle(char: string): { char: string; script: Script; math?: MathCharacter } {
   const math = FROM_MATH.get(char);
   if (math !== undefined)
     return { char: math.char, script: "normal", math };
   const capital = FROM_SMALL_CAPITAL.get(char);
   if (capital !== undefined)
-    return { char: capital, script: "normal", smallCaps: true };
+    return { char: capital, script: "normal" };
   const sub = FROM_SUBSCRIPT.get(char);
   if (sub !== undefined)
     return { char: sub, script: "subscript" };

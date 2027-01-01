@@ -21,7 +21,6 @@
 // SOFTWARE.
 
 using System.Collections.Generic;
-using System.Globalization;
 using Office = Microsoft.Office.Core;
 
 namespace ChemFormatter.WordAddIn
@@ -117,9 +116,9 @@ namespace ChemFormatter.WordAddIn
                             case SmallCapitalCommand cmd:
                                 SelectAndAction(save.Start, cmd, () =>
                                     {
-                                        app.Selection.Font.SmallCaps = (int)Office.MsoTriState.msoTrue;
-                                        var lower = app.Selection.Text.ToLower(CultureInfo.InvariantCulture);
-                                        app.Selection.TypeText(lower);
+                                        // Always a character such as ʟ, not formatting.
+                                        app.Selection.Font.SmallCaps = (int)Office.MsoTriState.msoFalse;
+                                        ReplaceCharacter(StyleByCharQuery.ToSmallCapitals(app.Selection.Text));
                                     });
                                 break;
                             case SubscriptCommand cmd:
@@ -219,11 +218,6 @@ namespace ChemFormatter.WordAddIn
                                         app.Selection.Font.Superscript = (int)Office.MsoTriState.msoTrue;
                                         app.Selection.Text = fromSuperscript.ToString();
                                         save.Length += 1 - cmd.Length;
-                                    }
-                                    else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(app.Selection.Text, out char capital))
-                                    {
-                                        app.Selection.Font.SmallCaps = (int)Office.MsoTriState.msoTrue;
-                                        app.Selection.Text = char.ToLowerInvariant(capital).ToString();
                                     }
                                 });
                                 break;
