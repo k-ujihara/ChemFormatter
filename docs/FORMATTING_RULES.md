@@ -19,7 +19,17 @@ The rules are written twice, with the same results: in C# in `ChemFormatter.Lib`
 
 ## Steps common to all commands
 
-1. Normalize the text. Full-width letters, digits, and signs become plain ones, and ’ becomes '. Articles of the American Chemical Society contain two private use characters, which most fonts do not show: U+E5F8 is read as an em dash, and U+E5FB as =. The text in the document is not changed. One character always becomes one character, so positions do not change. Only Style as characters skips this step.
+1. Normalize the text, as in the table below. The text in the document is not changed. One character always becomes one character, so positions do not change. Only Style as characters skips this step.
+
+   | Character | Read as |
+   |---|---|
+   | Full-width letters, digits, and signs | Plain ones |
+   | `’` (U+2019) | `'` |
+   | U+E5F8 | `—` em dash (U+2014) |
+   | U+E5FB | `=` |
+
+   U+E5F8 and U+E5FB are private use characters in articles of the American Chemical Society. Most fonts do not show them.
+
 2. Find the parts to format with the rules of the command. The rest of the text is not changed.
 3. Apply the formatting. If two rules match the same character, the superscript replaces the subscript.
 
@@ -49,7 +59,7 @@ R1-3 ⇒ R<sub>1-3</sub> ⇒ R<sup>1-3</sup> ⇒ R1-3
 | Number | Directly after a letter, a closing bracket `)` `]` `}`, or Cp* or Cp' | Subscript |
 | Range, such as 1-6 | In the same place. After C*n*H*m*, only the first number, because the next one is a position, as in C6H4-4-Me | Subscript |
 | 79 or 81 before Br, 35 or 37 before Cl | At the start of a formula, directly after Br or Cl, or after a number of atoms of one to three digits. 35 in C20H35Cl is a number of atoms, because nothing would be left for H | Superscript |
-| Mass numbers of other elements, such as 13 before C and 78 before Se | At the start of a formula, except in a chemical equation, where it is a coefficient as in 15O2. Otherwise only if the digits are too many for one number of atoms, as in C10H1278Se and C9H7O2N132S2. 132 in C80H132S2 is a number of atoms. The limit is the number of C plus 3, or for H three times the number of C plus 3. Without C, the limit is 99, and only common nonmetals, alkali metals, and groups such as Ph are counted. If the mass number directly follows another element, as in C9H11NO34S, the limit is three times the number of C plus 3, and H is left out. The list of isotopes is in the source files. 12C and 16O are not in it | Superscript |
+| Mass numbers of other elements, such as 13 before C and 78 before Se | At the start of a formula, except in a chemical equation, where it is a coefficient as in 15O2. Otherwise only if the digits are too many for one number of atoms, as in C10H1278Se and C9H7O2N132S2. 132 in C80H132S2 is a number of atoms. The limit is the number of C plus 3, or for H three times the number of C plus 3. Without C, the limit is 99, and only after the symbols listed in [Mass numbers in formulas without C](#mass-numbers-in-formulas-without-c). If the mass number directly follows another element, as in C9H11NO34S, the limit is three times the number of C plus 3, and H is left out. The isotopes are listed in [Mass numbers](#mass-numbers) | Superscript |
 | 1, 2, and 3 before H, 6 and 7 before Li | In names of NMR methods, as in 1H NMR and 13C{1H} | Superscript |
 | Number after η or κ | A hyphen follows | Superscript |
 | F after Ar | In BArF2 to BArF4, and in (ArF). Not in BArF24, where 24 is the number of fluorine atoms, and not in ArF alone, which could be argon fluoride | Superscript |
@@ -77,6 +87,83 @@ A number at the start, as in 2H2O, is a coefficient and is not changed. Charges 
 | `(η5-C5H5)2Fe` | (η<sup>5</sup>-C<sub>5</sub>H<sub>5</sub>)<sub>2</sub>Fe | Hapticity |
 | `NaBArF4` | NaBAr<sup>F</sup><sub>4</sub> | A fluorinated aryl group |
 | `CH3CO2-` | CH<sub>3</sub>CO<sub>2</sub>- | No charge in this command |
+
+### Mass numbers
+
+A number is read as a mass number only if it is in this table. H (1, 2, 3), Li (6, 7), Cl (35, 37), and Br (79, 81) have their own conditions, which are given above.
+
+The table has natural isotopes and radioactive ones that are often used. It is not complete: a number that is not in it, such as 24 before Mg, is not read as a mass number. ¹²C and ¹⁶O are also not in the table. In 12CO2, for example, the 12 more likely means 12 molecules of CO<sub>2</sub> than the isotope ¹²C.
+
+<!-- isotopes -->
+| Element | Mass numbers |
+|---|---|
+| B | 10, 11 |
+| C | 11, 13, 14 |
+| N | 14, 15 |
+| O | 17, 18 |
+| F | 18, 19 |
+| Na | 23 |
+| Al | 27 |
+| Si | 29, 30 |
+| P | 31, 32, 33 |
+| S | 32, 33, 34, 35 |
+| Fe | 54, 56, 57 |
+| Co | 57, 59, 60 |
+| Ni | 58, 60, 61 |
+| Cu | 63, 64, 65 |
+| Zn | 64, 66, 67, 68 |
+| Ga | 67, 68, 69, 71 |
+| Ge | 70, 72, 73, 74, 76 |
+| As | 75 |
+| Se | 74, 75, 76, 77, 78, 80, 82 |
+| Rb | 85, 87 |
+| Y | 89, 90 |
+| Zr | 89, 90 |
+| Mo | 92, 94, 95, 96, 97, 98, 100 |
+| Tc | 99, 99m |
+| Ru | 96, 98, 99, 100, 101, 102, 104 |
+| Rh | 103 |
+| Pd | 102, 104, 105, 106, 108, 110 |
+| Ag | 107, 109 |
+| Cd | 110, 111, 112, 113, 114, 116 |
+| In | 111, 113, 115 |
+| Sn | 112, 114, 115, 116, 117, 118, 119, 120, 122, 124 |
+| Sb | 121, 123 |
+| Te | 120, 122, 123, 124, 125, 126, 128, 130 |
+| I | 123, 124, 125, 127, 131 |
+| Xe | 129, 131 |
+| Cs | 133, 137 |
+| Lu | 177 |
+| W | 180, 182, 183, 184, 186 |
+| Re | 185, 186, 187, 188 |
+| Os | 186, 187, 188, 189, 190, 192 |
+| Ir | 191, 192, 193 |
+| Pt | 192, 194, 195, 196, 198 |
+| Au | 197, 198 |
+| Hg | 196, 198, 199, 200, 201, 202, 204 |
+| Tl | 203, 205 |
+| Pb | 204, 206, 207, 208 |
+| Bi | 209, 213 |
+| At | 211 |
+| Ra | 223, 226 |
+| Ac | 225 |
+| Th | 227, 232 |
+| U | 233, 235, 238 |
+| Pu | 238, 239, 240 |
+
+### Mass numbers in formulas without C
+
+The digits in H218O have two readings: 218 atoms of H, or 2 atoms of H and ¹⁸O. In a formula with C, the number of C shows which one is possible. Without C, the symbol directly before the digits decides:
+
+- If it is in the table below, the last digits are the mass number, because 100 or more of these are unlikely: H218O is H<sub>2</sub><sup>18</sup>O, and Ph3120SnCl is Ph<sub>3</sub><sup>120</sup>SnCl.
+- If not, all digits are one number of atoms, because clusters can have so many metal atoms: Cu136S56 is Cu<sub>136</sub>S<sub>56</sub>.
+
+<!-- counted before mass numbers -->
+| Symbol before the digits | |
+|---|---|
+| Atoms | `H` `D` `N` `O` `F` `P` `S` `Si` `B` `Cl` `Br` `I` `Se` `Li` `Na` `K` |
+| Groups | `Me` `Et` `Pr` `Bu` `Ph` `Ar` `Cy` |
+| Closing brackets, as in (NH4)213CO3 | `)` `]` |
 
 ## Ion formula
 

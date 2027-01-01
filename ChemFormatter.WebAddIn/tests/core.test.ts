@@ -264,6 +264,17 @@ test("the VSTO add-ins have the same lists for mass numbers", () => {
   assert.equal(/const string CountedBeforeMass = "([^"]*)"/.exec(code)?.[1], COUNTED_BEFORE_MASS);
 });
 
+test("the mass numbers in docs/FORMATTING_RULES.md are those of the rules", () => {
+  for (const file of ["FORMATTING_RULES.md", "FORMATTING_RULES.ja.md"]) {
+    const lines = readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8").split(/\r?\n/);
+    const table = lines.slice(lines.indexOf("<!-- isotopes -->") + 3);
+    const isotopes = table.slice(0, table.indexOf("")).map(line => line.split("|").slice(1, 3).map(cell => cell.trim().replaceAll(",", "")).join(" "));
+    assert.equal(isotopes.join(","), ISOTOPES, file);
+    const symbols = lines.slice(lines.indexOf("<!-- counted before mass numbers -->") + 3).slice(0, 3).map(line => line.split("|")[2]!.trim().replaceAll("`", ""));
+    assert.equal(symbols.join(" "), COUNTED_BEFORE_MASS, file);
+  }
+});
+
 test("things that are not formatted", () => {
   assert.equal(render("chemFormula", "F-F"), "F-F");
   assert.equal(render("chemName", "(II)"), "(II)");
