@@ -2,18 +2,19 @@
 
 [English](README.md) | 日本語
 
-ChemFormatter は、化学式や化合物名などの書式を整える、Microsoft Word、Excel、PowerPoint 用のアドインです。次の 2 種類があります。
+ChemFormatter は、化学式や化合物名などの書式を整える、Microsoft Word、Excel、PowerPoint と、Google ドキュメント、スプレッドシート、スライド用のアドインです。次の 3 種類があります。
 
-| | VSTO アドイン | Web アドイン |
-|---|---|---|
-| 動作環境 | Windows | Windows、Mac、Web 版の Office |
-| Excel のセルの下付き・上付き | 書式を設定 | CH₃OH のような Unicode の文字に置き換え |
-| Excel のセルの斜体・太字 | 対応 | 非対応 |
-| インストール | [インストーラー](#インストール) | [Web ページ](https://k-ujihara.github.io/ChemFormatter/) |
+| | VSTO アドイン | Web アドイン | Google アドオン |
+|---|---|---|---|
+| アプリケーション | Word、Excel、PowerPoint | Word、Excel、PowerPoint | Google ドキュメント、スプレッドシート、スライド |
+| 動作環境 | Windows | Windows、Mac、Web 版の Office | Web ブラウザー |
+| セルの下付き・上付き | 書式を設定 | CH₃OH のような Unicode の文字に置き換え | CH₃OH のような Unicode の文字に置き換え |
+| セルの斜体・太字 | 対応 | 非対応 | 対応 |
+| 文字でスタイル | Word、Excel、PowerPoint | Word、PowerPoint | Google ドキュメント、スライド |
+| NMR のコマンド | Word | Word | Google ドキュメント |
+| インストール | [インストーラー](#vsto-アドイン) | [Web ページ](https://k-ujihara.github.io/ChemFormatter/) | [Apps Script](#google-アドオン) |
 
-Windows では VSTO アドインをお勧めします。
-
-ほかに、[Google ドキュメント・スプレッドシート・スライド用の試作版](#google-ドキュメントスプレッドシートスライド-試作版)があります。
+Windows の Microsoft Office では、VSTO アドインをお勧めします。
 
 ## インストール
 
@@ -36,14 +37,15 @@ msiexec /i ChemFormatter-<version>.msi /qn ADDLOCAL=Main,Word,Excel
 
 https://k-ujihara.github.io/ChemFormatter/ を開き、お使いの環境の手順に従ってください。VSTO アドインとの違いと開発方法は、[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) を参照してください。
 
-### Google ドキュメント・スプレッドシート・スライド (試作版)
+### Google アドオン
 
-Google ドキュメントでは、Word 用アドインのすべての機能が使えます。Google スライドでは、NMR のコマンド以外が使えます。Google スプレッドシートでは、下付きと上付きを CH₃OH のような Unicode の文字に置き換えます。「文字でスタイル」と NMR のコマンドはありません。解析には Web アドインと同じコードを使っています。Google Workspace Marketplace では公開しておらず、リリースにも含まれていません。試すには、Node.js でビルドし、Apps Script としてドキュメント、スプレッドシート、プレゼンテーションに追加します。手順は [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
+Google Workspace Marketplace ではまだ公開しておらず、リリースにも含まれていません。現在は、Node.js でビルドし、Apps Script としてドキュメント、スプレッドシート、プレゼンテーションに追加します。手順、3 つのアプリケーションでの違い、開発方法は、[ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
 
 ### 古いバージョン
 
 - VSTO アドイン: Windows の「設定」でインストール済みのバージョンをアンインストールしてから、[Releases](https://github.com/k-ujihara/ChemFormatter/releases) で古いバージョンのインストーラーをダウンロードします。
 - Web アドイン: Web ページの [Versions](https://k-ujihara.github.io/ChemFormatter/#versions) でバージョンを選びます。インストール済みのバージョンを先に外す必要はありません。
+- Google アドオン: [Releases](https://github.com/k-ujihara/ChemFormatter/releases) にある古いバージョンのソースコードをビルドし、Apps Script のファイルを置き換えます。アドオンが含まれるのは 4.1.0 からです。
 
 ## ビルド
 
@@ -57,7 +59,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 コードの構造は[アーキテクチャーの説明](docs/ARCHITECTURE.ja.md)を、どの部分にどの書式を付けるかを決めるアルゴリズムは[書式の規則](docs/FORMATTING_RULES.ja.md)を参照してください。
 
-Web アドインと Google ドキュメント・スプレッドシート・スライド用の試作版は、それぞれ別にビルドします。[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) と [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
+Web アドインと Google アドオンは、それぞれ別にビルドします。[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) と [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
 
 ## 使い方
 
@@ -93,7 +95,7 @@ NH4+ + NO3- → NH4NO3 ⇒ NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</su
 
 符号の前の 1 桁の数字は、よくある価数と合うように、電荷か原子の数と解釈します。Fe<sup>3+</sup> では電荷、NO<sub>3</sub><sup>-</sup> や XeF<sub>5</sub><sup>+</sup> では原子の数です。金属を含む陽イオンで、価数では決まらないものは、VO<sup>2+</sup> のように電荷と解釈します。ただし、FeCl<sub>2</sub><sup>+</sup> や Fe(OH)<sub>2</sub><sup>+</sup> のように、金属 1 個にハロゲンか (OH) が付いた形では原子の数とします。
 
-VSTO アドインでは、リボンの「設定...」で、N3- のように別の読み方もありそうなイオンをダイアログで知らせるようにできます。既定では知らせません。Web アドインの作業ウィンドウでは、いつも表示します。
+VSTO アドインでは、リボンの「設定...」で、N3- のように別の読み方もありそうなイオンをダイアログで知らせるようにできます。既定では知らせません。Web アドインの作業ウィンドウと Google アドオンのサイドバーでは、いつも表示します。
 
 13CO2 の 13 のような数字は質量数と解釈し、<sup>13</sup>CO<sub>2</sub> とします。13CO2 を 13 個の CO<sub>2</sub> の意味で書く場合は、同位体を認識しない設定をオンにします。「化学式」と「イオン式」が 13 をそのまま残し、13CO<sub>2</sub> とします。設定は、VSTO アドインではリボンの「設定...」、Web アドインでは作業ウィンドウ、Google アドオンではサイドバーにあります。既定はオフで、「化合物名」の動作は変わりません。
 
@@ -201,7 +203,7 @@ Unicode の文字には、UTF-16 で 2 文字分になり、ソフトウェア�
 
 ### <img src="ChemFormatter.Lib/Resources/NMRSpectrum.png?raw=true" width="32" height="32" border="1" /> NMR書式設定: タブ区切りの表から NMR スペクトルの記述を作る
 
-Microsoft Word と Google ドキュメント用の試作版でのみ使えます。
+Microsoft Word と Google ドキュメントでのみ使えます。
 
 1.45&nbsp;<font color="gray">␉</font>&nbsp;1H
 

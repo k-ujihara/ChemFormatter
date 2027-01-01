@@ -1,7 +1,7 @@
 {
   "name": "chemformatter-google-addon",
   "private": true,
-  "description": "Prototype of ChemFormatter for Google Docs, Google Sheets, and Google Slides",
+  "description": "ChemFormatter for Google Docs, Google Sheets, and Google Slides",
   "license": "MIT",
   "type": "module",
   "engines": {
