@@ -51,8 +51,19 @@ const RE_HAPTICITY = new RegExp(String.raw`[\u03b7\u03ba](?<x>[1-9][0-9]?)(?=${H
 // Mass numbers of bromine and chlorine. 1179 in C18H1179Br is 11 and 79, but 35 in C20H35Cl is a number of atoms.
 const RE_MASS_NUMBER = /(?:(?<![A-Za-z0-9)\]}])|(?<=[A-Za-z)\]}][1-9][0-9]{0,2}|Br|Cl))(?<x>(?:79|81)(?=Br)|(?:35|37)(?=Cl))/dgu;
 
-// Mass numbers of sulfur after a number of atoms, as in C9H7O2N132S2 with 1 and 32.
-const RE_SULFUR_MASS_NUMBER = /(?<![A-Za-z])C(?<c>\d*)(?:[A-Z][a-z]?\d*)*?(?<element>(?!C(?![a-z]))[A-Z][a-z]?)(?<count>[1-9]\d?)(?<x>3[24])(?=S(?![a-z]))/dgu;
+/** Mass numbers of other elements. 12C and 16O are left out, because 12CO2 and 16O2 have coefficients. */
+export const ISOTOPES = "B 10 11,C 11 13 14,N 14 15,O 17 18,F 18 19,Na 23,Al 27,Si 29 30,P 31 32 33,S 32 33 34 35,Fe 54 56 57,Co 57 59 60,Ni 58 60 61,Cu 63 64 65,Zn 64 66 67 68,Ga 67 68 69 71,Ge 70 72 73 74 76,As 75,Se 74 75 76 77 78 80 82,Rb 85 87,Y 89 90,Zr 89 90,Mo 92 94 95 96 97 98 100,Tc 99 99m,Ru 96 98 99 100 101 102 104,Rh 103,Pd 102 104 105 106 108 110,Ag 107 109,Cd 110 111 112 113 114 116,In 111 113 115,Sn 112 114 115 116 117 118 119 120 122 124,Sb 121 123,Te 120 122 123 124 125 126 128 130,I 123 124 125 127 131,Xe 129 131,Cs 133 137,Lu 177,W 180 182 183 184 186,Re 185 186 187 188,Os 186 187 188 189 190 192,Ir 191 192 193,Pt 192 194 195 196 198,Au 197 198,Hg 196 198 199 200 201 202 204,Tl 203 205,Pb 204 206 207 208,Bi 209 213,At 211,Ra 223 226,Ac 225,Th 227 232,U 233 235 238,Pu 238 239 240";
+/** In formulas without carbon, the mass number can follow the number of these atoms or groups, as in H218O. Large numbers of other atoms are common in clusters. */
+export const COUNTED_BEFORE_MASS = "H D N O F P S Si B Cl Br I Se Li Na K Me Et Pr Bu Ph Ar Cy ) ]";
+const MASS_NUMBERS = new Map(ISOTOPES.split(",").map(item => [item.split(" ")[0]!, item.split(" ").slice(1)]));
+const RE_FIRST_MASS_NUMBER = /(?<![A-Za-z0-9)\]}]|[0-9][.,])(?<x>[1-9][0-9]{1,2}m?)(?=(?<element>[A-Z][a-z]?))/dgu;
+// A number in a chemical equation is a coefficient, as in 2 C6H6 + 15 O2.
+const RE_BEFORE_COEFFICIENT = /[+\u2192\u21cc] ?$/u;
+const RE_AFTER_COEFFICIENT = /^[A-Za-z0-9()[\]]* [+\u2192\u21cc]/u;
+// 1H can also be an integration or a locant, and 7Li can have a coefficient, so they are read only in the names of NMR methods, as in 13C{1H} NMR.
+const RE_NMR_MASS_NUMBER = /(?<![A-Za-z0-9.])(?<x>[123](?=H)|[67](?=Li))(?=[A-Z][a-z]?(?:\}|(?:[- ,/\u2010\u2013]|, | and )(?:NMR|[0-9]{2}[CNPF](?![A-Za-z0-9]))))/dgu;
+const RE_LATER_MASS_NUMBER = /(?<atom>[A-Z][a-z]?|[)\]])(?<digits>[1-9][0-9]{1,5})(?=(?<element>[A-Z][a-z]?))/gu;
+const RE_CARBON_BEFORE = /(?<![A-Za-z])C(?<c>[0-9]*)(?:[A-Z][a-z]?[0-9]*)*$/u;
 
 function find(text: string, regex: RegExp, kind: SimpleKind): Command[] {
   return [...text.matchAll(regex)].map(match => {
@@ -70,15 +81,32 @@ const findPrefixes: Analyzer = text => [
 const findTripleBonds: Analyzer = text =>
   [...text.matchAll(/#/g)].map(match => ({ kind: "replace", start: match.index, length: 1, text: "≡" }));
 
-/** The digits are one number of atoms if the carbon atoms allow so many, as in C80H132S2 and C700H1100N190O234S6. */
-const findSulfurMassNumbers: Analyzer = text => [...text.matchAll(RE_SULFUR_MASS_NUMBER)]
-  .filter(({ groups }) => Number(groups!["count"]! + groups!["x"]!) > (groups!["element"] === "H" ? 3 : 1) * Number(groups!["c"] || 1) + 3)
-  .map(match => ({ kind: "superscript", ...position(match) }));
-
-const position = (match: RegExpMatchArray) => {
-  const { start, length } = group(match, "x")!;
-  return { start, length };
+const findMassNumbers: Analyzer = text => {
+  const commands = [...find(text, RE_MASS_NUMBER, "superscript"), ...find(text, RE_NMR_MASS_NUMBER, "superscript")];
+  for (const match of text.matchAll(RE_FIRST_MASS_NUMBER)) {
+    const { start, length, text: mass } = group(match, "x")!;
+    if (MASS_NUMBERS.get(match.groups!["element"]!)?.includes(mass) && !RE_BEFORE_COEFFICIENT.test(text.slice(0, start)) && !RE_AFTER_COEFFICIENT.test(text.slice(start)))
+      commands.push({ kind: "superscript", start, length });
+  }
+  for (const match of text.matchAll(RE_LATER_MASS_NUMBER)) {
+    const atom = match.groups!["atom"]!;
+    const digits = match.groups!["digits"]!;
+    const mass = MASS_NUMBERS.get(match.groups!["element"]!)?.find(mass => digits.endsWith(mass) && digits.length <= mass.length + 3);
+    const end = match.index + match[0].length;
+    if (mass && atom !== "C" && !isNumberOfAtoms(atom, digits, digits.length > mass.length, text.slice(Math.max(0, match.index - 100), match.index + atom.length)))
+      commands.push({ kind: "superscript", start: end - mass.length, length: mass.length });
+  }
+  return commands;
 };
+
+/** The digits are one number of atoms if the carbon atoms allow so many, as in C80H132S2 and C700H1100N190O234S6. */
+function isNumberOfAtoms(atom: string, digits: string, hasCount: boolean, before: string): boolean {
+  const c = RE_CARBON_BEFORE.exec(before)?.groups!["c"];
+  // Without a count, as in C5H5N18O, the number has to be much too large. Hydrogen is left out, because boranes and hydrates have many atoms.
+  if (!hasCount)
+    return c === undefined || atom === "H" || Number(digits) <= 3 * Number(c || 1) + 3;
+  return c === undefined ? !COUNTED_BEFORE_MASS.split(" ").includes(atom) : Number(digits) <= (atom === "H" ? 3 : 1) * Number(c || 1) + 3;
+}
 
 const isRun = (letters: string) => [...letters].every((c, i) => i === 0 || c.charCodeAt(0) === letters.charCodeAt(i - 1) + 1);
 
@@ -105,8 +133,7 @@ export const analyzeSubDigits: Analyzer = text => find(text, RE_R_DIGIT, "change
 export const analyzeChemFormula: Analyzer = text => [
   ...findPrefixes(text),
   ...find(text, RE_SUBSCRIPT, "subscript"),
-  ...find(text, RE_MASS_NUMBER, "superscript"),
-  ...findSulfurMassNumbers(text),
+  ...findMassNumbers(text),
   ...find(text, RE_HAPTICITY, "superscript"),
   ...find(text, RE_FLUORINATED_ARYL, "superscript"),
   ...findTripleBonds(text),
@@ -114,8 +141,7 @@ export const analyzeChemFormula: Analyzer = text => [
 
 export const analyzeIonFormula: Analyzer = text => [
   ...find(text, RE_SUBSCRIPT, "subscript"),
-  ...find(text, RE_MASS_NUMBER, "superscript"),
-  ...findSulfurMassNumbers(text),
+  ...findMassNumbers(text),
   ...find(text, RE_HAPTICITY, "superscript"),
   ...find(text, RE_FLUORINATED_ARYL, "superscript"),
   ...findCharges(text),
@@ -167,8 +193,8 @@ export const analyzeOpticalRotation: Analyzer = text => {
 
 // A comma is a part of the name only before these. Otherwise it follows an author, as in J. Smith, J. Am. Chem. Soc.
 const AFTER_COMMA = String.raw`Int\.? Ed\b|Part |Sect\b|Ser\b|Sci\.? (?:Ser|Ed)\b|Gen\.? Subj\b|Div\b|Perkin |Dalton |Faraday |Chem\.? Commun\b|Trends |[A-Z] [0-9]|[A-E]:|Funct\b|Genet\b|Cryst\.? Eng\b|Sulfur\b|(?:and )?Silicon\b|Surfactants\b|Deterg|Nucleotides\b|Nanotubes\b|Carbon Nanostruct`;
-// A colon is a part of the name after an abbreviation or the letter of a section, as in J. Phys.: Condens. Matter. Initials and et al. are shorter.
-const COLON = String.raw`(?:(?<=[A-Za-z]{3}\.|(?:Sect\.?|Part|Ser\.?|,) [A-Z]): ?(?=[A-Z])|: (?=Proc\b|Struct\b))`;
+// A colon is a part of the name after an abbreviation or the letter of a section, as in J. Phys.: Condens. Matter and J. Photochem. Photobiol. B: Biol. Initials and et al. are shorter.
+const COLON = String.raw`(?:(?<=[A-Za-z]{3}\.|(?:Sect\.?|Part|Ser\.?|,) [A-Z]|[a-z]{3}\. [A-E]): ?(?=[A-Z])|: (?=Proc\b|Struct\b)|(?<=Tetrahedron): (?=Asymmetry\b))`;
 const AFTER_DASH = String.raw`Eur\.? J\b|A European |Asian J\b|An Asian |(?:Lung|Cell|Heart|Renal|Endocrinol|Gastrointest|Regul)\b`;
 const WORD = String.raw`${W}+(?:(?:\.?${HYPHEN}|'|\.(?=[A-Z]\.))${W}+)*\.?`;
 const PLACE = String.raw`\([A-Z][A-Za-z]*(?:,? [A-Z][A-Za-z]*)*\)`;
@@ -177,8 +203,8 @@ const YEAR = String.raw`(?<year>\d\d\d\d)`;
 const MONTH = "(January|February|March|April|May|June|July|August|September|October|November|December|Jan.|Feb.|Mar.|Apr.|May.|Jun.|Jul.|Aug.|Sept.|Oct.|Nov.|Dec.)";
 const VOLUME = String.raw`(?<volume>(ED${HYPHEN})?[A-Z]?\d+(${RANGE}\d+)?)`;
 const NO = String.raw`\d+`;
-// Also 133ra56, 18A301, and Unit 5.20.
-const PAGES = String.raw`(Unit \d+(\.\d+)*|[A-Za-z]{0,4}\d+([A-Za-z]{1,2}\d+)?(${RANGE}[A-Za-z]{0,4}\d+)?)`;
+// Also 133ra56, 18A301, 797S-811S, and Unit 5.20.
+const PAGES = String.raw`(Unit \d+(\.\d+)*|[A-Za-z]{0,4}\d+([A-Za-z]{1,2}\d+|[A-Z](?!\w))?(${RANGE}[A-Za-z]{0,4}\d+([A-Z](?!\w))?)?)`;
 
 /** Each style, with the kinds of formatting for its groups. */
 const JOURNAL_STYLES: { pattern: string; format: [string, SimpleKind][] }[] = [

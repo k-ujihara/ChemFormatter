@@ -75,8 +75,19 @@ namespace ChemFormatter
         static Regex ReFusion { get; } = new Regex(@"\[" + Fusion + "(?:[,:;]" + Fusion + @")*\](?! ?(?:[0-9]{2}(?:\.[0-9])? ?)?D)", RegexOptions.Compiled);
         // Mass numbers of bromine and chlorine. 1179 in C18H1179Br is 11 and 79, but 35 in C20H35Cl is a number of atoms.
         static Regex ReMassNumber { get; } = new Regex(@"(?:(?<![A-Za-z0-9)\]}])|(?<=[A-Za-z)\]}][1-9][0-9]{0,2}|Br|Cl))(?<mass>(?:79|81)(?=Br)|(?:35|37)(?=Cl))", RegexOptions.Compiled);
-        // Mass numbers of sulfur after a number of atoms, as in C9H7O2N132S2 with 1 and 32.
-        static Regex ReSulfurMassNumber { get; } = new Regex(@"(?<![A-Za-z])C(?<c>[0-9]*)(?:[A-Z][a-z]?[0-9]*)*?(?<element>(?!C(?![a-z]))[A-Z][a-z]?)(?<count>[1-9][0-9]?)(?<mass>3[24])(?=S(?![a-z]))", RegexOptions.Compiled);
+        // Mass numbers of other elements. 12C and 16O are left out, because 12CO2 and 16O2 have coefficients.
+        const string Isotopes = "B 10 11,C 11 13 14,N 14 15,O 17 18,F 18 19,Na 23,Al 27,Si 29 30,P 31 32 33,S 32 33 34 35,Fe 54 56 57,Co 57 59 60,Ni 58 60 61,Cu 63 64 65,Zn 64 66 67 68,Ga 67 68 69 71,Ge 70 72 73 74 76,As 75,Se 74 75 76 77 78 80 82,Rb 85 87,Y 89 90,Zr 89 90,Mo 92 94 95 96 97 98 100,Tc 99 99m,Ru 96 98 99 100 101 102 104,Rh 103,Pd 102 104 105 106 108 110,Ag 107 109,Cd 110 111 112 113 114 116,In 111 113 115,Sn 112 114 115 116 117 118 119 120 122 124,Sb 121 123,Te 120 122 123 124 125 126 128 130,I 123 124 125 127 131,Xe 129 131,Cs 133 137,Lu 177,W 180 182 183 184 186,Re 185 186 187 188,Os 186 187 188 189 190 192,Ir 191 192 193,Pt 192 194 195 196 198,Au 197 198,Hg 196 198 199 200 201 202 204,Tl 203 205,Pb 204 206 207 208,Bi 209 213,At 211,Ra 223 226,Ac 225,Th 227 232,U 233 235 238,Pu 238 239 240";
+        // In formulas without carbon, the mass number can follow the number of these atoms or groups, as in H218O. Large numbers of other atoms are common in clusters.
+        const string CountedBeforeMass = "H D N O F P S Si B Cl Br I Se Li Na K Me Et Pr Bu Ph Ar Cy ) ]";
+        static readonly Dictionary<string, string[]> MassNumbers = Isotopes.Split(',').Select(n => n.Split(' ')).ToDictionary(n => n[0], n => n.Skip(1).ToArray());
+        static Regex ReFirstMassNumber { get; } = new Regex(@"(?<![A-Za-z0-9)\]}]|[0-9][.,])(?<mass>[1-9][0-9]{1,2}m?)(?=(?<element>[A-Z][a-z]?))", RegexOptions.Compiled);
+        // A number in a chemical equation is a coefficient, as in 2 C6H6 + 15 O2.
+        static Regex ReBeforeCoefficient { get; } = new Regex(@"[+\u2192\u21cc] ?\z", RegexOptions.Compiled);
+        static Regex ReAfterCoefficient { get; } = new Regex(@"^[A-Za-z0-9()\[\]]* [+\u2192\u21cc]", RegexOptions.Compiled);
+        // 1H can also be an integration or a locant, and 7Li can have a coefficient, so they are read only in the names of NMR methods, as in 13C{1H} NMR.
+        static Regex ReNmrMassNumber { get; } = new Regex(@"(?<![A-Za-z0-9.])(?<mass>[123](?=H)|[67](?=Li))(?=[A-Z][a-z]?(?:\}|(?:[- ,/\u2010\u2013]|, | and )(?:NMR|[0-9]{2}[CNPF](?![A-Za-z0-9]))))", RegexOptions.Compiled);
+        static Regex ReLaterMassNumber { get; } = new Regex(@"(?<atom>[A-Z][a-z]?|[)\]])(?<digits>[1-9][0-9]{1,5})(?=(?<element>[A-Z][a-z]?))", RegexOptions.Compiled);
+        static Regex ReCarbonBefore { get; } = new Regex(@"(?<![A-Za-z])C(?<c>[0-9]*)(?:[A-Z][a-z]?[0-9]*)*\z", RegexOptions.Compiled);
 
         public static void AddChemFormulaPrefixCommands(List<PCommand> commands, string text)
         {
@@ -158,15 +169,44 @@ namespace ChemFormatter
                 var g = match.Groups["mass"];
                 commands.Add(new SuperscriptCommand(g.Index, g.Length));
             }
-            foreach (Match match in ReSulfurMassNumber.Matches(text))
+            foreach (Match match in ReNmrMassNumber.Matches(text))
             {
-                // The digits are one number of atoms if the carbon atoms allow so many, as in C80H132S2 and C700H1100N190O234S6.
                 var g = match.Groups["mass"];
-                var c = match.Groups["c"].Value;
-                var carbons = c.Length == 0 ? 1 : double.Parse(c, CultureInfo.InvariantCulture);
-                if (int.Parse(match.Groups["count"].Value + g.Value, CultureInfo.InvariantCulture) > (match.Groups["element"].Value == "H" ? 3 : 1) * carbons + 3)
+                commands.Add(new SuperscriptCommand(g.Index, g.Length));
+            }
+            foreach (Match match in ReFirstMassNumber.Matches(text))
+            {
+                var g = match.Groups["mass"];
+                if (MassNumbers.TryGetValue(match.Groups["element"].Value, out var masses) && masses.Contains(g.Value)
+                 && !ReBeforeCoefficient.IsMatch(text.Substring(0, g.Index)) && !ReAfterCoefficient.IsMatch(text.Substring(g.Index)))
                     commands.Add(new SuperscriptCommand(g.Index, g.Length));
             }
+            foreach (Match match in ReLaterMassNumber.Matches(text))
+            {
+                var atom = match.Groups["atom"].Value;
+                var digits = match.Groups["digits"].Value;
+                if (atom == "C" || !MassNumbers.TryGetValue(match.Groups["element"].Value, out var masses))
+                    continue;
+                var mass = masses.FirstOrDefault(n => digits.EndsWith(n, System.StringComparison.Ordinal) && digits.Length <= n.Length + 3);
+                if (mass == null)
+                    continue;
+                var start = System.Math.Max(0, match.Index - 100);
+                if (!IsNumberOfAtoms(atom, digits, digits.Length > mass.Length, text.Substring(start, match.Index + atom.Length - start)))
+                    commands.Add(new SuperscriptCommand(match.Index + match.Length - mass.Length, mass.Length));
+            }
+        }
+
+        /// <summary>The digits are one number of atoms if the carbon atoms allow so many, as in C80H132S2 and C700H1100N190O234S6.</summary>
+        static bool IsNumberOfAtoms(string atom, string digits, bool hasCount, string before)
+        {
+            var match = ReCarbonBefore.Match(before);
+            var c = match.Groups["c"].Value;
+            var carbons = c.Length == 0 ? 1 : double.Parse(c, CultureInfo.InvariantCulture);
+            var number = int.Parse(digits, CultureInfo.InvariantCulture);
+            // Without a count, as in C5H5N18O, the number has to be much too large. Hydrogen is left out, because boranes and hydrates have many atoms.
+            if (!hasCount)
+                return !match.Success || atom == "H" || number <= 3 * carbons + 3;
+            return !match.Success ? !CountedBeforeMass.Split(' ').Contains(atom) : number <= (atom == "H" ? 3 : 1) * carbons + 3;
         }
 
         /// <summary>Finds hydrocarbon ions such as C20H22+ that have no more hydrogen atoms than possible. The sign is not a part of the match.</summary>

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Analyzer, Command, Script } from "../src/core/commands.ts";
+import { COUNTED_BEFORE_MASS, ISOTOPES } from "../src/core/analyzers.ts";
 import { FEATURES, featuresWithSurrogatePairs } from "../src/core/features.ts";
 import type { FeatureName } from "../src/core/features.ts";
 import { NMR_FORMATS, convertNmr, parseTableLine, parseTextItem, splitItems } from "../src/core/nmr.ts";
@@ -255,6 +256,12 @@ test("the VSTO add-ins have the same lists for ions", () => {
     const nameInCSharp = name.toLowerCase().replace(/(?:^|_)(.)/g, (_, c: string) => c.toUpperCase());
     assert.equal(new RegExp(`const string ${nameInCSharp} = "([^"]*)"`).exec(code)?.[1], list, name);
   }
+});
+
+test("the VSTO add-ins have the same lists for mass numbers", () => {
+  const code = readFileSync(new URL("../../ChemFormatter.Lib/CommandFactory.cs", import.meta.url), "utf8");
+  assert.equal(/const string Isotopes = "([^"]*)"/.exec(code)?.[1], ISOTOPES);
+  assert.equal(/const string CountedBeforeMass = "([^"]*)"/.exec(code)?.[1], COUNTED_BEFORE_MASS);
 });
 
 test("things that are not formatted", () => {

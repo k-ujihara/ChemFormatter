@@ -32,7 +32,7 @@ namespace ChemFormatter
     {
         public static NMRFormat DefaultFormat = NMRFormat.IPJC;
         
-        const string RepShift = @"(?<shift>(?:\+|" + Utility.Minus + @")?\d+(?:\.\d*)?(?: ?" + Utility.Range + @" ?(?:\+|" + Utility.Minus + @")?\d+(?:\.\d*)?)?)";
+        const string RepShift = @"(?<shift>(?:\+|" + Utility.Minus + @")?\d+(?:\.\d*)?(?:(?: ?" + Utility.Range + @" ?| to )(?:\+|" + Utility.Minus + @")?\d+(?:\.\d*)?)?)";
         const string Rep3H = @"(?<integration>\d+(?:\.\d+)? ?(?!Hz)[A-Z][a-z]?)";
         const string RepPattern = @"(?<pattern>(?:(?:br\.?|app\.?),? |br?\.?)?(?:m|s|h|oct|[dtqp]{1,5}|qn|quint?|quintet|sext|sextet|sept?|septet|hept|heptet)\.?|br\.?)";
         const string RepJvalue = @"(?<JValue>\d+(?:\.\d+)?)(?:\s*Hz)?";
@@ -52,6 +52,10 @@ namespace ChemFormatter
         const string RepNotRead = "(?!.*(?:" + Label + @" ?[=<]|\d ?Hz))(?!(?:.*[,;])? ?\d+(?:\.\d+)?(?: ?H)?(?:[,;]|\)?$))";
         const string RepShortComment = "(?<comment>" + RepNotRead + @"\S*)";
         const string RepComment = "(?<comment>" + RepNotRead + @"(?:[^()\r\n]|\((?:[^()\r\n]|\([^()\r\n]*\))*\))*)";
+        // A comment before the coupling constants, as in 6.97 (d, 1H, H-7, J7,6 = 3.6 Hz).
+        const string OtherData = Label + @" ?[=<]|\d ?Hz";
+        const string NumberInList = @"\d+(?:\.\d+)?(?: ?H)?[,;]";
+        const string RepCommentBeforeJ = "(?<comment>(?! ?" + NumberInList + ")(?:(?!" + OtherData + "|[,;] ?" + NumberInList + @")(?:[^()\r\n]|\((?:(?!" + OtherData + @")[^()\r\n]|\([^()\r\n]*\))*\)))+?)";
 
         /// <summary>
         /// Regular expression for '1.23\td\t7.3\t1H\tC<i>H</i><sub>3</sub>.'
@@ -93,8 +97,18 @@ namespace ChemFormatter
         /// </summary>
         public static Regex ReRsSPC = new Regex("^" + RepShift + @" \(" + RepPattern + "[,;] ?" + RepComment + @"\)$", RegexOptions.Compiled);
 
+        /// <summary>
+        /// Regular expression for '1.23 (1H, d, CH, <i>J</i> = 7.3 Hz).'
+        /// </summary>
+        public static Regex ReRsSIPCJ = new Regex("^" + RepShift + @" \((?:" + Rep3H + ", ?)?" + RepPattern + "[,;] ?" + RepCommentBeforeJ + "[,;] ?" + RepTextJvalues + @"\)$", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Regular expression for '1.23 (d, 1H, CH, <i>J</i> = 7.3 Hz).'
+        /// </summary>
+        public static Regex ReRsSPICJ = new Regex("^" + RepShift + @" \(" + RepPattern + ", ?" + Rep3H + "[,;] ?" + RepCommentBeforeJ + "[,;] ?" + RepTextJvalues + @"\)$", RegexOptions.Compiled);
+
         /// <summary>In the order to try.</summary>
-        static readonly Regex[] TextRegexes = { ReRsSIPJC, ReRsSPJIC, ReRsSPIJC, ReRsSC, ReRsSPJC, ReRsSPC };
+        static readonly Regex[] TextRegexes = { ReRsSIPJC, ReRsSPJIC, ReRsSPIJC, ReRsSC, ReRsSPJC, ReRsSPC, ReRsSIPCJ, ReRsSPICJ };
 
         public NMRSpectrumQuery()
         {

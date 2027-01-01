@@ -45,7 +45,7 @@ export interface NmrConversion {
   segments: Segment[];
 }
 
-const SHIFT = String.raw`(?<shift>(?:\+|${MINUS})?\d+(?:\.\d*)?(?: ?${RANGE} ?(?:\+|${MINUS})?\d+(?:\.\d*)?)?)`;
+const SHIFT = String.raw`(?<shift>(?:\+|${MINUS})?\d+(?:\.\d*)?(?:(?: ?${RANGE} ?| to )(?:\+|${MINUS})?\d+(?:\.\d*)?)?)`;
 const INTEGRATION = String.raw`(?<integration>\d+(?:\.\d+)? ?(?!Hz)[A-Z][a-z]?)`;
 const PATTERN = String.raw`(?<pattern>(?:(?:br\.?|app\.?),? |br?\.?)?(?:m|s|h|oct|[dtqp]{1,5}|qn|quint?|quintet|sext|sextet|sept?|septet|hept|heptet)\.?|br\.?)`;
 const J = String.raw`\d+(?:\.\d+)?(?:\s*Hz)?`;
@@ -64,6 +64,10 @@ const TABLE_COMMENT = String.raw`(?<comment>[^\t\r\n]*)`;
 const NOT_READ = String.raw`(?!.*(?:${LABEL} ?[=<]|\d ?Hz))(?!(?:.*[,;])? ?\d+(?:\.\d+)?(?: ?H)?(?:[,;]|\)?$))`;
 const SHORT_COMMENT = String.raw`(?<comment>${NOT_READ}\S*)`;
 const COMMENT = String.raw`(?<comment>${NOT_READ}(?:[^()\r\n]|\((?:[^()\r\n]|\([^()\r\n]*\))*\))*)`;
+// A comment before the coupling constants, as in 6.97 (d, 1H, H-7, J7,6 = 3.6 Hz).
+const OTHER_DATA = String.raw`${LABEL} ?[=<]|\d ?Hz`;
+const NUMBER_IN_LIST = String.raw`\d+(?:\.\d+)?(?: ?H)?[,;]`;
+const COMMENT_BEFORE_J = String.raw`(?<comment>(?! ?${NUMBER_IN_LIST})(?:(?!${OTHER_DATA}|[,;] ?${NUMBER_IN_LIST})(?:[^()\r\n]|\((?:(?!${OTHER_DATA})[^()\r\n]|\([^()\r\n]*\))*\)))+?)`;
 
 const re = (pattern: string) => new RegExp(`^${pattern}$`, "du");
 const RE_TAB_INTEGRATION_FIRST = re(String.raw`${SHIFT}(?:\t(?:${INTEGRATION})?)?(?:\t(?:${PATTERN})?)?(?:\t(?:${COUPLINGS}|${LABELED})?)?(?:\t${TABLE_COMMENT})?`);
@@ -80,6 +84,9 @@ const RE_TEXT = [
   // 14.6 (d, J = 7.3 Hz) and 14.6 (d, CH)
   re(String.raw`${SHIFT} \(${PATTERN}, ?${TEXT_COUPLINGS}(?:[,;] ?${COMMENT})?\)`),
   re(String.raw`${SHIFT} \(${PATTERN}[,;] ?${COMMENT}\)`),
+  // 1.23 (d, 1H, CH, J = 7.3 Hz) and 1.23 (1H, d, CH, J = 7.3 Hz)
+  re(String.raw`${SHIFT} \((?:${INTEGRATION}, ?)?${PATTERN}[,;] ?${COMMENT_BEFORE_J}[,;] ?${TEXT_COUPLINGS}\)`),
+  re(String.raw`${SHIFT} \(${PATTERN}, ?${INTEGRATION}[,;] ?${COMMENT_BEFORE_J}[,;] ?${TEXT_COUPLINGS}\)`),
 ];
 
 function toPeak(match: RegExpExecArray, offset: number): Peak {

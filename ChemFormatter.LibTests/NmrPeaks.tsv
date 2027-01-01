@@ -39,7 +39,16 @@
 10.52 (br. s., 1H)	10.52	1H	br. s.		
 9.97 (br.s., 1H)	9.97	1H	br.s.		
 9.46 (d., J = 6.2 Hz, 1H)	9.46	1H	d.	6.2	
-6.97 (s, 1H, H-7, J7,6 = 3.6)	not read
+1.83 to 1.90 (m, 2H)	1.83 to 1.90	2H	m		
+1.83 to 1.90\u00092H\u0009m\u0009\u0009	1.83 to 1.90	2H	m		
+6.97 (s, 1H, H-7, J7,6 = 3.6)	6.97	1H	s	J7,6 = 3.6	H-7
+5.01 (1H, ddd, H-2 and H-3, J = 10.0, 10.0, 4.8 Hz)	5.01	1H	ddd	10.0, 10.0, 4.8	H-2 and H-3
+1.20 (d, 6H, CH(CH3)2, J = 6.9 Hz)	1.20	6H	d	6.9	CH(CH3)2
+162.3 (d, C-F, J = 245.1 Hz)	162.3		d	245.1	C-F
+3.88 (d, 2H, 2H, H-5, J = 7.0 Hz)	not read
+3.88 (d, 2H, H-5, J = 7.0 Hz, H-6, J = 2.0 Hz)	not read
+3.88 (d, H-5, 2H, J = 7.0 Hz)	not read
+3.88 (d, 2H, H-5 (J = 7.0 Hz), J = 2.0 Hz)	not read
 6.97\u00091H\u0009d\u0009J7,6 = 3.6 Hz\u0009H-7	6.97	1H	d	J7,6 = 3.6 Hz	H-7
 2.38 (m, 2.2 Hz, 2H)	not read
 3.88 (m, 2H, 2H, H-5)	not read
