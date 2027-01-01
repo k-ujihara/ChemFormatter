@@ -198,6 +198,8 @@ If there is no such digit, only the sign becomes a superscript. After a closing 
 
 ### Step 3: Is the digit a charge or a number of atoms?
 
+In principle, an ion that consists of several atoms or ligands is enclosed in square brackets, as in [Fe(CN)<sub>4</sub>(bpy)]<sup>2-</sup> and [RuCl<sub>4</sub>(dmso)<sub>2</sub>]<sup>-</sup>. Then this step is not needed: a digit after the closing bracket is always a charge, and one before it is a number. The rules below are for ions without square brackets, such as NO3- and Fe(CN)4(bpy)2-. They guess what is meant, so square brackets are recommended for complexes.
+
 The digit is a charge in Fe3+, but a number of atoms in NO3-. First, a hydrocarbon with two digits after H, such as C20H22+, is decided: both digits are numbers of atoms if there are no more than 2 × C + 3 hydrogen atoms. C12H82+ has too many, so the charge is 2+.
 
 Then the formula before the sign is read, which includes letters, digits, and round brackets. Hapticity (`η5-`) and positions (`-3,5-`) are left out, and Cp* is read as Cp. If the whole text is not a formula of known elements, groups, and ligands, only its end is read, starting at a later capital letter. If nothing can be read, as in the abbreviation EDTA4-, the digit is a charge.
