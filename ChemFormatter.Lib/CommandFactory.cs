@@ -32,6 +32,9 @@ namespace ChemFormatter
         static Regex ReRDigit = new Regex(@"[A-Za-z](?<subdigit>\d+(" + Utility.Range + @"\d+)?)", RegexOptions.Compiled);
         // After CnHm, a number after a hyphen is a position, not the end of a range, as in C6H3-3,5-(CF3)2.
         static Regex ReSubscript { get; } = new Regex(@"(?:[\)\}\]A-Za-z]|" + DecoratedCp + @")(?<subdigit>\d+((?<!C\d*H\d+)" + Utility.Range + @"\d+)?)", RegexOptions.Compiled);
+        // Names of ligands in which the numbers are not numbers of atoms, such as N4Py with four N atoms and ED3A with three acetate groups. H3ED3A has three H atoms, and PY5Me2 two Me groups.
+        const string NamesWithNumbers = "N4Py N3Py N3PyQ N3PyI N3PyBzim N2Py2Qn N2Py2B N2Py2I N2Py2Bzim N2Py2Pz 2PyN2Q PY5 ED3A";
+        static Regex ReNameWithNumbers { get; } = new Regex(@"(?<![A-Za-z0-9)\]}])(?:H[2-9]?)?(?<name>" + NamesWithNumbers.Replace(' ', '|') + @")(?=Me2(?![A-Za-z])|(?![A-Za-z]|[0-9](?!\+|" + Utility.Minus + ")))", RegexOptions.Compiled);
         // Cp* and Cp'.
         internal const string DecoratedCp = @"Cp[*'\u2032\u2033]+";
         // Ar with F as a superscript is a fluorinated aryl group, as in BArF4 and B(ArF)4. In BArF24, 24 is the number of fluorine atoms. ArF alone is argon fluoride.
@@ -49,7 +52,7 @@ namespace ChemFormatter
         const string NotAfterPrefix = @"(?<!(?<![A-Za-z])(?:[Cc]is|[Tt]rans|[Ff]ac|[Mm]er|[Rr]ac|[Mm]eso|[Ss]yn|[Aa]nti|[Cc]loso|[Nn]ido|[Aa]rachno)(?=" + Utility.Minus + @"[A-Z\[(]))(?<![\u03b7\u03ba\u03bc\u00b5][0-9]{0,2}(?=" + Utility.Minus + "))";
         // The hyphens around positions, as in C6H3-3,5-(CF3)2 and 1,2-Me2, are not charges.
         const string NotAroundPosition = @"(?<!C[0-9]*H[0-9]+(?=" + Utility.Minus + @"[0-9]))(?<!(?:,|H[0-9]+" + Utility.Minus + @")[0-9]{1,2}(?=" + Utility.Minus + @"[A-Z(]))";
-        static Regex ReIon { get; } = new Regex("(?:" + MolecularIon + "|" + DecoratedCp + @"|[\)\}\]A-Za-z0-9])" + NotAfterPrefix + "(?<superscript>(?!" + Charge + SignInBrackets + ")" + Charge + NotAroundPosition + @"(?:\+|" + Utility.Minus + "))", RegexOptions.Compiled);
+        static Regex ReIon { get; } = new Regex("(?:" + MolecularIon + "|" + DecoratedCp + @"|[\)\}\]A-Za-z0-9])" + NotAfterPrefix + "(?<superscript>(?!" + Charge + SignInBrackets + ")" + Charge + NotAroundPosition + "(?!" + SingleChargeIons.HyphenInLigand + @")(?:\+|" + Utility.Minus + "))", RegexOptions.Compiled);
         // The two digits in C20H22+ are a number of atoms, but in C12H82+ they are C12H8 and 2+, because 82 atoms are too many.
         static Regex ReHydrocarbonIon { get; } = new Regex(@"(?<![A-Za-z0-9)\]}])C(?<c>[0-9]*)H(?<h>[2-9][23])(?=\+|" + Utility.Minus + ")", RegexOptions.Compiled);
         static Regex ReTripleBond { get; } = new Regex(@"\#", RegexOptions.Compiled);
@@ -137,9 +140,12 @@ namespace ChemFormatter
 
         public static void AddSubscriptCommands(List<PCommand> commands, string text)
         {
+            var names = ReNameWithNumbers.Matches(text).Cast<Match>().Select(m => m.Groups["name"]).ToArray();
             foreach (Match match in ReSubscript.Matches(text))
             {
                 var g = match.Groups["subdigit"];
+                if (names.Any(n => n.Index <= g.Index && g.Index < n.Index + n.Length))
+                    continue;
                 commands.Add(new SubscriptCommand(g.Index, g.Length));
             }
         }

@@ -57,9 +57,9 @@ namespace ChemFormatter
         // Electrons for the 18-electron rule, with neutral ligands.
         const string ValenceElectrons = "Ti:4 V:5 Cr:6 Mn:7 Fe:8 Co:9 Ni:10 Cu:11 Zn:12 Zr:4 Nb:5 Mo:6 Tc:7 Ru:8 Rh:9 Pd:10 Ag:11 Cd:12 Hf:4 Ta:5 W:6 Re:7 Os:8 Ir:9 Pt:10 Au:11 Hg:12";
         const string SoftLigands = "(CO):2 (CS):2 (PH3):2 (PF3):2 (PMe3):2 (PEt3):2 (PBu3):2 (PtBu3):2 (PiPr3):2 (PCy3):2 (PPh3):2 (PMe2Ph):2 (PMePh2):2 (P(OMe)3):2 (P(OEt)3):2 (P(OPh)3):2 (AsPh3):2 (C2H4):2 (CNMe):2 (MeNC):2 (CNtBu):2 (tBuNC):2 (CNPh):2 (IMes):2 (IPr):2 (dppm):4 (dppe):4 (dppp):4 (dppb):4 (dppf):4 (dmpe):4 (depe):4 (dcpe):4 (cod):4 (COD):4 (nbd):4 (C6H6):6 (C6Me6):6 (triphos):6 (CO2):2 (PR3):2 (PTol3):2 (C3H6):2 (C8H14):2 (coe):2 (C4H6):4 (C8H12):4 (dmpm):4 (C6H5Me):6 (C6H5CH3):6 (C6H3Me3):6 (C10H14):6 (cymene):6 (np3):8";
-        const string HardLigands = "(NH3):2 (H2O):2 (OH2):2 (py):2 (MeCN):2 (NCMe):2 (CH3CN):2 (NCCH3):2 (PhCN):2 (thf):2 (THF):2 (dmso):2 (DMSO):2 (dmf):2 (DMF):2 (Et2O):2 (MeOH):2 (NMe3):2 (NEt3):2 (en):4 (pn):4 (bpy):4 (bipy):4 (phen):4 (dmbpy):4 (tmeda):4 (TMEDA):4 (dme):4 (dien):6 (terpy):6 (tpy):6 (tacn):6 (trien):8 (tren):8 (cyclam):8 (cyclen):8 (pz):2 (pyz):2 (C5H5N):2 (NC5H5):2 (trpy):6 (TACN):6 (Me3tacn):6 (Me3TACN):6 (TMC):8";
+        const string HardLigands = "(NH3):2 (H2O):2 (OH2):2 (py):2 (MeCN):2 (NCMe):2 (CH3CN):2 (NCCH3):2 (PhCN):2 (thf):2 (THF):2 (dmso):2 (DMSO):2 (dmf):2 (DMF):2 (Et2O):2 (MeOH):2 (NMe3):2 (NEt3):2 (en):4 (pn):4 (bpy):4 (bipy):4 (phen):4 (dmbpy):4 (tmeda):4 (TMEDA):4 (dme):4 (dien):6 (terpy):6 (tpy):6 (tacn):6 (trien):8 (tren):8 (cyclam):8 (cyclen):8 (pz):2 (pyz):2 (C5H5N):2 (NC5H5):2 (trpy):6 (TACN):6 (Me3tacn):6 (Me3TACN):6 (TMC):8 (tepa):10 (tetren):10 (Me7-tetren):10 (TPMA):8 (tpma):8 (TPA):8 (tpa):8 (TMPA):8 (6-Me3-TPA):8 (BPQA):8 (BPMEN):8 (mep):8 (N4Py):10 (N4PyMe2):10 (N4Py-OMe2):10 (N4Py-Cl2):10 (N4Py-NO2):10 (N4Py-NMe2):10 (N3Py-Qn):10 (N3PyQ):10 (N3PyI):10 (N3PyBzim):10 (N2Py2Qn):10 (N2Py2B):10 (N2Py2I):10 (N2Py2Bzim):10 (N2Py2Pz):10 (2PyN2Q):10 (Bn-TPEN):10 (Me-TPEN):10 (Me-TPPN):10 (TPEN):12 (MePy2TACN):10 (PY5):10 (PY5Me2):10 (PaPy3H):10 (PaPy2QH):10 (H-dpaq):10";
         // Each of these raises the oxidation state by one.
-        const string AnionicLigands = "(CN):1 (NC):1 (NCS):1 (SCN):1 (NCO):1 (OCN):1 (N3):1 (OH):1 (NO2):1 (ONO):1 (NO3):1 (OAc):1 (OTf):1 (CH3):1 (C6H5):1 (NO):3 (acac):3 (hfac):3 (ppy):3 (pic):3 (C3H5):3 (allyl):3 (C2H5):1 (CH2Ph):1 Cl:1 Br:1 Me:1 Et:1 Pr:1 Bu:1 Ph:1 Ar:1 Bn:1 Cy:1 Tol:1 Mes:1 (Ph):1 (Ar):1 F:1 I:1 H:1 R:1 (CH3COO):1 (CH3CO2):1 (O2CMe):1 (CF3SO3):1 (ONO2):1 (gly):3 (dmgH):3 (Hdmg):3 (dbm):3 (tfac):3 (Tp):5 Tp:5 (C7H7):7";
+        const string AnionicLigands = "(CN):1 (NC):1 (NCS):1 (SCN):1 (NCO):1 (OCN):1 (N3):1 (OH):1 (NO2):1 (ONO):1 (NO3):1 (OAc):1 (OTf):1 (CH3):1 (C6H5):1 (NO):3 (acac):3 (hfac):3 (ppy):3 (pic):3 (C3H5):3 (allyl):3 (C2H5):1 (CH2Ph):1 Cl:1 Br:1 Me:1 Et:1 Pr:1 Bu:1 Ph:1 Ar:1 Bn:1 Cy:1 Tol:1 Mes:1 (Ph):1 (Ar):1 F:1 I:1 H:1 R:1 (CH3COO):1 (CH3CO2):1 (O2CMe):1 (CF3SO3):1 (ONO2):1 (gly):3 (dmgH):3 (Hdmg):3 (dbm):3 (tfac):3 (Tp):5 Tp:5 (C7H7):7 (PaPy3):9 (PaPy2Q):9 (dpaq):9";
         // Each of these raises the oxidation state by two.
         const string DianionicLigands = "(O):2 (S):2 (SO3):2 (SO4):2 (CO3):2 (ox):2 (C2O4):2 (mnt):2 (bdt):2 (cat):2 (ida):4 (IDA):4 (salen):6 (por):6 (TPP):6 (tpp):6 (OEP):6 (oep):6 (Pc):6 (pc):6";
         // Ligands that take one place, although they give as many electrons as those with two.
@@ -102,9 +102,17 @@ namespace ChemFormatter
         static readonly Regex RePositions = new Regex(@"(?<=C[0-9]*H[0-9]+)[\-\u2010][0-9][0-9,]*[\-\u2010](?=[A-Z(])", RegexOptions.Compiled);
         static readonly Regex ReDecoratedCp = new Regex(CommandFactory.DecoratedCp, RegexOptions.Compiled);
 
+        // The hyphens in the names of ligands in the lists, such as Me7-tetren and N3Py-Qn. They are not charges.
+        internal static readonly string HyphenInLigand = string.Join("|", HardLigands.Split(' ').Select(item => item.Substring(1, item.IndexOf(')') < 0 ? 0 : item.IndexOf(')') - 1))
+            .SelectMany(name => Enumerable.Range(0, name.Length).Where(i => name[i] == '-').Select(i => new[] { name.Substring(0, i), name.Substring(i + 1) }.Select(part => part.Replace("-", @"[\-\u2010]")).ToArray()))
+            .Select(parts => @"(?<=(?<![A-Za-z0-9)\]}])" + parts[0] + @")[\-\u2010](?=" + parts[1] + "(?![A-Za-z]))"));
+        static readonly Regex ReHyphenInLigand = new Regex(HyphenInLigand, RegexOptions.Compiled);
+        // N3PyQ' has the same places as N3PyQ.
+        static readonly Regex RePrimeInLigand = new Regex(@"(?<=\((?:N3Py|2PyN2)Q)['\u2019\u2032](?=\))", RegexOptions.Compiled);
+
         static string LigandPattern => "(?:(?<ligand>" + Cyclopentadienyl + "|" + Alternatives(Soft) + "|" + Alternatives(Hard) + "|" + Alternatives(Anionic) + "|" + Alternatives(Dianionic) + ")(?<n>[2-9]?))";
         static string Alternatives(Dictionary<string, int> electrons) => string.Join("|", electrons.Keys.Select(Regex.Escape));
-        static Dictionary<string, int> ElectronsOf(string list) => list.Split(' ').Select(s => s.Split(':')).ToDictionary(s => s[0], s => int.Parse(s[1], CultureInfo.InvariantCulture));
+        static Dictionary<string, int> ElectronsOf(string list) => list.Replace("-", "").Split(' ').Select(s => s.Split(':')).ToDictionary(s => s[0], s => int.Parse(s[1], CultureInfo.InvariantCulture));
         // Halogens, H, (OH), alkyl and aryl groups, and cyclopentadienyl groups, which all raise the oxidation state by one. Ar is an aryl group here, but argon if it is alone, as in Ar2+.
         const string Monovalent = "(?:" + Cyclopentadienyl + @"|F|Cl|Br|I|H|[nist]?(?:Pr|Bu)|Me|Et|Ph|Ar|Bn|Cy|Tol|Mes|R|\((?:OH|CH3|C2H5|C3H7|C4H9|C6H5|[nist]?(?:Pr|Bu)|Me|Et|Ph|Ar|Bn|Cy|Tol|Mes|R)\))";
         static readonly Regex ReMetalWithMonovalent = new Regex("^(?:" + Monovalent + "[2-9]?)*(?:Pr|" + Metals.Replace(' ', '|') + ")(?:" + Monovalent + "[2-9]?)*" + Monovalent + @"[23]\z", RegexOptions.Compiled);
@@ -324,7 +332,7 @@ namespace ChemFormatter
         public static bool EndsWithAtoms(string text, bool isAnion)
         {
             text = ReDecoratedCp.Replace(RePositions.Replace(ReHapticity.Replace(text.Substring(System.Math.Max(0, text.Length - 100)), ""), ""), "Cp");
-            var run = ReRun.Match(text).Value;
+            var run = ReRun.Match(RePrimeInLigand.Replace(ReHyphenInLigand.Replace(text, ""), "")).Value;
             var barf = ReBarf.Match(run);
             if (isAnion && barf.Success && int.Parse(barf.Groups["n"].Value, CultureInfo.InvariantCulture) % 4 == 0)
                 return true;

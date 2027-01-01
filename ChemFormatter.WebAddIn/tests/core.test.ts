@@ -265,7 +265,7 @@ test("the VSTO add-ins have the same lists for mass numbers", () => {
 });
 
 test("the ligands in docs/FORMATTING_RULES.md are those of the rules", () => {
-  const lists = [ION_LISTS.SOFT_LIGANDS, ION_LISTS.HARD_LIGANDS, ION_LISTS.ANIONIC_LIGANDS, ION_LISTS.DIANIONIC_LIGANDS].map(list => list.replace(/:\d/g, ""));
+  const lists = [ION_LISTS.SOFT_LIGANDS, ION_LISTS.HARD_LIGANDS, ION_LISTS.ANIONIC_LIGANDS, ION_LISTS.DIANIONIC_LIGANDS].map(list => list.replace(/:\d+/g, ""));
   for (const file of ["FORMATTING_RULES.md", "FORMATTING_RULES.ja.md"]) {
     const lines = readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8").split(/\r?\n/);
     const start = lines.indexOf("<!-- ligands -->") + 3;

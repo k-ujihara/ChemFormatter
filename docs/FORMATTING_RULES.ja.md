@@ -56,7 +56,7 @@ R1-3 ⇒ R<sub>1-3</sub> ⇒ R<sup>1-3</sup> ⇒ R1-3
 
 | 部分 | 条件 | 書式 |
 |---|---|---|
-| 数字 | 文字、閉じかっこ `)` `]` `}`、Cp* や Cp' のすぐ後ろ | 下付き |
+| 数字 | 文字、閉じかっこ `)` `]` `}`、Cp* や Cp' のすぐ後ろ。ただし配位子の名前 N4Py、N3Py、N3PyQ、N3PyI、N3PyBzim、N2Py2Qn、N2Py2B、N2Py2I、N2Py2Bzim、N2Py2Pz、2PyN2Q、PY5、ED3A の中は除く。N4PyMe2 と PY5Me2 の最後の 2 は下付き | 下付き |
 | 1-6 のような範囲 | 数字と同じ場所。ただし C*n*H*m* の後では最初の数字だけ。C6H4-4-Me のように、次の数字は位置番号のため | 下付き |
 | Br の前の 79 と 81、Cl の前の 35 と 37 | 式の先頭、Br か Cl のすぐ後ろ、1 桁から 3 桁の原子の数の後ろ。C20H35Cl の 35 は、質量数とすると H の数が残らないので、原子の数 | 上付き |
 | C の前の 13、Se の前の 78 など、ほかの元素の質量数 | 式の先頭。ただし反応式の中では、15O2 のような係数なので除く。先頭以外では、C9H7O2N132S2 や C10H1278Se のように、数字全体を 1 つの原子の数とすると多すぎる場合だけ。C80H132S2 の 132 は原子の数。上限は C の数 + 3 で、H は C の数の 3 倍 + 3。C がなければ上限は 99 で、[C がない式の質量数](#c-がない式の質量数)に挙げた記号の後ろに限る。C9H11NO34S のように別の元素のすぐ後ろに質量数が来る場合は、上限を C の数の 3 倍 + 3 とし、H の後ろは除く。同位体は[質量数の一覧](#質量数の一覧)にある | 上付き |
@@ -302,11 +302,13 @@ PO3F2- のリンは、PO<sub>3</sub>F<sub>2</sub><sup>-</sup> なら +7 価で�
 | 種類 | 配位子 |
 |---|---|
 | CO、ホスフィン、アルケンなどの中性の配位子 | `(CO)` `(CS)` `(PH3)` `(PF3)` `(PMe3)` `(PEt3)` `(PBu3)` `(PtBu3)` `(PiPr3)` `(PCy3)` `(PPh3)` `(PMe2Ph)` `(PMePh2)` `(P(OMe)3)` `(P(OEt)3)` `(P(OPh)3)` `(AsPh3)` `(C2H4)` `(CNMe)` `(MeNC)` `(CNtBu)` `(tBuNC)` `(CNPh)` `(IMes)` `(IPr)` `(dppm)` `(dppe)` `(dppp)` `(dppb)` `(dppf)` `(dmpe)` `(depe)` `(dcpe)` `(cod)` `(COD)` `(nbd)` `(C6H6)` `(C6Me6)` `(triphos)` `(CO2)` `(PR3)` `(PTol3)` `(C3H6)` `(C8H14)` `(coe)` `(C4H6)` `(C8H12)` `(dmpm)` `(C6H5Me)` `(C6H5CH3)` `(C6H3Me3)` `(C10H14)` `(cymene)` `(np3)` |
-| ほかの中性の配位子 | `(NH3)` `(H2O)` `(OH2)` `(py)` `(MeCN)` `(NCMe)` `(CH3CN)` `(NCCH3)` `(PhCN)` `(thf)` `(THF)` `(dmso)` `(DMSO)` `(dmf)` `(DMF)` `(Et2O)` `(MeOH)` `(NMe3)` `(NEt3)` `(en)` `(pn)` `(bpy)` `(bipy)` `(phen)` `(dmbpy)` `(tmeda)` `(TMEDA)` `(dme)` `(dien)` `(terpy)` `(tpy)` `(tacn)` `(trien)` `(tren)` `(cyclam)` `(cyclen)` `(pz)` `(pyz)` `(C5H5N)` `(NC5H5)` `(trpy)` `(TACN)` `(Me3tacn)` `(Me3TACN)` `(TMC)` |
-| 1 価の陰イオン。NO と C7H7 もここに数える | `(CN)` `(NC)` `(NCS)` `(SCN)` `(NCO)` `(OCN)` `(N3)` `(OH)` `(NO2)` `(ONO)` `(NO3)` `(OAc)` `(OTf)` `(CH3)` `(C6H5)` `(NO)` `(acac)` `(hfac)` `(ppy)` `(pic)` `(C3H5)` `(allyl)` `(C2H5)` `(CH2Ph)` `Cl` `Br` `Me` `Et` `Pr` `Bu` `Ph` `Ar` `Bn` `Cy` `Tol` `Mes` `(Ph)` `(Ar)` `F` `I` `H` `R` `(CH3COO)` `(CH3CO2)` `(O2CMe)` `(CF3SO3)` `(ONO2)` `(gly)` `(dmgH)` `(Hdmg)` `(dbm)` `(tfac)` `(Tp)` `Tp` `(C7H7)` |
+| ほかの中性の配位子 | `(NH3)` `(H2O)` `(OH2)` `(py)` `(MeCN)` `(NCMe)` `(CH3CN)` `(NCCH3)` `(PhCN)` `(thf)` `(THF)` `(dmso)` `(DMSO)` `(dmf)` `(DMF)` `(Et2O)` `(MeOH)` `(NMe3)` `(NEt3)` `(en)` `(pn)` `(bpy)` `(bipy)` `(phen)` `(dmbpy)` `(tmeda)` `(TMEDA)` `(dme)` `(dien)` `(terpy)` `(tpy)` `(tacn)` `(trien)` `(tren)` `(cyclam)` `(cyclen)` `(pz)` `(pyz)` `(C5H5N)` `(NC5H5)` `(trpy)` `(TACN)` `(Me3tacn)` `(Me3TACN)` `(TMC)` `(tepa)` `(tetren)` `(Me7-tetren)` `(TPMA)` `(tpma)` `(TPA)` `(tpa)` `(TMPA)` `(6-Me3-TPA)` `(BPQA)` `(BPMEN)` `(mep)` `(N4Py)` `(N4PyMe2)` `(N4Py-OMe2)` `(N4Py-Cl2)` `(N4Py-NO2)` `(N4Py-NMe2)` `(N3Py-Qn)` `(N3PyQ)` `(N3PyI)` `(N3PyBzim)` `(N2Py2Qn)` `(N2Py2B)` `(N2Py2I)` `(N2Py2Bzim)` `(N2Py2Pz)` `(2PyN2Q)` `(Bn-TPEN)` `(Me-TPEN)` `(Me-TPPN)` `(TPEN)` `(MePy2TACN)` `(PY5)` `(PY5Me2)` `(PaPy3H)` `(PaPy2QH)` `(H-dpaq)` |
+| 1 価の陰イオン。NO と C7H7 もここに数える | `(CN)` `(NC)` `(NCS)` `(SCN)` `(NCO)` `(OCN)` `(N3)` `(OH)` `(NO2)` `(ONO)` `(NO3)` `(OAc)` `(OTf)` `(CH3)` `(C6H5)` `(NO)` `(acac)` `(hfac)` `(ppy)` `(pic)` `(C3H5)` `(allyl)` `(C2H5)` `(CH2Ph)` `Cl` `Br` `Me` `Et` `Pr` `Bu` `Ph` `Ar` `Bn` `Cy` `Tol` `Mes` `(Ph)` `(Ar)` `F` `I` `H` `R` `(CH3COO)` `(CH3CO2)` `(O2CMe)` `(CF3SO3)` `(ONO2)` `(gly)` `(dmgH)` `(Hdmg)` `(dbm)` `(tfac)` `(Tp)` `Tp` `(C7H7)` `(PaPy3)` `(PaPy2Q)` `(dpaq)` |
 | 2 価の陰イオン | `(O)` `(S)` `(SO3)` `(SO4)` `(CO3)` `(ox)` `(C2O4)` `(mnt)` `(bdt)` `(cat)` `(ida)` `(IDA)` `(salen)` `(por)` `(TPP)` `(tpp)` `(OEP)` `(oep)` `(Pc)` `(pc)` |
 
-edta のように価数がさらに大きい配位子は、一覧に入れていません。その場合、Fe(edta)2- のように、後ろの数字は電荷になります。1 個の金属に edta が 2 個付く場所はないので、これで正しい結果になります。
+Me7-tetren や N3Py-Qn のような名前の中のハイフンは、電荷とは解釈しません。N3PyQ' と 2PyN2Q' は、N3PyQ と 2PyN2Q として読みます。
+
+edta や ED3A のように価数がさらに大きい配位子は、一覧に入れていません。その場合、Fe(edta)2- のように、後ろの数字は電荷になります。1 個の金属に edta が 2 個付く場所はないので、これで正しい結果になります。
 
 ### 2 通りに読めるイオン
 
