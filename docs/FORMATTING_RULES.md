@@ -49,7 +49,8 @@ R1-3 ⇒ R<sub>1-3</sub> ⇒ R<sup>1-3</sup> ⇒ R1-3
 | Number | Directly after a letter, a closing bracket `)` `]` `}`, or Cp* or Cp' | Subscript |
 | Range, such as 1-6 | In the same place. After C*n*H*m*, only the first number, because the next one is a position, as in C6H4-4-Me | Subscript |
 | 79 or 81 before Br, 35 or 37 before Cl | At the start of a formula, directly after Br or Cl, or after a number of atoms of one to three digits. 35 in C20H35Cl is a number of atoms, because nothing would be left for H | Superscript |
-| 32 or 34 before S | After a number of atoms, if the digits together are more atoms than the carbon atoms allow, as in C9H7O2N132S2. 132 in C80H132S2 is a number of atoms. The limit is the number of C plus 3, or for H three times the number of C plus 3 | Superscript |
+| Mass numbers of other elements, such as 13 before C and 78 before Se | At the start of a formula, except in a chemical equation, where it is a coefficient as in 15O2. Otherwise only if the digits are too many for one number of atoms, as in C10H1278Se and C9H7O2N132S2. 132 in C80H132S2 is a number of atoms. The limit is the number of C plus 3, or for H three times the number of C plus 3. Without C, the limit is 99, and only common nonmetals, alkali metals, and groups such as Ph are counted. If the mass number directly follows another element, as in C9H11NO34S, the limit is three times the number of C plus 3, and H is left out. The list of isotopes is in the source files. 12C and 16O are not in it | Superscript |
+| 1, 2, and 3 before H, 6 and 7 before Li | In names of NMR methods, as in 1H NMR and 13C{1H} | Superscript |
 | Number after η or κ | A hyphen follows | Superscript |
 | F after Ar | In BArF2 to BArF4, and in (ArF). Not in BArF24, where 24 is the number of fluorine atoms, and not in ArF alone, which could be argon fluoride | Superscript |
 | `#` | Always | Replaced with `≡` |
@@ -67,6 +68,10 @@ A number at the start, as in 2H2O, is a coefficient and is not changed. Charges 
 | `HC#CCH2OH` | HC≡CCH<sub>2</sub>OH | A triple bond |
 | `t-BuOH` | <i>t</i>-BuOH | A prefix |
 | `C18H1179Br` | C<sub>18</sub>H<sub>11</sub><sup>79</sup>Br | 11 atoms of H, and ⁷⁹Br |
+| `C10H1278SeO` | C<sub>10</sub>H<sub>12</sub><sup>78</sup>SeO | 1278 atoms of H are too many for 10 of C |
+| `H218O` | H<sub>2</sub><sup>18</sup>O | 218 atoms of H are too many without C |
+| `13CO2` | <sup>13</sup>CO<sub>2</sub> | At the start |
+| `14CO2 + 15H2O` | 14CO<sub>2</sub> + 15H<sub>2</sub>O | Coefficients in an equation |
 | `C9H1134S` | C<sub>9</sub>H<sub>11</sub><sup>34</sup>S | 11 atoms of H, and ³⁴S |
 | `C20H35Cl` | C<sub>20</sub>H<sub>35</sub>Cl | 35 atoms of H |
 | `(η5-C5H5)2Fe` | (η<sup>5</sup>-C<sub>5</sub>H<sub>5</sub>)<sub>2</sub>Fe | Hapticity |
@@ -353,11 +358,11 @@ The number of the issue and the month may be missing.
 The name is a run of words with spaces, `&`, and periods. Four parts need care:
 
 - A comma is a part of the name only before words such as Int. Ed., Part, Sect., and Ser., or a single capital letter and a number, as in Sens. Actuators, B 2012. Otherwise, the name starts after the comma, because an author comes before it. The list of words is in the source files.
-- A colon is a part of the name after an abbreviation of at least three letters, after the letter of a section, and before Proc. and Struct., as in J. Phys.: Condens. Matter. Otherwise, the name starts after the colon.
+- A colon is a part of the name after an abbreviation of at least three letters, after the letter of a section, and before Proc. and Struct., as in J. Phys.: Condens. Matter and J. Photochem. Photobiol. B: Biol. It is also a part of Tetrahedron: Asymmetry. Otherwise, the name starts after the colon.
 - A dash is a part of the name only before Eur. J., A European, Asian J., An Asian, and the sections of Am. J. Physiol., such as Lung.
 - A place in round brackets, as in (Tokyo), is a part of the name.
 
-Pages are numbers that may have letters before or within them, as in L428-L437, 133ra56, and 18A301, or a unit, as in Unit 5.20.
+Pages are numbers that may have letters before or within them, or a capital letter after them, as in L428-L437, 133ra56, 18A301, and 797S-811S, or a unit, as in Unit 5.20.
 
 <!-- examples: citation -->
 | Text | Result | Note |
@@ -367,6 +372,7 @@ Pages are numbers that may have letters before or within them, as in L428-L437, 
 | `Phys. Rev., vol. 134, pp. A635-A646, Dec. 1965.` | <i>Phys. Rev.</i>, vol. 134, pp. A635-A646, Dec. 1965. | IEEE |
 | `Angew. Chem., Int. Ed. 2018, 57, 2423.` | <i>Angew. Chem., Int. Ed.</i> <b>2018</b>, <i>57</i>, 2423. | A comma in the name |
 | `Acta Crystallogr., Sect. D: Biol. Crystallogr. 2012, 68, 1278-1289.` | <i>Acta Crystallogr., Sect. D: Biol. Crystallogr.</i> <b>2012</b>, <i>68</i>, 1278-1289. | A colon in the name |
+| `J. Photochem. Photobiol. B: Biol. 2010, 99, 1-9.` | <i>J. Photochem. Photobiol. B: Biol.</i> <b>2010</b>, <i>99</i>, 1-9. | The letter of a section after an abbreviation |
 | `Smith, J.: J. Am. Chem. Soc. 2001, 123, 1.` | Smith, J.: <i>J. Am. Chem. Soc.</i> <b>2001</b>, <i>123</i>, 1. | A colon after an author |
 | `J. Smith, J. Am. Chem. Soc. 2001, 123, 1.` | J. Smith, <i>J. Am. Chem. Soc.</i> <b>2001</b>, <i>123</i>, 1. | A comma after an author |
 
@@ -428,6 +434,7 @@ Select the list of peaks, from δ or the first shift to the last peak. A period 
 | `δ 7.26 (d, J = 7.3 Hz, 1H, H-1), 3.87 (s, 3H, OCH3)` | Multiplicity first, integration after the coupling constants |
 | `δ 7.26 (d, 1H, J = 7.3 Hz, H-1), 3.87 (s, 3H, OCH3)` | Integration between the multiplicity and the coupling constants |
 | `7.45–7.42 (m, 2H), 1.24–1.29 (m, 42H; CH(CH3)2)` | Without δ. Ranges of shifts, and a comment after a semicolon |
+| `δ 1.83 to 1.90 (m, 2H), 6.97 (d, 1H, H-7, J7,6 = 3.6 Hz)` | A range with "to", and coupling constants after the comment |
 | `δ 8.63 (dd, J = 7.9, 1.1 Hz, 1H), 8.50 (dd, J = 7.9 Hz, 1.1 Hz, 1H)` | Hz once, or after each value |
 | `δ 5.55 (dd, J1 = 17.6 Hz, J2 = 1.1 Hz, 1H), 2.34 (dd, J = 12.8 and 4.7 Hz, 1H)` | Numbered values, and "and" between values |
 | `δ 7.97 (d, 3J = 7.9 Hz, 1H), 7.90 (d, 3JH,H = 7.9 Hz, 1H)` | Number of bonds |
@@ -451,9 +458,7 @@ These are not read. Change the selection or the text as described.
 | `δ 7.26 (s, 1H); 3.87 (s, 3H)` | Separate the peaks with commas |
 | `δ 7.26 (s, 1H) and 3.87 (s, 3H)` | Use a comma instead of "and" |
 | `δ 7.26 [s, 1H]` | Use ( ) |
-| `δ 1.83 to 1.90 (m, 2H)` | Write the range with a hyphen or a dash |
 | `δ 7.26 (1H, d, 7.3 Hz)` | Write "J =" before the value |
-| `δ 6.97 (d, 1H, H-7, J7,6 = 3.6 Hz)` | Write the coupling constants before the comment |
 
 ## Where the rules are
 
