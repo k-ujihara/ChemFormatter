@@ -264,6 +264,15 @@ test("the VSTO add-ins have the same lists for mass numbers", () => {
   assert.equal(/const string CountedBeforeMass = "([^"]*)"/.exec(code)?.[1], COUNTED_BEFORE_MASS);
 });
 
+test("the ligands in docs/FORMATTING_RULES.md are those of the rules", () => {
+  const lists = [ION_LISTS.SOFT_LIGANDS, ION_LISTS.HARD_LIGANDS, ION_LISTS.ANIONIC_LIGANDS, ION_LISTS.DIANIONIC_LIGANDS].map(list => list.replace(/:\d/g, ""));
+  for (const file of ["FORMATTING_RULES.md", "FORMATTING_RULES.ja.md"]) {
+    const lines = readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8").split(/\r?\n/);
+    const start = lines.indexOf("<!-- ligands -->") + 3;
+    assert.deepEqual(lines.slice(start, start + 4).map(line => line.split("|")[2]!.trim().replaceAll("`", "")), lists, file);
+  }
+});
+
 test("the mass numbers in docs/FORMATTING_RULES.md are those of the rules", () => {
   for (const file of ["FORMATTING_RULES.md", "FORMATTING_RULES.ja.md"]) {
     const lines = readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8").split(/\r?\n/);

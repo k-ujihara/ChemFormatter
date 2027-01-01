@@ -234,16 +234,18 @@ If the answer is a number of atoms, all digits become a subscript and only the s
 - Pr is praseodymium at the start of a formula, as in PrCl2+, and propyl elsewhere, as in SnPr3+, and before N, P, S, C, B, OH, or another metal.
 - Ar is argon if it is alone, as in Ar2+, and an aryl group elsewhere.
 
-**Rule 2: complexes of one transition metal.** This is used only if all ligands are known: the lists in the code, and cyclopentadienyl groups. Cp*, MeCp, and rings with any five substituents, such as (C5H4Me), count as Cp. The digit is assumed to be a number of ligands, with a charge of 1+. It is a charge instead if this assumption gives any of the following:
+**Rule 2: complexes of one transition metal.** This is used only if all ligands are known: those in the [list of ligands](#ligands), and cyclopentadienyl groups. Cp*, MeCp, and rings with any five substituents, such as (C5H4Me), count as Cp. The digit is assumed to be a number of ligands, with a charge of 1+. It is a charge instead if this assumption gives any of the following:
 
 - More than 18 electrons. The electrons are those of the metal and the ligands, counted as neutral, minus one for the charge.
 - More than six places around the metal, if there is a ligand such as NH3, H2O, or bpy.
 - An oxidation state of +1 without a ligand such as CO or a phosphine, except for Cu, Ag, and Au.
 - An oxidation state other than +2 for Zn, Cd, and Hg.
+- An oxidation state above the highest one of the metal, if there is a ligand with a charge of 2-, such as oxalate.
+- An oxidation state below +4, if there is an oxo ligand, as in VO(bpy)2+. ReO2(en)2+ has +5, so the digit is a number of ligands.
 
 **Rule 3: listed ions and pentafluorides.** The listed ions have one element and several atoms: N3-, Br3-, I3-, I5-, I7-, Cl3-, and O3-, and N2+, H3+, N5+, O2+, Cl2+, Br2+, I2+, Cl3+, Br3+, and I3+. A pentafluoride anion has P, As, Sb, Bi, Nb, or Ta, with 5*n* + 1 atoms of F for *n* atoms of the element, as in PF6- and Sb2F11-.
 
-**Rule 4: six ligands.** If one of the transition metals that seldom have more than six ligands has five ligands and then another kind of ligand with a digit, there is no place for a seventh ligand, so the digit is a charge.
+**Rule 4: six ligands.** If one of the transition metals that seldom have more than six ligands has five ligands and then another kind of ligand with a digit, there is no place for a seventh ligand, so the digit is a charge. If all ligands are known, the places that they take are counted instead: bpy takes two, so the digit in Fe(CN)4(bpy)2- is a charge, and that in RuCl4(dmso)2- is a number of ligands. This is not used with cyclopentadienyl groups.
 
 **Rule 5: highest oxidation state.** This is for anions in which only one element is not O, a halogen, or H, apart from S, Se, or N at the end. N3 after a nonmetal is an azide, so the rule is not used. The digit is a charge if both are true:
 
@@ -289,6 +291,20 @@ In PO3F2-, phosphorus would be +7 in PO<sub>3</sub>F<sub>2</sub><sup>-</sup>, bu
 | `TiO2+` | TiO<sup>2+</sup> | Rule 6, titanium would be +5 |
 | `VO2+` | VO<sup>2+</sup> | Rule 6, exception |
 | `Sc(H2PO4)2+` | Sc(H<sub>2</sub>PO<sub>4</sub>)<sup>2+</sup> | No rule for a number of atoms |
+
+### Ligands
+
+Rules 2 and 4 know these ligands. Ligands that are written as formulas with other symbols, such as (C2H4), are also read by the other rules.
+
+<!-- ligands -->
+| Kind | Ligands |
+|---|---|
+| Neutral, such as CO, phosphines, and alkenes | `(CO)` `(CS)` `(PH3)` `(PF3)` `(PMe3)` `(PEt3)` `(PBu3)` `(PtBu3)` `(PiPr3)` `(PCy3)` `(PPh3)` `(PMe2Ph)` `(PMePh2)` `(P(OMe)3)` `(P(OEt)3)` `(P(OPh)3)` `(AsPh3)` `(C2H4)` `(CNMe)` `(MeNC)` `(CNtBu)` `(tBuNC)` `(CNPh)` `(IMes)` `(IPr)` `(dppm)` `(dppe)` `(dppp)` `(dppb)` `(dppf)` `(dmpe)` `(depe)` `(dcpe)` `(cod)` `(COD)` `(nbd)` `(C6H6)` `(C6Me6)` `(triphos)` `(CO2)` `(PR3)` `(PTol3)` `(C3H6)` `(C8H14)` `(coe)` `(C4H6)` `(C8H12)` `(dmpm)` `(C6H5Me)` `(C6H5CH3)` `(C6H3Me3)` `(C10H14)` `(cymene)` `(np3)` |
+| Other neutral ligands | `(NH3)` `(H2O)` `(OH2)` `(py)` `(MeCN)` `(NCMe)` `(CH3CN)` `(NCCH3)` `(PhCN)` `(thf)` `(THF)` `(dmso)` `(DMSO)` `(dmf)` `(DMF)` `(Et2O)` `(MeOH)` `(NMe3)` `(NEt3)` `(en)` `(pn)` `(bpy)` `(bipy)` `(phen)` `(dmbpy)` `(tmeda)` `(TMEDA)` `(dme)` `(dien)` `(terpy)` `(tpy)` `(tacn)` `(trien)` `(tren)` `(cyclam)` `(cyclen)` `(pz)` `(pyz)` `(C5H5N)` `(NC5H5)` `(trpy)` `(TACN)` `(Me3tacn)` `(Me3TACN)` `(TMC)` |
+| Charge of 1-. NO and C7H7 are also counted here | `(CN)` `(NC)` `(NCS)` `(SCN)` `(NCO)` `(OCN)` `(N3)` `(OH)` `(NO2)` `(ONO)` `(NO3)` `(OAc)` `(OTf)` `(CH3)` `(C6H5)` `(NO)` `(acac)` `(hfac)` `(ppy)` `(pic)` `(C3H5)` `(allyl)` `(C2H5)` `(CH2Ph)` `Cl` `Br` `Me` `Et` `Pr` `Bu` `Ph` `Ar` `Bn` `Cy` `Tol` `Mes` `(Ph)` `(Ar)` `F` `I` `H` `R` `(CH3COO)` `(CH3CO2)` `(O2CMe)` `(CF3SO3)` `(ONO2)` `(gly)` `(dmgH)` `(Hdmg)` `(dbm)` `(tfac)` `(Tp)` `Tp` `(C7H7)` |
+| Charge of 2- | `(O)` `(S)` `(SO3)` `(SO4)` `(CO3)` `(ox)` `(C2O4)` `(mnt)` `(bdt)` `(cat)` `(ida)` `(IDA)` `(salen)` `(por)` `(TPP)` `(tpp)` `(OEP)` `(oep)` `(Pc)` `(pc)` |
+
+Ligands with a higher charge, such as edta, are not in the list. The digit after them is then a charge, as in Fe(edta)2-, which is right because a metal has no place for two of them.
 
 ### Ions with two readings
 
