@@ -21,7 +21,7 @@ namespace ChemFormatter
             ActionsToTab = new AddTab[]
             {
                 NMRSpectrumQuery.AddTabI,
-                NMRSpectrumQuery.AddTabPJ,
+                NMRSpectrumQuery.AddTabPJ_I,
             },
         };
 
@@ -35,7 +35,7 @@ namespace ChemFormatter
             },
             ActionsToTab = new AddTab[]
             {
-                NMRSpectrumQuery.AddTabPJ,
+                NMRSpectrumQuery.AddTabPJ_I,
                 NMRSpectrumQuery.AddTabI,
             },
         };
@@ -48,7 +48,11 @@ namespace ChemFormatter
                 NMRSpectrumQuery.AddSpecI,
                 NMRSpectrumQuery.AddSpecPJ_N,
             },
-            ActionsToTab = IPJC.ActionsToTab,
+            ActionsToTab = new AddTab[]
+            {
+                NMRSpectrumQuery.AddTabI,
+                NMRSpectrumQuery.AddTabPJ_N,
+            },
         };
 
         public static NMRFormat PlainPJIC { get; } = new NMRFormat
@@ -59,7 +63,11 @@ namespace ChemFormatter
                 NMRSpectrumQuery.AddSpecPJ_N,
                 NMRSpectrumQuery.AddSpecI,
             },
-            ActionsToTab = PJIC.ActionsToTab,
+            ActionsToTab = new AddTab[]
+            {
+                NMRSpectrumQuery.AddTabPJ_N,
+                NMRSpectrumQuery.AddTabI,
+            },
         };
 
         private static readonly IReadOnlyList<NMRFormat> Values = new NMRFormat[] { IPJC, PJIC, PlainIPJC, PlainPJIC, };

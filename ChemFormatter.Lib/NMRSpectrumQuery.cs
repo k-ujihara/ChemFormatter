@@ -22,6 +22,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -31,36 +32,69 @@ namespace ChemFormatter
     {
         public static NMRFormat DefaultFormat = NMRFormat.IPJC;
         
-        const string RepShift = @"(?<shift>(?:\+|" + Utility.Minus + @")?\d+(?:\.\d*)?(?:" + Utility.Range + @"(?:\+|" + Utility.Minus + @")?\d+(?:\.\d*)?)?)";
-        const string Rep3H = @"(?<integration>\d+(?:\.\d+)?[A-Z][a-z]?)";
-        const string RepPattern = @"(?<pattern>(br )?(?:m|s|d|t|q|quin|sext|sep|oct|dd|dt|dq|td|tt|tq|qd|qt|qq))";
-        const string RepJvalues = @"(?<JValue>\d+(?:\.\d+)?)(?:\s+Hz)?(?:\s*\,\s*(?<JValue>\d+(?:\.\d+)?)(?:\s+Hz)?)*";
-        const string RepComment = @"(?<comment>[^\s]*)";
+        const string RepShift = @"(?<shift>(?:\+|" + Utility.Minus + @")?\d+(?:\.\d*)?(?: ?" + Utility.Range + @" ?(?:\+|" + Utility.Minus + @")?\d+(?:\.\d*)?)?)";
+        const string Rep3H = @"(?<integration>\d+(?:\.\d+)? ?(?!Hz)[A-Z][a-z]?)";
+        const string RepPattern = @"(?<pattern>(?:(?:br\.?|app\.?),? |br?\.?)?(?:m|s|h|oct|[dtqp]{1,5}|qn|quint?|quintet|sext|sextet|sept?|septet|hept|heptet)\.?|br\.?)";
+        const string RepJvalue = @"(?<JValue>\d+(?:\.\d+)?)(?:\s*Hz)?";
+        const string RepJvalues = RepJvalue + @"(?:\s*\,\s*" + RepJvalue + ")*";
+        const string Separator = @"(?:\s*[,;]\s*(?:and )?| and )";
+        // A name such as J7,6, 3J3,4, 2JHF, or Jtrans.
+        const string Atoms = @"[A-Za-z0-9*'\u2032\u2033]{1,8}";
+        const string Label = @"(?:[1-9] ?)?J(?: ?\(?" + Atoms + @"(?:(?:, ?|[\-\u2010\u2013/])" + Atoms + @")*\)?)?";
+        const string UnnamedJvalue = @"\d+(?:\.\d+)?(?:\s*Hz)?";
+        const string LabeledJ = "(?:" + Label + " ?= ?)*" + Label + " ?[=<] ?" + UnnamedJvalue + "(?:" + Separator + UnnamedJvalue + ")*";
+        const string RepLabeled = "(?<labeled>" + LabeledJ + "(?:" + Separator + LabeledJ + ")*)";
+        // J1 and J2 are read as the first and the second value. Others, such as 3J, say more than their order.
+        const string RepTextJvalues = "(?:J[1-9]? ?= ?" + RepJvalue + "(?:" + Separator + "(?:J[1-9]? ?= ?)?" + RepJvalue + ")*|" + RepLabeled + ")";
+        const string RepTableComment = @"(?<comment>[^\t\r\n]*)";
+        // Data that were not read must not be hidden in the comment: coupling constants, integrations, lone numbers, and the next
+        // peak, which follows a closing parenthesis.
+        const string RepNotRead = "(?!.*(?:" + Label + @" ?[=<]|\d ?Hz))(?!(?:.*[,;])? ?\d+(?:\.\d+)?(?: ?H)?(?:[,;]|\)?$))";
+        const string RepShortComment = "(?<comment>" + RepNotRead + @"\S*)";
+        const string RepComment = "(?<comment>" + RepNotRead + @"(?:[^()\r\n]|\((?:[^()\r\n]|\([^()\r\n]*\))*\))*)";
 
         /// <summary>
         /// Regular expression for '1.23\td\t7.3\t1H\tC<i>H</i><sub>3</sub>.'
         /// </summary>
-        public static Regex ReTabSpecSIPJ = new Regex("^" + RepShift + @"(\t(?:" + Rep3H + ")?)?(?:\t(?:" + RepPattern + @")?)?(?:\t(?:" + RepJvalues + @")?)?(?:\t" + RepComment + ")?$", RegexOptions.Compiled);
+        public static Regex ReTabSpecSIPJ = new Regex("^" + RepShift + @"(\t(?:" + Rep3H + ")?)?(?:\t(?:" + RepPattern + @")?)?(?:\t(?:" + RepJvalues + "|" + RepLabeled + @")?)?(?:\t" + RepTableComment + ")?$", RegexOptions.Compiled);
 
         /// <summary>
         /// Regular expression for '1.23\t1H\td\t7.3\tC<i>H</i><sub>3</sub>.'
         /// </summary>
-        public static Regex ReTabSpecSPJI = new Regex("^" + RepShift + "(\t(" + RepPattern + ")?)?(\t(" + RepJvalues + @")?)?(\t(" + Rep3H + ")?)?(\t" + RepComment + ")?$", RegexOptions.Compiled);
+        public static Regex ReTabSpecSPJI = new Regex("^" + RepShift + "(\t(" + RepPattern + ")?)?(\t(" + RepJvalues + "|" + RepLabeled + @")?)?(\t(" + Rep3H + ")?)?(\t" + RepTableComment + ")?$", RegexOptions.Compiled);
 
         /// <summary>
-        /// Regular expression for '14.6 (<i>C</i>H<sub>3</sub>).'
+        /// Regular expression for '14.6 (<i>C</i>H<sub>3</sub>).' A single letter is a comment, because it is often the name of an atom.
         /// </summary>
-        public static Regex ReRsSC = new Regex("^" + RepShift + @"( \(" + RepComment + @"\))?$", RegexOptions.Compiled);
+        public static Regex ReRsSC = new Regex("^" + RepShift + @" \(" + RepShortComment + @"\)$", RegexOptions.Compiled);
 
         /// <summary>
         /// Regular expression for '1.23 (1H, d, <i>J</i> = 7.3 Hz).'
         /// </summary>
-        public static Regex ReRsSIPJC = new Regex("^" + RepShift + @"( \(" + Rep3H + @"(\, " + RepPattern + @"(\, J \= " + RepJvalues + @")?)?(\, " + RepComment + @")?\))?$", RegexOptions.Compiled);
+        public static Regex ReRsSIPJC = new Regex("^" + RepShift + @"( \(" + Rep3H + "(, ?" + RepPattern + "(, ?" + RepTextJvalues + ")?)?([,;] ?" + RepComment + @")?\))?$", RegexOptions.Compiled);
 
         /// <summary>
         /// Regular expression for '1.23 (d, <i>J</i> = 7.3 Hz, 1H).'
         /// </summary>
-        public static Regex ReRsSPJIC = new Regex("^" + RepShift + @"( \((" + RepPattern + @"(\, J \= " + RepJvalues + @")?\, )?" + Rep3H + @"(\, " + RepComment + @")?\))?$", RegexOptions.Compiled);
+        public static Regex ReRsSPJIC = new Regex("^" + RepShift + @" \((" + RepPattern + "(, ?" + RepTextJvalues + ")?, ?)?" + Rep3H + "([,;] ?" + RepComment + @")?\)$", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Regular expression for '1.23 (d, 1H, <i>J</i> = 7.3 Hz).'
+        /// </summary>
+        public static Regex ReRsSPIJC = new Regex("^" + RepShift + @" \(" + RepPattern + ", ?" + Rep3H + ", ?" + RepTextJvalues + "([,;] ?" + RepComment + @")?\)$", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Regular expression for '14.6 (d, <i>J</i> = 7.3 Hz).'
+        /// </summary>
+        public static Regex ReRsSPJC = new Regex("^" + RepShift + @" \(" + RepPattern + ", ?" + RepTextJvalues + "([,;] ?" + RepComment + @")?\)$", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Regular expression for '14.6 (d, CH).'
+        /// </summary>
+        public static Regex ReRsSPC = new Regex("^" + RepShift + @" \(" + RepPattern + "[,;] ?" + RepComment + @"\)$", RegexOptions.Compiled);
+
+        /// <summary>In the order to try.</summary>
+        static readonly Regex[] TextRegexes = { ReRsSIPJC, ReRsSPJIC, ReRsSPIJC, ReRsSC, ReRsSPJC, ReRsSPC };
 
         public NMRSpectrumQuery()
         {
@@ -116,7 +150,7 @@ namespace ChemFormatter
         internal void AddSpecIPJC(List<PCommand> commands, PeakInfo info)
         {
             bool isFirst = true;
-            if (info.Integration != null || info.Pattern != null || info.JValues != null || info.CommentRange != null)
+            if (info.Integration != null || info.Pattern != null || info.JValues != null || info.LabeledJRange != null || info.CommentRange != null)
             {
                 commands.Add(new TypeTextCommand(" ("));
 
@@ -179,6 +213,15 @@ namespace ChemFormatter
                     commands.Add(new FontResetCommand());
                 commands.Add(new TypeTextCommand($" = {string.Join(", ", info.JValues)} Hz"));
             }
+            if (info.LabeledJRange != null)
+            {
+                if (isFirst)
+                    isFirst = false;
+                else
+                    commands.Add(new TypeTextCommand(", "));
+                commands.Add(new CopyAndPasteCommand(info.LabeledJRange.Start, info.LabeledJRange.Length, info.LabeledJFormats.Where(n => italic || !(n is ItalicCommand)).ToList()));
+                commands.Add(new FontResetCommand());
+            }
 
             return isFirst;
         }
@@ -230,7 +273,13 @@ namespace ChemFormatter
                 commands.Add(new TypeTextCommand(info.Integration));
         }
 
-        internal static void AddTabPJ(List<PCommand> commands, PeakInfo info)
+        internal static void AddTabPJ_I(List<PCommand> commands, PeakInfo info)
+            => AddTabPJ(commands, info, true);
+
+        internal static void AddTabPJ_N(List<PCommand> commands, PeakInfo info)
+            => AddTabPJ(commands, info, false);
+
+        internal static void AddTabPJ(List<PCommand> commands, PeakInfo info, bool italic)
         {
             commands.Add(new TypeTextCommand("\t"));
             if (info.Pattern != null)
@@ -238,6 +287,11 @@ namespace ChemFormatter
             commands.Add(new TypeTextCommand("\t"));
             if (info.JValues != null)
                 commands.Add(new TypeTextCommand(string.Join(", ", info.JValues)));
+            if (info.LabeledJRange != null)
+            {
+                commands.Add(new CopyAndPasteCommand(info.LabeledJRange.Start, info.LabeledJRange.Length, info.LabeledJFormats.Where(n => italic || !(n is ItalicCommand)).ToList()));
+                commands.Add(new FontResetCommand());
+            }
         }
 
         private static void UnselectDelta(ref int removeStart, ref string text)
@@ -276,13 +330,13 @@ namespace ChemFormatter
 
         public static Match MatchNMRSpec(string text)
         {
-            Match match;
-            match = ReRsSIPJC.Match(text);
-            if (match.Success) goto L_Return;
-            match = ReRsSPJIC.Match(text);
-            if (match.Success) goto L_Return;
-            match = ReRsSC.Match(text);
-            L_Return:
+            var match = Match.Empty;
+            foreach (var regex in TextRegexes)
+            {
+                match = regex.Match(text);
+                if (match.Success)
+                    break;
+            }
             return match;
         }
 
@@ -301,6 +355,23 @@ namespace ChemFormatter
             match = ReTabSpecSPJI.Match(text);
             L_Return:
             return match;
+        }
+
+        /// <summary>The number of bonds, J, and the names of atoms, as in 3J6,7. The number in J1 and J2 belongs to the symbol. Names in parentheses are not formatted.</summary>
+        private static readonly Regex ReLabelParts = new Regex(@"(?<![A-Za-z0-9.])(?:(?<bonds>[1-9]) ?)?(?<symbol>J(?:[1-9](?= ?[=<]))?)(?: ?(?<atoms>" + Atoms + @"(?:(?:, ?|[\-\u2010\u2013/])" + Atoms + ")*)(?= ?[=<]))?", RegexOptions.Compiled);
+
+        private static List<RangeCommand> MakeLabelFormats(string labeled)
+        {
+            var formats = new List<RangeCommand>();
+            foreach (Match m in ReLabelParts.Matches(labeled))
+            {
+                if (m.Groups["bonds"].Success)
+                    formats.Add(new SuperscriptCommand(m.Groups["bonds"].Index, m.Groups["bonds"].Length));
+                formats.Add(new ItalicCommand(m.Groups["symbol"].Index, m.Groups["symbol"].Length));
+                if (m.Groups["atoms"].Success)
+                    formats.Add(new SubscriptCommand(m.Groups["atoms"].Index, m.Groups["atoms"].Length));
+            }
+            return formats;
         }
 
         public static PeakInfo CreatePeakInfo(Match match, int rangeShift)
@@ -337,6 +408,14 @@ namespace ChemFormatter
                 info.JValues = jinfo.Count == 0 ? null : jinfo;
             }
             {
+                var g = match.Groups["labeled"];
+                if (g.Success)
+                {
+                    info.LabeledJRange = new Range(g.Index + rangeShift, g.Length);
+                    info.LabeledJFormats = MakeLabelFormats(g.Value);
+                }
+            }
+            {
                 var g = match.Groups["comment"];
                 if (g.Captures.Count > 0)
                 {
@@ -356,6 +435,10 @@ namespace ChemFormatter
         public string Integration { get; set; }
         public string Pattern { get; set; }
         public IList<string> JValues { get; set; }
+        /// <summary>Coupling constants that name atoms or the number of bonds, as in 3J3,4 = 7.9 Hz. They are kept as they are, with the formatting.</summary>
+        public Range LabeledJRange { get; set; }
+        /// <summary>Formatting for the parts of LabeledJRange. The positions are in that range.</summary>
+        public IReadOnlyList<RangeCommand> LabeledJFormats { get; set; }
         public Range CommentRange { get; set; }
 
         public override string ToString()
@@ -366,6 +449,8 @@ namespace ChemFormatter
                 sb.Append(", ").Append(Pattern);
             if (JValues != null)
                 sb.Append(", J = ").Append(string.Join(", ", JValues)).Append("Hz");
+            if (LabeledJRange != null)
+                sb.Append(", J ").Append($"from {LabeledJRange.Start} to {LabeledJRange.Start + LabeledJRange.Length}");
             if (CommentRange != null)
                 sb.Append(", ").Append($"from {CommentRange.Start} to {CommentRange.Start + CommentRange.Length}");
             sb.Append(")");

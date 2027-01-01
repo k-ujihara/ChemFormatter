@@ -4,7 +4,7 @@ import { NMR_FORMATS, nmrFormatFromLabel } from "./core/nmr.ts";
 import { getNmrFormat, setNmrFormat } from "./hosts/word.ts";
 import { attempt, runAction } from "./run.ts";
 import type { ActionName } from "./run.ts";
-import { getConvertBoldItalic, getShowDialog, getUseCharacters, getUseSansSerif, setConvertBoldItalic, setShowDialog, setUseCharacters, setUseSansSerif } from "./settings.ts";
+import { getUseSurrogatePairs, getShowDialog, getUseCharacters, getUseSansSerif, setUseSurrogatePairs, setShowDialog, setUseCharacters, setUseSansSerif } from "./settings.ts";
 import { message, shared, version } from "./strings.ts";
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -34,7 +34,7 @@ void Office.onReady(async ({ host }) => {
   };
   bind("show-dialog", getShowDialog, setShowDialog);
   bind("use-characters", getUseCharacters, setUseCharacters);
-  bind("convert-bold-italic", getConvertBoldItalic, setConvertBoldItalic);
+  bind("use-surrogate-pairs", getUseSurrogatePairs, setUseSurrogatePairs);
   bind("use-sans-serif", getUseSansSerif, setUseSansSerif);
 
   const isWord = host === Office.HostType.Word;

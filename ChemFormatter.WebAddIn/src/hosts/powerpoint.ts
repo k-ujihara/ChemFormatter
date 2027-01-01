@@ -21,7 +21,7 @@ export async function format(analyze: Analyzer): Promise<void> {
     });
     await context.sync();
 
-    // Replacements keep the length, so the other ranges stay valid.
+    // Replacements that change the length come last and from the end, so the other ranges stay valid.
     commands.forEach((command, i) => {
       const range = ranges[i]!;
       const { font, text } = range;
@@ -53,11 +53,11 @@ export async function format(analyze: Analyzer): Promise<void> {
           range.text = command.text;
           break;
         case "styleByChar": {
-          const char = script === "normal" ? undefined : style(text, script);
+          const char = script === "normal" ? undefined : style(text, script, command.withSurrogatePairs);
           if (char !== undefined) {
             setScript(font, "normal");
             range.text = char;
-          } else if (script === "normal" && command.withBoldItalic) {
+          } else if (script === "normal" && command.withSurrogatePairs) {
             const math = toMathCharacter(text, font.bold === true, font.italic === true, command.sansSerif);
             if (!math)
               break;

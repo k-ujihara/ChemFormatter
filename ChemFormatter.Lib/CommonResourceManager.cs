@@ -75,8 +75,8 @@ namespace ChemFormatter
         public static string TextProgressFormatting => Resources.TextProgressFormatting;
         public static string TextProgressLoading => Resources.TextProgressLoading;
         public static string TextSettings => Resources.TextSettings;
-        public static string TextSettingsConvertBoldItalic => Resources.TextSettingsConvertBoldItalic;
-        public static string TextSettingsConvertBoldItalicNote => Resources.TextSettingsConvertBoldItalicNote;
+        public static string TextSettingsUseSurrogatePairs => Resources.TextSettingsUseSurrogatePairs;
+        public static string TextSettingsUseSurrogatePairsNote => Resources.TextSettingsUseSurrogatePairsNote;
         public static string TextSettingsShowWarnings => Resources.TextSettingsShowWarnings;
         public static string TextSettingsShowWarningsNote => Resources.TextSettingsShowWarningsNote;
         public static string TextSettingsTitle => Resources.TextSettingsTitle;

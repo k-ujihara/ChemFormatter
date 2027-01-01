@@ -55,7 +55,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 This runs the tests and creates the installers in `artifacts`. The version is defined in `Version.cs`. The VSTO manifests are signed with a self-signed certificate created on the first build; use `-CertificateThumbprint` to sign them with your own. The installers themselves are not signed.
 
-For the structure of the code, see [Architecture](docs/ARCHITECTURE.md).
+For the structure of the code, see [Architecture](docs/ARCHITECTURE.md). For the algorithm that decides which part of a text gets which formatting, see [Formatting rules](docs/FORMATTING_RULES.md).
 
 The web add-in and the prototype for Google Docs, Google Sheets, and Google Slides are built separately. See [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md) and [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
 
@@ -91,11 +91,22 @@ Ca2+ + SO42- → CaSO4 ⇒ Ca<sup>2+</sup> + SO<sub>4</sub><sup>2-</sup> → CaS
 
 NH4+ + NO3- → NH4NO3 ⇒ NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</sup> → NH<sub>4</sub>NO<sub>3</sub>
 
-One digit before the sign is read as a charge or as a number of atoms, whichever fits the usual valences: a charge in Fe<sup>3+</sup>, but a number of atoms in NO<sub>3</sub><sup>-</sup> and XeF<sub>5</sub><sup>+</sup>. In cations with a metal for which the valences do not decide, such as FeCl2+, it is read as a charge, as in FeCl<sup>2+</sup>.
+One digit before the sign is read as a charge or as a number of atoms, whichever fits the usual valences: a charge in Fe<sup>3+</sup>, but a number of atoms in NO<sub>3</sub><sup>-</sup> and XeF<sub>5</sub><sup>+</sup>. In cations with a metal for which the valences do not decide, it is read as a charge, as in VO<sup>2+</sup>, except after a halogen or (OH) on a single metal, as in FeCl<sub>2</sub><sup>+</sup> and Fe(OH)<sub>2</sub><sup>+</sup>.
 
 In the VSTO add-ins, Settings... on the ribbon can turn on a dialog that lists ions with another likely reading, such as N3-. It is off by default. The task pane of the web add-in always shows them.
 
 Subscripts, superscripts, and small capitals are normally made with formatting. A setting changes them to Unicode characters, as in CH₃OH, SO₄²⁻, and ʟ-Ala. Turn it on in Settings... on the ribbon of the VSTO add-ins, in the task pane of the web add-in, or in the sidebar in Google Docs and Google Slides. Characters that do not exist in Unicode, such as the subscript D of [α]D, are still formatted. Cells in the web add-in for Excel and in Google Sheets always use Unicode characters, because a part of a cell cannot be made subscript there.
+
+Unicode characters, from this setting or from "Style as char", can look different from the text around them. If the current font does not have a character, the application shows it in another font, so its shape, size, or line height can differ.
+
+These fonts have many of the characters. The first four come with the current versions of Windows or Office:
+
+- **Calibri**: all subscripts, superscripts, and small capitals that ChemFormatter uses, except the newest ones (superscript S, ψ, and ω and subscript w, y, and z).
+- **Times New Roman** and **Segoe UI**: the same as Calibri, except superscript q.
+- **Cambria**: most subscripts and superscripts, and all the bold and italic characters such as 𝑡 and 𝟏𝐚, which the fonts above do not have.
+- **[Catrinity](https://catrinity-font.de/)**: all the characters, including the newest ones. It is a free font that has to be installed separately (checked with version 2.260).
+
+Arial has no subscript digits such as ₃, and Aptos and most Japanese fonts have only a part of the letters. Older versions of the fonts can have fewer characters.
 
 ### <img src="ChemFormatter.Lib/Resources/ChemName.png?raw=true" width="32" height="32" border="1" /> Set style as chemical name.
 
@@ -104,6 +115,8 @@ tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
 (E)-olefine ⇒ (<i>E</i>)-olefine
 
 (2E,4Z)-hexa-2,4-diene ⇒ (2<i>E</i>,4<i>Z</i>)-hexa-2,4-diene
+
+benzo[d]thiazole ⇒ benzo[<i>d</i>]thiazole
 
 L-phenylalanine ⇒ <small>L</small>-phenylalanine (a smaller L in applications without small capitals, or ʟ-phenylalanine with Unicode characters)
 
@@ -120,6 +133,8 @@ dichloro(N,N,N',N'-tetramethylethylenediamine)zinc(II) ⇒ dichloro(<i>N</i>,<i>
 <i>J. Am. Chem. Soc.</i> <b>2017</b>, <i>123</i>(1), 1.
 
 <i>J. Am. Chem. Soc.</i> <b>2017</b>, <i>123</i>(1), 1-10.
+
+<i>Angew. Chem., Int. Ed.</i> <b>2018</b>, <i>57</i>, 2423.
 
 <i>Proc. Natl. Acad. Sci. USA</i> <b>104</b>, 1234-1235 (2007).
 
@@ -147,6 +162,8 @@ dichloro(N,N,N',N'-tetramethylethylenediamine)zinc(II) ⇒ dichloro(<i>N</i>,<i>
 
 [a]D20 +25.5 ⇒ [α]<sub>D</sub><sup>20</sup> +25.5
 
+[a]20D = +25.5 (c = 1.5, CHCl3) ⇒ [α]<sup>20</sup><sub>D</sub> = +25.5 (<i>c</i> = 1.5, CHCl<sub>3</sub>)
+
 [a]D20 +25.5 (c 1.5) ⇒ [α]<sub>D</sub><sup>20</sup> +25.5 (<i>c</i> 1.5)
 
 [a]D20 +25.5 (c 1.5, CHCl<sub>3</sub>) ⇒ [α]<sub>D</sub><sup>20</sup> +25.5 (<i>c</i> 1.5, CHCl<sub>3</sub>)
@@ -163,11 +180,13 @@ It is useful for formatting places that loses format information like cell refer
 
 CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
 
+Unicode does not have all letters. Superscripts exist for all lowercase Latin letters, all capitals except X, Y, and Z, and the Greek letters β, γ, δ, θ, φ, χ, ψ, and ω. Subscripts exist for the letters a, e, h to p, r to z, β, γ, ρ, φ, and χ. Other letters stay formatted. Superscript S, ψ, and ω and subscript w, y, and z were added to Unicode in 2025 and 2026, so most fonts do not have them yet, and show a box instead.
+
 In Word, it also converts small capitals. In the other applications, the Unicode characters become smaller capitals, and the conversion works only in this direction.
 
 <small>L</small>-phenylalanine ⇔ ʟ-phenylalanine
 
-With a setting, it also converts Latin and Greek letters in bold, italic, or both, and bold digits. The setting is off by default, and is in the same place as the setting for Unicode characters described in [How to Use](#how-to-use). Digits have no italic form, so they stay italic by formatting. A search for normal letters may not find these characters, and some fonts do not have them.
+Some Unicode characters take two UTF-16 code units, and some programs count them as two characters. A setting decides whether these are used. It is off by default, and is in the same place as the setting for Unicode characters described in [How to Use](#how-to-use). When it is on, superscript q, ψ, and ω are also used, and this command also converts Latin and Greek letters in bold, italic, or both, and bold digits. Digits have no italic form, so they stay italic by formatting. A search for normal letters may not find these characters, and some fonts do not have them.
 
 *tert*-Bu ⇔ 𝑡𝑒𝑟𝑡-Bu
 
@@ -193,6 +212,8 @@ Only Microsoft Word and the prototype for Google Docs are supported.
 &nbsp;↓&nbsp;↑
 
 1.45 (1H, s), 1.55 (3H, d, <i>J</i> = 1.3 Hz), 1.95 (1.4H, dd, <i>J</i> = 7.3, 2.3 Hz, CH<sub>3</sub>), 2.2-3.2 (15H, m).
+
+Many styles of running text in articles can be converted. See the [examples](docs/FORMATTING_RULES.md#spectra-that-are-read).
 
 ## License
 

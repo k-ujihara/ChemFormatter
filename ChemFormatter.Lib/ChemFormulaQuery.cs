@@ -32,6 +32,9 @@ namespace ChemFormatter
 
             CommandFactory.AddChemFormulaPrefixCommands(commands, text);
             CommandFactory.AddSubscriptCommands(commands, text);
+            CommandFactory.AddMassNumberCommands(commands, text);
+            CommandFactory.AddHapticityCommands(commands, text);
+            CommandFactory.AddFluorinatedArylCommands(commands, text);
             CommandFactory.AddTripleBondCommands(commands, text);
 
             return commands;

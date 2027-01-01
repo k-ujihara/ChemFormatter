@@ -106,11 +106,11 @@ function apply({ range, start: offset, content }: Part, command: Command): void 
     case "styleByChar": {
       const script = scriptOf(text);
       const plain = content[command.start]!;
-      const char = script === "normal" ? undefined : style(plain, script);
+      const char = script === "normal" ? undefined : style(plain, script, command.withSurrogatePairs);
       if (char !== undefined) {
         setScript(text, "normal");
         text.setText(char);
-      } else if (script === "normal" && command.withBoldItalic) {
+      } else if (script === "normal" && command.withSurrogatePairs) {
         const textStyle = text.getTextStyle();
         const math = toMathCharacter(plain, Boolean(textStyle.isBold()), Boolean(textStyle.isItalic()), command.sansSerif);
         if (!math)

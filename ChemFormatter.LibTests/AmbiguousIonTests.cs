@@ -13,13 +13,12 @@ namespace ChemFormatter.Tests
         [TestMethod()]
         [DataRow("N3-", "N₃⁻ or N³⁻")]
         [DataRow("O2-", "O²⁻ or O₂⁻")]
-        [DataRow("O2+", "O²⁺ or O₂⁺")]
         [DataRow("C20H22+", "C₂₀H₂₂⁺ or C₂₀H₂²⁺")]
         [DataRow("C10H22\u2212", "C₁₀H₂₂⁻ or C₁₀H₂²⁻")]
-        [DataRow("Fe(OH)2+", "Fe(OH)²⁺ or Fe(OH)₂⁺")]
-        [DataRow("FeSCN2+", "FeSCN²⁺ or FeSCN₂⁺")]
+        [DataRow("Fe(OH)2+", "Fe(OH)₂⁺ or Fe(OH)²⁺")]
         [DataRow("Al(OC(CH3)3)2+", "Al(OC(CH₃)₃)²⁺ or Al(OC(CH₃)₃)₂⁺")]
-        [DataRow("CrCl2+", "CrCl²⁺ or CrCl₂⁺")]
+        [DataRow("CrCl2+", "CrCl₂⁺ or CrCl²⁺")]
+        [DataRow("CrCl3+", "CrCl₃⁺ or CrCl³⁺")]
         [DataRow("VO2+", "VO²⁺ or VO₂⁺")]
         [DataRow("NaN3, N3- and O2-.", "N₃⁻ or N³⁻, O²⁻ or O₂⁻")]
         [DataRow("BF4\u2013", "BF₄\u2013 or BF₄⁻")]
@@ -69,7 +68,7 @@ namespace ChemFormatter.Tests
             try
             {
                 CommonResourceManager.Culture = new CultureInfo("en");
-                var lines = AmbiguousIon.Describe(AmbiguousIon.Find("N3- O2- O2+ VO2+ UO2+ CrCl2+ TiO2+")).ToArray();
+                var lines = AmbiguousIon.Describe(AmbiguousIon.Find("N3- O2- FeCl2+ VO2+ CoBr2+ CrCl2+ TiO2+")).ToArray();
                 Assert.AreEqual(6, lines.Length);
                 Assert.AreEqual("N3- was read as N₃⁻. It could also be N³⁻.", lines[0]);
                 Assert.AreEqual("Ambiguous ions not shown: 2.", lines[5]);

@@ -1,6 +1,7 @@
-import { findHydrocarbonIons } from "./analyzers.ts";
+import { DECORATED_CP, findHydrocarbonIons } from "./analyzers.ts";
 import type { Analyzer } from "./commands.ts";
 import { FEATURES } from "./features.ts";
+import { isHalideOrHydroxide } from "./ions.ts";
 import { MINUS, normalize, toHyphenMinus } from "./normalize.ts";
 import { TO_SUBSCRIPT, TO_SUPERSCRIPT } from "./scripts.ts";
 import { formatWithUnicode } from "./unicode.ts";
@@ -15,16 +16,18 @@ const NONMETAL = "(?:Si|Cl|Br|Se|[HBCNOFPSI])";
 const PART = String.raw`[A-Z][a-z]?\d*`;
 // One digit after a nonmetal, an organic group, or a parenthesis, such as CrCl2+, which is [CrCl]2+ or [CrCl2]+. SO42- has two digits and Fe3+ is a metal, so they are not matched.
 const RE_ONE_DIGIT = new RegExp(
-  String.raw`(?<![A-Za-z0-9)\]}])(?:${PART}|\((?:${PART}|\((?:${PART})+\)\d*)+\)\d*)*(?<=(?:${NONMETAL}|Me|Et|Bu|Ph|Cp|\))[2-7])(?:\+|${MINUS})(?![A-Za-z0-9(])`, "gu");
+  String.raw`(?<![A-Za-z0-9)\]}]|${DECORATED_CP})(?:${PART}|\((?:${PART}|\((?:${PART})+\)\d*)+\)\d*)*(?<=(?:${NONMETAL}|Me|Et|Bu|Ph|Cp|\))[2-7])(?:\+|${MINUS})(?![A-Za-z0-9(])`, "gu");
 // A hyphen or a dash where a charge would be. In CH2–CH3 it is a bond.
 const RE_DASH = new RegExp(
-  String.raw`(?:(?<![A-Za-z0-9)\]}])(?:${PART}|\((?:${PART})+\)\d*)+|\[[^\[\]\s]+(?: [+\-\u2212\u2010\u2013] [^\[\]\s]+)*\]\d?)[\u2010\u2013](?=[\s,.;:)\]]|$)`, "gu");
+  String.raw`(?:(?<![A-Za-z0-9)\]}]|${DECORATED_CP})(?:${PART}|\((?:${PART})+\)\d*)+|\[[^\[\]\s]+(?: [+\-\u2212\u2010\u2013] [^\[\]\s]+)*\]\d?)[\u2010\u2013](?=[\s,.;:)\]]|$)`, "gu");
 /** Elements whose ions with one atom are common, such as S2-, so there is no need to ask. */
 const RE_COMMON = /^(?:S|Se|P|C|B|Si)\d[+\-]$/;
 
 const convert = (text: string, map: Map<string, string>) => text.split("").map(c => map.get(c) ?? c).join("");
-const withAtoms = (ion: string) => ion.slice(0, -1).replace(/\d+/g, n => convert(n, TO_SUBSCRIPT)) + convert(ion.slice(-1), TO_SUPERSCRIPT);
-const withCharge = (ion: string) => convert(ion.slice(0, -2), TO_SUBSCRIPT) + convert(ion.slice(-2), TO_SUPERSCRIPT);
+const show = (ion: string, chargeLength: number) =>
+  ion.slice(0, -chargeLength).replace(/\d+/g, n => convert(n, TO_SUBSCRIPT)) + convert(ion.slice(-chargeLength), TO_SUPERSCRIPT);
+const withAtoms = (ion: string) => show(ion, 1);
+const withCharge = (ion: string) => show(ion, 2);
 
 /** Finds only ions for which a mistake is likely. No result does not mean that there is no other reading. */
 export function findAmbiguousIons(original: string): AmbiguousIon[] {
@@ -48,8 +51,8 @@ export function findAmbiguousIons(original: string): AmbiguousIon[] {
     .flatMap(({ formula, isHydrocarbon }) => {
       const read = formatWithUnicode(formula, FEATURES.ionFormula).text;
       const atoms = withAtoms(formula);
-      // When the digit is read as a number of atoms, the other reading is likely only for azide (nitride) and hydrocarbons.
-      const other = read !== atoms ? atoms : isHydrocarbon || formula === "N3-" ? withCharge(formula) : undefined;
+      // When the digit is read as a number of atoms, the other reading is likely only for azide (nitride), hydrocarbons, and ions such as CrCl2+.
+      const other = read !== atoms ? atoms : isHydrocarbon || formula === "N3-" || formula.endsWith("+") && isHalideOrHydroxide(formula.slice(0, -1)) ? withCharge(formula) : undefined;
       return other ? [{ formula, read, other }] : [];
     });
   return [...dashes, ...digits];

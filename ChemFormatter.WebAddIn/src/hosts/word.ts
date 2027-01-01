@@ -1,7 +1,7 @@
 import type { Analyzer, Script } from "../core/commands.ts";
 import { nextScript } from "../core/commands.ts";
 import { DEFAULT_NMR_FORMAT, convertNmr, nmrFormatFromLabel } from "../core/nmr.ts";
-import type { NmrFormat } from "../core/nmr.ts";
+import type { CopyStyle, NmrFormat } from "../core/nmr.ts";
 import { normalize } from "../core/normalize.ts";
 import { style, toMathCharacter, toSmallCapitals, unstyle } from "../core/scripts.ts";
 import { UserMessage } from "../errors.ts";
@@ -66,30 +66,26 @@ export async function format(analyze: Analyzer): Promise<void> {
           break;
         case "character":
           setScript(font, "normal");
-          range.insertText(command.text, "Replace");
+          insertCharacter(range, command.text);
           break;
         case "styleByChar": {
-          const char = script === "normal" ? undefined : style(text, script);
+          const char = script === "normal" ? undefined : style(text, script, command.withSurrogatePairs);
           if (char !== undefined) {
             setScript(font, "normal");
-            range.insertText(char, "Replace");
+            insertCharacter(range, char);
           } else if (script === "normal" && hasSmallCaps && font.smallCaps && toSmallCapitals(text) !== text && text === text.toLowerCase()) {
             // A capital looks like a normal capital also in small capitals, so only lowercase letters are converted.
             font.smallCaps = false;
             range.insertText(toSmallCapitals(text), "Replace");
-          } else if (script === "normal" && command.withBoldItalic) {
+          } else if (script === "normal" && command.withSurrogatePairs) {
             const math = toMathCharacter(text, font.bold === true, font.italic === true, command.sansSerif);
             if (!math)
               break;
-            const { name } = font;
             if (math.bold)
               font.bold = false;
             if (math.italic)
               font.italic = false;
-            const inserted = range.insertText(math.text, "Replace");
-            // Word changes the font to Cambria Math, which would stay when the letter is changed back.
-            if (name)
-              inserted.font.name = name;
+            insertCharacter(range, math.text);
           }
           break;
         }
@@ -117,6 +113,14 @@ export async function format(analyze: Analyzer): Promise<void> {
   });
 }
 
+function insertCharacter(range: Word.Range, char: string) {
+  const { name } = range.font;
+  const inserted = range.insertText(char, "Replace");
+  // Word changes the font to one such as Cambria Math, which would stay when the letter is changed back.
+  if ((char.length > 1 || char === "ℎ") && name)
+    inserted.font.name = name;
+}
+
 function setScript(font: Word.Font, script: Script) {
   // Turned off first, because turning one on is not documented to turn the other off.
   if (script !== "subscript")
@@ -140,11 +144,11 @@ export async function formatNmr(): Promise<void> {
     // The new text, and where characters need formatting in it.
     let text = "";
     const italics: number[] = [];
-    const copies: { from: number; to: number }[] = [];
+    const copies: { from: number; to: number; style?: CopyStyle }[] = [];
     for (const segment of conversion.segments) {
       if ("copyFrom" in segment) {
         for (let i = 0; i < segment.length; i++)
-          copies.push({ from: segment.copyFrom + i, to: text.length + i });
+          copies.push({ from: segment.copyFrom + i, to: text.length + i, style: segment.style });
         text += selection.text.slice(segment.copyFrom, segment.copyFrom + segment.length);
       } else {
         if (segment.italic)
@@ -186,7 +190,13 @@ export async function formatNmr(): Promise<void> {
         source = above.range.getRange("End").expandTo(source);
     }
 
-    const fonts = originals.map(range => Object.fromEntries(COPIED_FONT.map(name => [name, range.font[name]])));
+    const copyStyles = {
+      none: {},
+      italic: { italic: true },
+      subscript: { subscript: true, superscript: false },
+      superscript: { subscript: false, superscript: true },
+    };
+    const fonts = originals.map((range, i) => ({ ...Object.fromEntries(COPIED_FONT.map(name => [name, range.font[name]])), ...copyStyles[copies[i]!.style ?? "none"] }));
     const inserted = source.insertText(text, "Replace");
     inserted.font.set({ bold: false, italic: false, subscript: false, superscript: false });
     inserted.select();

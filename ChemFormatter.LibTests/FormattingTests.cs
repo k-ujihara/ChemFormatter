@@ -33,7 +33,7 @@ namespace ChemFormatter.Tests
             Assert.AreEqual("", string.Join("\n", wrong));
         }
 
-        static string Unescape(string text)
+        internal static string Unescape(string text)
             => Regex.Replace(text, @"\\u([0-9a-f]{4})", n => ((char)Convert.ToInt32(n.Groups[1].Value, 16)).ToString());
 
         /// <summary>Later commands override earlier ones, as in the applications.</summary>

@@ -112,28 +112,17 @@ Most analysis classes have a static `MakeCommand(string)`, which makes commands 
 | Style as characters | `StyleByCharQuery` | Converts between subscript, superscript, small capital, and (with a setting) bold and italic formatting and Unicode characters |
 | NMR | `NMRSpectrumQuery` | Converts between a tab-separated table and running text |
 
-The regular expressions used by the first four are in `CommandFactory`.
+The regular expressions used by the first four are in `CommandFactory`. [FORMATTING_RULES.md](FORMATTING_RULES.md) describes the rules of all features, with examples.
 
-In ion formulas, one digit before the sign is ambiguous: it is a charge in Fe3+, but a number of atoms in NO3-. `SingleChargeIons` and `src/core/ions.ts` of the web add-in decide by comparing the charge with the usual valences:
+In ion formulas, a digit before the sign can be a charge, as in Fe3+, or a number of atoms, as in NO3-. `SingleChargeIons` and `src/core/ions.ts` of the web add-in decide, with the rules in [Ion formula](FORMATTING_RULES.md#ion-formula). Both files have the same lists, such as ligands and highest oxidation states, and a test of the web add-in checks that the lists are equal. `ChemFormatter.LibTests/Ions.tsv` has ions with the correct result, and the tests of both versions read it. To correct the reading of an ion, add it to this file first.
 
-- In an anion of two or more elements, the digit is a number of atoms. In ZnCl3-, a charge of 3- would need zinc with -2. The exceptions are ions such as PO3F2-, where phosphorus would be +7 as PO3F2 with -, but is +5 as PO3F with 2-.
-- In a cation, 4 or more is a number of atoms, as in XeF5+, because molecular ions with such a high charge are very rare. So are 2 and 3 if there is no metal, as in SCl3+.
-- In a cation with a metal, 2 and 3 stay ambiguous. Chromium is +3 both in [CrCl]2+ and in [CrCl2]+. They are read as a charge, and the user can be warned.
-- One element with a digit is a charge, as in Fe3+, and so is a digit after an abbreviation that is not a formula, as in EDTA4-.
-
-Ions that these rules do not decide, such as N3- and Ag(NH3)2+, are in short lists in both files. A test of the web add-in checks that the lists are equal. `ChemFormatter.LibTests/Ions.tsv` has ions with the correct result, and the tests of both versions read it. To correct the reading of an ion, add it to this file first.
-
-In a molecular formula that starts with C and H and ends with a nonmetal, such as C17H17N2O3+, the last number is a number of atoms. If it has two digits and could be a number of atoms and a charge, as in C4H4O62-, its last digit is read as a charge. Hydrocarbons such as C20H22+ are an exception: all digits are a number of atoms, unless there are more than 2 × C + 3 hydrogen atoms, as in C12H82+.
-
-In square brackets, a sign directly before a letter or a digit is not read as a charge, so only the last sign of [M-H]- becomes a superscript.
-
-The task pane of the web add-in and the sidebar of the Google add-on warn about ions with another likely reading, such as N3-, and about a dash where a charge would be, as in BF4–. The VSTO add-ins show the same warnings in a dialog after Ion Formula, only if the user turned this on in the settings dialog (Settings... on the ribbon). The default is off. The rules are in `src/core/ambiguity.ts` and `AmbiguousIon.cs`. `UserSettings` keeps the setting in the registry, under `HKEY_CURRENT_USER\Software\ChemFormatter`, so Word, Excel, and PowerPoint share it.
+`src/core/ambiguity.ts` and `AmbiguousIon.cs` find [ions with two readings](FORMATTING_RULES.md#ions-with-two-readings). The task pane of the web add-in and the sidebar of the Google add-on always show these warnings. The VSTO add-ins show them in a dialog after Ion Formula, only if the user turned this on in the settings dialog (Settings... on the ribbon). The default is off. `UserSettings` keeps the setting in the registry, under `HKEY_CURRENT_USER\Software\ChemFormatter`, so Word, Excel, and PowerPoint share it.
 
 ### Normalization and character positions
 
 `Utility.Normalize` replaces full-width letters and digits, and so on with their plain counterparts to simplify analysis. It always converts **one character to one character**, so positions found by analysis are valid in the original document. A conversion that changes the number of characters would shift the formatting to the wrong place.
 
-Minus signs, hyphens, and dashes are kept apart. The minus sign (U+2212) is read only as a charge or a negative sign. Hyphens (U+2010, U+2011) are read as a hyphen, as in *t*-Bu, or a range. The en dash (U+2013) is read only as a range of numbers, because L–L and d–f are not prefixes. The exceptions are the pairs *cis*–*trans*, *syn*–*anti*, and *endo*–*exo*. The hyphen-minus (U+002D) on the keyboard is used for all of these, so it is read as any of them. In rules, use `Utility.Minus`, `Utility.Hyphen`, or `Utility.Range` (`MINUS`, `HYPHEN`, or `RANGE` in the web add-in) instead of `-`.
+Minus signs, hyphens, and dashes are kept apart, because they [have different meanings](FORMATTING_RULES.md#steps-common-to-all-commands). In rules, use `Utility.Minus`, `Utility.Hyphen`, or `Utility.Range` (`MINUS`, `HYPHEN`, or `RANGE` in the web add-in) instead of `-`.
 
 Only "Style as characters" skips normalization, because it handles the Unicode characters themselves.
 
@@ -180,7 +169,7 @@ Positions count from 0 at the start of the selected text. Converting them to pos
 
 The results of `ChangeScriptCommand` and `StyleByCharCommand` depend on the current formatting. Analysis does not know the formatting, so the application side decides.
 
-Commands other than those for NMR normally keep the length of the text. The exception is Style as characters: a mathematical bold or italic character such as 𝑡 takes two UTF-16 code units. `StyleByCharQuery` therefore returns its commands in order from the end of the text, so that the positions of the remaining commands stay valid. Word changes the font of such a character to Cambria Math, so the Word add-ins set the original font again.
+Commands other than those for NMR normally keep the length of the text. The exception is Unicode characters that take two UTF-16 code units, such as the italic 𝑡 and the superscript 𐞥, which are used only with a setting. `StyleByCharQuery` and `CharacterFormatting` therefore return the commands for characters last and in order from the end of the text, so that the positions of the remaining commands stay valid. Word changes the font of such a character to Cambria Math, so the Word add-ins set the original font again.
 
 ### Unicode characters instead of formatting
 
@@ -217,6 +206,8 @@ flowchart TD
 The result is typed after the original text, and the original is deleted at the end. Comments are copied from the original to keep their formatting.
 
 `NMRFormat` selects the order of the output and whether *J* is italic. The Word add-in saves the selected format in the custom document property `NMR Format` and reads it when a document is opened. It does not write the property to a document that uses the default format and does not have the property yet.
+
+[FORMATTING_RULES.md](FORMATTING_RULES.md#nmr) describes which peaks are read.
 
 ## Ribbon and translations
 
@@ -300,8 +291,9 @@ The C# tests (`ChemFormatter.LibTests`) and the TypeScript tests (`ChemFormatter
 |---|---|
 | `Formatting.tsv` | Chemical formulas, ion formulas, chemical names, references, and optical rotations. The formatting is written with tags such as `<sub>`. |
 | `Ions.tsv` | Single ions, with the result in Unicode characters |
+| `NmrPeaks.tsv` | Single NMR peaks, with the shift, integration, multiplicity, coupling constants, and comment that are read, or `not read` |
 
-When you change a rule, add a line to one of these files first, and then change both versions. The files do not cover the other features: NMR data, sub-digits, conversion between styles and Unicode characters, and the warnings about ions have separate tests in each version. The Google add-on uses the TypeScript code itself.
+When you change a rule, add a line to one of these files first, and then change both versions and [FORMATTING_RULES.md](FORMATTING_RULES.md). Tests of the web add-in check the examples in that document. The files do not cover the other features: the conversion of whole NMR spectra, sub-digits, conversion between styles and Unicode characters, and the warnings about ions have separate tests in each version. The Google add-on uses the TypeScript code itself.
 
 ### Differences in application
 

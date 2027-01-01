@@ -79,9 +79,11 @@ namespace ChemFormatter.ExcelAddIn
                         case CharacterCommand cmd:
                             SelectAndAction(save.Start, cmd, (chars) =>
                             {
-                                chars.Font.Subscript = false;
-                                chars.Font.Superscript = false;
-                                chars.Text = cmd.Character.ToString();
+                                chars.Text = cmd.Character;
+                                // Afterwards and for all chars, as with the bold and italic characters below.
+                                var inserted = Range.Characters[save.Start + cmd.Start, cmd.Character.Length];
+                                inserted.Font.Subscript = false;
+                                inserted.Font.Superscript = false;
                             });
                             break;
                         case ItalicCommand cmd:
@@ -145,27 +147,25 @@ namespace ChemFormatter.ExcelAddIn
                                 char oldChar = chars.Text[0];
                                 if (chars.Font.Subscript != false)
                                 {
-                                    if (!StyleByCharQuery.SubscriptConversionTable.TryGetValue(oldChar, out char newChar))
-                                        newChar = '\0';
-                                    if (newChar != '\0')
+                                    if (StyleByCharQuery.SubscriptConversionTable.TryGetValue(oldChar, out var subscript))
                                     {
                                         chars.Font.Superscript = false;
                                         chars.Font.Subscript = false;
-                                        chars.Text = new string(new char[] { newChar });
+                                        chars.Text = subscript;
                                     }
                                 }
                                 else if (chars.Font.Superscript != false)
                                 {
-                                    if (!StyleByCharQuery.SuperscriptConversionTable.TryGetValue(oldChar, out char newChar))
-                                        newChar = '\0';
-                                    if (newChar != '\0')
+                                    if (StyleByCharQuery.TryGetSuperscript(oldChar, cmd.WithSurrogatePairs, out var superscript))
                                     {
-                                        chars.Font.Superscript = false;
-                                        chars.Font.Subscript = false;
-                                        chars.Text = new string(new char[] { newChar });
+                                        chars.Text = superscript;
+                                        // Afterwards and for all chars, as with the bold and italic characters below.
+                                        var inserted = Range.Characters[save.Start + cmd.Start, superscript.Length];
+                                        inserted.Font.Superscript = false;
+                                        inserted.Font.Subscript = false;
                                     }
                                 }
-                                else if (cmd.WithBoldItalic && StyleByCharQuery.TryGetMathCharacter(oldChar, IsOn((object)chars.Font.Bold), IsOn((object)chars.Font.Italic), cmd.SansSerif, out var math))
+                                else if (cmd.WithSurrogatePairs && StyleByCharQuery.TryGetMathCharacter(oldChar, IsOn((object)chars.Font.Bold), IsOn((object)chars.Font.Italic), cmd.SansSerif, out var math))
                                 {
                                     chars.Text = math.Text;
                                     // Afterwards and for both chars. Otherwise, the second one can stay bold.
@@ -180,7 +180,6 @@ namespace ChemFormatter.ExcelAddIn
                         case UnstyleByCharCommand cmd:
                             SelectAndAction(save.Start, cmd, (chars) =>
                             {
-                                char oldChar = chars.Text[0];
                                 if (StyleByCharQuery.MathRevTable.TryGetValue((string)chars.Text, out var math))
                                 {
                                     if (math.Bold)
@@ -189,19 +188,17 @@ namespace ChemFormatter.ExcelAddIn
                                         chars.Font.Italic = true;
                                     chars.Text = math.Plain.ToString();
                                 }
-                                else if (StyleByCharQuery.SubscriptRevTable.ContainsKey(oldChar))
+                                else if (StyleByCharQuery.SubscriptRevTable.TryGetValue((string)chars.Text, out char fromSubscript))
                                 {
-                                    char newChar = StyleByCharQuery.SubscriptRevTable[oldChar];
                                     chars.Font.Subscript = true;
-                                    chars.Text = new string(new char[] { newChar });
+                                    chars.Text = fromSubscript.ToString();
                                 }
-                                else if (StyleByCharQuery.SuperscriptRevTable.ContainsKey(oldChar))
+                                else if (StyleByCharQuery.SuperscriptRevTable.TryGetValue((string)chars.Text, out char fromSuperscript))
                                 {
-                                    char newChar = StyleByCharQuery.SuperscriptRevTable[oldChar];
                                     chars.Font.Superscript = true;
-                                    chars.Text = new string(new char[] { newChar });
+                                    chars.Text = fromSuperscript.ToString();
                                 }
-                                else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(oldChar, out char capital))
+                                else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue((string)chars.Text, out char capital))
                                 {
                                     chars.Font.Size = chars.Font.Size * 0.8;
                                     chars.Text = capital.ToString();

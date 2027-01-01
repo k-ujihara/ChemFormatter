@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FEATURES, featuresWithBoldItalic } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { FEATURES, featuresWithSurrogatePairs } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
 import { featuresWithCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import { format } from "../src/slides.ts";
 import { FakeRange, cell, group, image, install, shape, table, text } from "./fake-slides.ts";
@@ -104,11 +104,11 @@ test("italic letters as characters and back, in several paragraphs", () => {
   install({ type: "PAGE_ELEMENT", elements: [shape(range)] });
   const selected = { type: "PAGE_ELEMENT", elements: [] as unknown[] };
   format(FEATURES.chemName);
-  format(featuresWithBoldItalic(FEATURES).styleAsChar);
+  format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
   assert.equal(String(new FakeRange(range.chars)), "𝑡-Bu, 𝑁-x\n𝑁-y");
   selected.elements = [shape(new FakeRange(range.chars))];
   install(selected);
-  format(featuresWithBoldItalic(FEATURES).styleAsChar);
+  format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
   assert.equal(String(new FakeRange(range.chars)), "<i>t</i>-Bu, <i>N</i>-x\n<i>N</i>-y");
 });
 
@@ -117,7 +117,7 @@ test("bold and bold italic characters", () => {
   range.chars.slice(0, 4).forEach((c, i) => { c.bold = true; c.italic = i > 1; });
   for (const expected of ["𝟏𝐚<i>𝟐</i>𝒃", "<b>1a</b><i>2b</i>"]) {
     install({ type: "PAGE_ELEMENT", elements: [shape(new FakeRange(range.chars))] });
-    format(featuresWithBoldItalic(FEATURES).styleAsChar);
+    format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
     assert.equal(String(new FakeRange(range.chars)), expected);
   }
 });

@@ -83,16 +83,16 @@ function apply({ text, start: offset, content }: Part, command: Command): void {
       break;
     case "character":
       replace(text, start, end, command.text);
-      setScript(text, start, end, "normal");
+      setScript(text, start, start + command.text.length - 1, "normal");
       break;
     case "styleByChar": {
       const script = scriptAt(text, start);
       const plain = content[command.start]!;
-      const char = script === "normal" ? undefined : style(plain, script);
+      const char = script === "normal" ? undefined : style(plain, script, command.withSurrogatePairs);
       if (char !== undefined) {
         replace(text, start, end, char);
-        setScript(text, start, end, "normal");
-      } else if (script === "normal" && command.withBoldItalic) {
+        setScript(text, start, start + char.length - 1, "normal");
+      } else if (script === "normal" && command.withSurrogatePairs) {
         const math = toMathCharacter(plain, Boolean(text.isBold(start)), Boolean(text.isItalic(start)), command.sansSerif);
         if (!math)
           break;

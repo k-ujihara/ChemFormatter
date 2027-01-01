@@ -1,5 +1,5 @@
 import { convertNmr } from "../../ChemFormatter.WebAddIn/src/core/nmr.ts";
-import type { NmrConversion, NmrFormat } from "../../ChemFormatter.WebAddIn/src/core/nmr.ts";
+import type { CopyStyle, NmrConversion, NmrFormat } from "../../ChemFormatter.WebAddIn/src/core/nmr.ts";
 import { normalize } from "../../ChemFormatter.WebAddIn/src/core/normalize.ts";
 import { copyStyle, pasteStyle, selectedParts } from "./docs.ts";
 import type { Part, Style, Text } from "./docs.ts";
@@ -11,7 +11,7 @@ type Parent = GoogleAppsScript.Document.Body;
 interface Line extends Part { paragraph: Paragraph; index: number; offset: number }
 
 /** Text to write, with the characters whose formatting differs from the rest. */
-interface Content { text: string; italics: number[]; styles: { position: number; style: Style }[] }
+interface Content { text: string; italics: number[]; styles: { position: number; style: Style; added?: CopyStyle }[] }
 
 export function formatNmr(nmrFormat: NmrFormat): "done" | "noSelection" | "nmrNotRecognized" {
   const parts = selectedParts();
@@ -71,8 +71,9 @@ function toContents(conversion: NmrConversion, selected: string, styleAt: (posit
   for (const segment of conversion.segments) {
     let current = contents[contents.length - 1]!;
     if ("copyFrom" in segment) {
-      for (let i = 0; i < segment.length; i++)
-        current.styles.push({ position: current.text.length + i, style: styleAt(segment.copyFrom + i) });
+      for (let i = 0; i < segment.length; i++) {
+        current.styles.push({ position: current.text.length + i, style: styleAt(segment.copyFrom + i), added: segment.style });
+      }
       current.text += selected.slice(segment.copyFrom, segment.copyFrom + segment.length);
       continue;
     }
@@ -96,8 +97,13 @@ function insert(target: Text, at: number, { text, italics, styles }: Content, ba
   target.setTextAlignment(at, end, DocumentApp.TextAlignment.NORMAL);
   for (const position of italics)
     target.setItalic(at + position, at + position, true);
-  for (const { position, style } of styles)
+  for (const { position, style, added } of styles) {
     pasteStyle(target, at + position, at + position, style);
+    if (added === "italic")
+      target.setItalic(at + position, at + position, true);
+    else if (added)
+      target.setTextAlignment(at + position, at + position, added === "subscript" ? DocumentApp.TextAlignment.SUBSCRIPT : DocumentApp.TextAlignment.SUPERSCRIPT);
+  }
 }
 
 function writeText(lines: Line[], first: Line, last: Line, { start, length }: NmrConversion, content: Content, base: Style): void {

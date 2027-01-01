@@ -4,7 +4,7 @@ const keyOf = (name: string) => `${Office.context.partitionKey ?? ""}ChemFormatt
 
 const SHOW_DIALOG = "showDialog";
 const USE_CHARACTERS = "useCharacters";
-const CONVERT_BOLD_ITALIC = "convertBoldItalic";
+const USE_SURROGATE_PAIRS = "useSurrogatePairs";
 const USE_SANS_SERIF = "useSansSerif";
 
 /** The default is false. */
@@ -34,9 +34,9 @@ export const setShowDialog = (value: boolean) => setFlag(SHOW_DIALOG, value);
 export const getUseCharacters = () => getFlag(USE_CHARACTERS);
 export const setUseCharacters = (value: boolean) => setFlag(USE_CHARACTERS, value);
 
-/** Whether Style as char also converts bold and italic characters. */
-export const getConvertBoldItalic = () => getFlag(CONVERT_BOLD_ITALIC);
-export const setConvertBoldItalic = (value: boolean) => setFlag(CONVERT_BOLD_ITALIC, value);
+/** Whether to use Unicode characters with two UTF-16 code units: bold and italic characters with Style as char, and superscripts such as q. */
+export const getUseSurrogatePairs = () => getFlag(USE_SURROGATE_PAIRS);
+export const setUseSurrogatePairs = (value: boolean) => setFlag(USE_SURROGATE_PAIRS, value);
 
 /** Whether Style as char uses sans-serif characters for bold and italic. */
 export const getUseSansSerif = () => getFlag(USE_SANS_SERIF);

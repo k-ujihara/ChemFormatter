@@ -27,10 +27,19 @@ namespace ChemFormatter
 {
     public static class AlphaDQuery
     {
+        const string Temperature = @"[0-9]{2}(?:\.[0-9])?(?: ?°C)?";
+        const string Sign = @"[+\-\u2010\u2212\u2013±]";
+
         /// <summary>
-        /// [α]<sub>D</sub><sup>20</sup> +25.4° (<i>c</i> 1.23, CHCl<sub>3</sub>)
+        /// [α]<sub>D</sub><sup>20</sup> +25.4° (<i>c</i> 1.23, CHCl<sub>3</sub>).
+        /// The temperature is also written before D, or after a space if a value follows. The conditions are in parentheses,
+        /// or after a comma, as in [α]25D = +14.6, c = 2.0, in MeOH.
         /// </summary>
-        public static Regex ReAlphaD20 = new Regex(@"\[(?<a>a|α)\](?<d>D)(?<temp>\d\d(?:\.\d)?)?\b (?<deg>(?:\+|" + Utility.Minus + @")\d+(?:\.\d+)?°?)?( \((?<c>c) (?<conc>\d+(?:\.\d+)?)(?:\, (?<solv>.+))?\))?", RegexOptions.Compiled); 
+        public static Regex ReAlphaD20 = new Regex(@"\[(?<a>a|α)\] ?(?:(?<temp>" + Temperature + ") ?(?<d>D)|(?<d>D)(?:(?<temp>" + Temperature + ")| (?<temp>" + Temperature + ")(?= ?(?:=|" + Sign + @")))?)(?!\w)"
+            + "(?: ?[=:]? ?(?:" + Sign + @" ?)?[0-9]+(?:\.[0-9]+)?(?: ?± ?[0-9]+(?:\.[0-9]+)?)? ?°?)?"
+            + @"(?: ?\((?<conditions>[^()\[\]\r\n]*)\)|,? (?<conditions>c(?: ?= ?| )[0-9]+(?:\.[0-9]+)?(?:, (?:in )?[A-Za-z0-9/]+)?))?", RegexOptions.Compiled);
+        static Regex ReConcentration { get; } = new Regex("(?<=^|[,;] )c(?= ?=? ?[0-9])", RegexOptions.Compiled);
+        static Regex ReSolventDigits { get; } = new Regex("(?<=[A-Za-z)])(?<!(?:^|[,;] )c)[0-9]+", RegexOptions.Compiled);
 
         public static IEnumerable<PCommand> MakeCommand(string text)
         {
@@ -47,9 +56,15 @@ namespace ChemFormatter
                 g = match.Groups["temp"];
                 if (g.Success)
                     commands.Add(new SuperscriptCommand(g.Index, g.Length));
-                g = match.Groups["c"];
-                if (g.Success)
-                    commands.Add(new ItalicCommand(g.Index, g.Length));
+                g = match.Groups["conditions"];
+                // Without a concentration, the parentheses may contain anything, such as (Table S2).
+                if (g.Success && ReConcentration.IsMatch(g.Value))
+                {
+                    foreach (Match c in ReConcentration.Matches(g.Value))
+                        commands.Add(new ItalicCommand(g.Index + c.Index, c.Length));
+                    foreach (Match digits in ReSolventDigits.Matches(g.Value))
+                        commands.Add(new SubscriptCommand(g.Index + digits.Index, digits.Length));
+                }
             }
 
             return commands;
