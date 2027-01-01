@@ -1,8 +1,8 @@
 # ChemFormatter Architecture
 
-ChemFormatter has two implementations: three VSTO add-ins for Word, Excel, and PowerPoint with a library that they share, and a web add-in written in TypeScript. This document describes the overall structure for people who change the code. For usage, see [README.md](../README.md).
+ChemFormatter has three versions: three VSTO add-ins for Word, Excel, and PowerPoint with a library that they share, a web add-in for the same applications, and an add-on for Google Docs, Google Sheets, and Google Slides. The web add-in and the Google add-on are written in TypeScript and share the analysis code, so the analysis is implemented twice: in C# and in TypeScript. This document describes the overall structure for people who change the code. For usage, see [README.md](../README.md).
 
-The sections up to "Build and installers" are about the VSTO add-ins. The web add-in has the same basic idea and is described in [Web add-in](#web-add-in).
+The sections up to "Build and installers" are about the VSTO add-ins. The other two have the same basic idea and are described in [Web add-in](#web-add-in) and [Google add-on](#google-add-on).
 
 ## Basic idea
 
@@ -60,6 +60,7 @@ flowchart TB
 | `Ribbon.ttinclude` | T4 template of the ribbon, shared by the three add-ins |
 | `Version.cs` | The only place where the version is defined, including that of the web add-in |
 | `ChemFormatter.WebAddIn` | Web add-in (Office.js). Not part of the solution. |
+| `ChemFormatter.GoogleAddOn` | Google add-on (Apps Script). Not part of the solution. |
 
 Everything except the web add-in targets .NET Framework 4.8.1.
 
@@ -326,6 +327,35 @@ Each version has its own URL, such as `https://k-ujihara.github.io/ChemFormatter
 
 The `gh-pages` branch keeps the files of all versions. If it is deleted, add-ins of older versions stop working at the next deployment. For development and installation, see [ChemFormatter.WebAddIn](../ChemFormatter.WebAddIn/README.md).
 
+## Google add-on
+
+`ChemFormatter.GoogleAddOn` runs in Google Docs, Google Sheets, and Google Slides. It is an Apps Script, which runs on Google's servers. It imports the analysis from `ChemFormatter.WebAddIn/src/core`, so a change to the rules there applies to both.
+
+```mermaid
+flowchart LR
+    M["Extensions menu"] --> E["main.ts, main-sheets.ts,<br/>main-slides.ts"]
+    B["Sidebar"] --> E
+    E --> A["addon.ts<br/>menu, sidebar, settings"]
+    A --> K["src/core of the web add-in<br/>analysis"]
+    E --> H["docs.ts, sheets.ts, slides.ts<br/>application"]
+    H -->|"Apps Script"| O["Document"]
+```
+
+`scripts/build.mjs` bundles the code into one `Code.js` for each application, because Apps Script does not load modules: `dist` for Google Docs, `dist-sheets`, and `dist-slides`. Apps Script finds only functions at the top level, so the script also adds one for each command and setting. Each script asks only for access to its own kind of file.
+
+| | Google Docs | Google Sheets | Google Slides |
+|---|---|---|---|
+| Subscripts and superscripts | Formatting | Unicode characters | Formatting |
+| Italic and bold | Formatting | Formatting | Formatting |
+| Small capitals | Unicode character | Unicode character | Unicode character |
+| Style as characters | Supported | Not supported | Supported |
+| NMR | Supported | Not supported | Not supported |
+
+- **Google Sheets**: a script can make a part of a cell italic or bold, but not subscript or superscript. `src/core/unicode.ts` replaces those with characters, as in Excel cells in the web add-in.
+- **Messages**: the sidebar shows the result of each command and the warnings about ions. Commands in the menu show a message only when something could not be formatted.
+
+It is not yet on the Google Workspace Marketplace. For installation and development, see [ChemFormatter.GoogleAddOn](../ChemFormatter.GoogleAddOn/README.md).
+
 ## Adding a feature
 
 1. Add an analysis class with `MakeCommand` to `ChemFormatter.Lib`.
@@ -335,5 +365,6 @@ The `gh-pages` branch keeps the files of all versions. If it is deleted, add-ins
 5. Add the button to `Ribbon.ttinclude` and each `Ribbon.tt`, and regenerate `Ribbon.cs`.
 6. Add a click handler to each `ThisAddIn.cs` that passes the analysis function to `Fire`.
 7. For the web add-in, port the analysis to `src/core/analyzers.ts`, add it to `src/core/features.ts`, and add a button to `scripts/manifest.mjs` and `static/taskpane.html`. Add the icon to `scripts/New-Icons.ps1` and run it. The feature reaches users only after the version in `Version.cs` is raised and they install the add-in again.
+8. For the Google add-on, add the name of the feature and a function to `main.ts`, `main-sheets.ts`, and `main-slides.ts`, whichever should have it, and the name of the function to `scripts/build.mjs`. The labels in the menu and the sidebar are in `src/strings.ts`.
 
-The applying classes and the ribbon of the VSTO add-ins have no automated tests, and the web add-in is tested with simulated Office objects, so check them in the actual Office applications.
+The applying classes and the ribbon of the VSTO add-ins have no automated tests, and the web add-in and the Google add-on are tested with simulated objects, so check them in the actual Office and Google applications.

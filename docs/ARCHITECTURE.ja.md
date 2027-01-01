@@ -1,8 +1,8 @@
 # ChemFormatter のアーキテクチャー
 
-ChemFormatter には 2 つの実装があります。Word、Excel、PowerPoint 用の 3 つの VSTO アドインとその共有ライブラリー、そして TypeScript で書いた Web アドインです。この文書は、コードを変更する人に向けて全体の構造を説明します。使い方は [README.ja.md](../README.ja.md) を参照してください。
+ChemFormatter には 3 つの版があります。Word、Excel、PowerPoint 用の 3 つの VSTO アドインとその共有ライブラリー、同じアプリケーション用の Web アドイン、そして Google ドキュメント、スプレッドシート、スライド用の Google アドオンです。Web アドインと Google アドオンは TypeScript で書かれ、解析のコードを共有しています。そのため、解析の実装は C# と TypeScript の 2 つです。この文書は、コードを変更する人に向けて全体の構造を説明します。使い方は [README.ja.md](../README.ja.md) を参照してください。
 
-「ビルドとインストーラー」までは VSTO アドインの説明です。Web アドインも基本の考え方は同じで、「[Web アドイン](#web-アドイン)」で説明します。
+「ビルドとインストーラー」までは VSTO アドインの説明です。ほかの 2 つも基本の考え方は同じで、「[Web アドイン](#web-アドイン)」と「[Google アドオン](#google-アドオン)」で説明します。
 
 ## 基本の考え方
 
@@ -60,6 +60,7 @@ flowchart TB
 | `Ribbon.ttinclude` | 3 つのアドインで共有するリボンの T4 テンプレート |
 | `Version.cs` | Web アドインも含めて、バージョンを定義する唯一の場所 |
 | `ChemFormatter.WebAddIn` | Web アドイン (Office.js)。ソリューションには含まれません。 |
+| `ChemFormatter.GoogleAddOn` | Google アドオン (Apps Script)。ソリューションには含まれません。 |
 
 対象フレームワークは、Web アドインを除いてすべて .NET Framework 4.8.1 です。
 
@@ -326,6 +327,35 @@ flowchart LR
 
 `gh-pages` ブランチには、すべてのバージョンのファイルを保管しています。削除すると、次に公開したときに、古いバージョンのアドインが動かなくなります。開発とインストールの方法は [ChemFormatter.WebAddIn](../ChemFormatter.WebAddIn/README.ja.md) を参照してください。
 
+## Google アドオン
+
+`ChemFormatter.GoogleAddOn` は、Google ドキュメント、スプレッドシート、スライドで動きます。Google のサーバーで動く Apps Script です。解析には `ChemFormatter.WebAddIn/src/core` を読み込んで使うので、そこの規則を変えると両方に反映されます。
+
+```mermaid
+flowchart LR
+    M["「拡張機能」メニュー"] --> E["main.ts, main-sheets.ts,<br/>main-slides.ts"]
+    B["サイドバー"] --> E
+    E --> A["addon.ts<br/>メニュー、サイドバー、設定"]
+    A --> K["Web アドインの src/core<br/>解析"]
+    E --> H["docs.ts, sheets.ts, slides.ts<br/>適用"]
+    H -->|"Apps Script"| O["文書"]
+```
+
+Apps Script はモジュールを読み込めないので、`scripts/build.mjs` が、アプリケーションごとに 1 つの `Code.js` にまとめます。Google ドキュメント用は `dist`、ほかは `dist-sheets` と `dist-slides` に作ります。Apps Script が見つけられるのは最上位の関数だけなので、コマンドと設定ごとの関数も加えます。各スクリプトがアクセスを求めるのは、対象の種類のファイルだけです。
+
+| | Google ドキュメント | Google スプレッドシート | Google スライド |
+|---|---|---|---|
+| 下付き・上付き | 書式 | Unicode の文字 | 書式 |
+| 斜体・太字 | 書式 | 書式 | 書式 |
+| 小型大文字 | Unicode の文字 | Unicode の文字 | Unicode の文字 |
+| 文字でスタイル | 対応 | 非対応 | 対応 |
+| NMR | 対応 | 非対応 | 非対応 |
+
+- **Google スプレッドシート**: スクリプトは、セル内の一部を斜体や太字にできますが、下付きや上付きにはできません。Web アドインの Excel のセルと同じように、`src/core/unicode.ts` が文字に置き換えます。
+- **メッセージ**: サイドバーは、各コマンドの結果とイオンの警告を表示します。メニューのコマンドは、書式を設定できなかったものがあるときだけ、メッセージを表示します。
+
+Google Workspace Marketplace では、まだ公開していません。インストールと開発の方法は [ChemFormatter.GoogleAddOn](../ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
+
 ## 機能を追加するとき
 
 1. `ChemFormatter.Lib` に、`MakeCommand` を持つ解析クラスを追加します。
@@ -335,5 +365,6 @@ flowchart LR
 5. `Ribbon.ttinclude` と各 `Ribbon.tt` にボタンを追加し、`Ribbon.cs` を再生成します。
 6. 各 `ThisAddIn.cs` にクリック時の処理を追加し、`Fire` に解析関数を渡します。
 7. Web アドインでは、解析を `src/core/analyzers.ts` に移植して `src/core/features.ts` に登録し、`scripts/manifest.mjs` と `static/taskpane.html` にボタンを追加します。アイコンは `scripts/New-Icons.ps1` に追加して実行します。利用者が新しい機能を使えるのは、`Version.cs` のバージョンを上げて公開し、利用者がアドインを入れ直した後です。
+8. Google アドオンでは、`main.ts`、`main-sheets.ts`、`main-slides.ts` のうち、対応するアプリケーションのものに機能の名前と関数を追加し、関数の名前を `scripts/build.mjs` にも加えます。メニューとサイドバーの表示名は `src/strings.ts` にあります。
 
-VSTO アドインの適用クラスとリボンには自動テストがなく、Web アドインのテストは模擬オブジェクトを使っています。実際の Office で動作を確認してください。
+VSTO アドインの適用クラスとリボンには自動テストがなく、Web アドインと Google アドオンのテストは模擬オブジェクトを使っています。実際の Office と Google のアプリケーションで動作を確認してください。

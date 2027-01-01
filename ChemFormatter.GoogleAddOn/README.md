@@ -1,13 +1,13 @@
-# ChemFormatter for Google Docs, Google Sheets, and Google Slides (prototype)
+# ChemFormatter Google add-on
 
 English | [日本語](README.ja.md)
 
-A prototype of ChemFormatter built with Google Apps Script. In Google Docs, it has all the features of the Word add-ins. For the others, see [Google Sheets](#google-sheets) and [Google Slides](#google-slides).
+ChemFormatter for Google Docs, Google Sheets, and Google Slides, built with Google Apps Script. It uses the same analysis code as the [web add-in](../ChemFormatter.WebAddIn/README.md). In Google Docs, it has all the features of the Word add-ins. For the others, see [Google Sheets](#google-sheets) and [Google Slides](#google-slides).
 
 > [!NOTE]
 > The automated tests use simulated Google objects. The scripts also work in the actual Google Docs, Google Sheets, and Google Slides, but check changes there too.
 
-## Try it
+## Install
 
 Node.js 22.18 or later is required.
 
@@ -55,7 +55,7 @@ Each document has to be added in this way. To use the add-on in all documents, i
 
 ## Google Sheets
 
-The script for Google Sheets is separate, and is built in `dist-sheets`. Follow the steps in [Try it](#try-it) with a spreadsheet and the files in `dist-sheets`. Select cells, and choose a command in the submenu of the Extensions menu or in the sidebar.
+The script for Google Sheets is separate, and is built in `dist-sheets`. Follow the steps in [Install](#install) with a spreadsheet and the files in `dist-sheets`. Select cells, and choose a command in the submenu of the Extensions menu or in the sidebar.
 
 Google Sheets does not let scripts make a part of a cell subscript or superscript, so the result is different from that in Google Docs:
 
@@ -81,7 +81,7 @@ What to check in the actual Google Sheets:
 
 ## Google Slides
 
-The script for Google Slides is built in `dist-slides`. Follow the steps in [Try it](#try-it) with a presentation and the files in `dist-slides`.
+The script for Google Slides is built in `dist-slides`. Follow the steps in [Install](#install) with a presentation and the files in `dist-slides`.
 
 - Select text, table cells, or shapes. The whole text of selected cells and shapes is formatted, including tables and groups. When only slides are selected, nothing is formatted.
 - Subscripts, superscripts, italic, and bold are applied as formatting. Small capitals are always Unicode characters, such as `ʟ`. A setting in the sidebar changes subscripts and superscripts to Unicode characters.

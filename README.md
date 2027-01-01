@@ -2,18 +2,19 @@
 
 English | [日本語](README.ja.md)
 
-ChemFormatter is a chemical formatter add-in for Microsoft Word, Excel, and PowerPoint. There are two versions.
+ChemFormatter is a chemical formatter add-in for Microsoft Word, Excel, and PowerPoint, and for Google Docs, Google Sheets, and Google Slides. There are three versions.
 
-| | VSTO add-in | Web add-in |
-|---|---|---|
-| Runs on | Windows | Windows, Mac, and Office on the web |
-| Subscripts and superscripts in Excel cells | Formatting | Unicode characters, such as CH₃OH |
-| Italic and bold in Excel cells | Yes | No |
-| Install | [Installer](#install) | [Web page](https://k-ujihara.github.io/ChemFormatter/) |
+| | VSTO add-in | Web add-in | Google add-on |
+|---|---|---|---|
+| Applications | Word, Excel, PowerPoint | Word, Excel, PowerPoint | Google Docs, Google Sheets, Google Slides |
+| Runs on | Windows | Windows, Mac, and Office on the web | Web browsers |
+| Subscripts and superscripts in cells | Formatting | Unicode characters, such as CH₃OH | Unicode characters, such as CH₃OH |
+| Italic and bold in cells | Yes | No | Yes |
+| "Style as char" | Word, Excel, PowerPoint | Word, PowerPoint | Google Docs, Google Slides |
+| NMR commands | Word | Word | Google Docs |
+| Install | [Installer](#vsto-add-in) | [Web page](https://k-ujihara.github.io/ChemFormatter/) | [Apps Script](#google-add-on) |
 
-On Windows, the VSTO add-in is recommended.
-
-There is also a [prototype for Google Docs, Google Sheets, and Google Slides](#google-docs-google-sheets-and-google-slides-prototype).
+For Microsoft Office on Windows, the VSTO add-in is recommended.
 
 ## Install
 
@@ -36,14 +37,15 @@ msiexec /i ChemFormatter-<version>.msi /qn ADDLOCAL=Main,Word,Excel
 
 Open https://k-ujihara.github.io/ChemFormatter/ and follow the instructions for your computer. For the differences from the VSTO add-in and for development, see [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md).
 
-### Google Docs, Google Sheets, and Google Slides (prototype)
+### Google add-on
 
-In Google Docs, the prototype has all the features of the Word add-ins. In Google Slides, it has all of them except the NMR commands. In Google Sheets, subscripts and superscripts become Unicode characters, such as CH₃OH, and "Style as char" and the NMR commands are not available. The prototype uses the same analysis code as the web add-in. It is not on the Google Workspace Marketplace and is not included in the releases. To try it, build it with Node.js and add it to a document, spreadsheet, or presentation as an Apps Script. See [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
+The add-on is not yet on the Google Workspace Marketplace, and is not included in the releases. For now, build it with Node.js and add it to a document, spreadsheet, or presentation as an Apps Script. For the steps, the differences between the three applications, and development, see [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
 
 ### Older versions
 
 - VSTO add-in: uninstall the installed version in Windows Settings, and then download the installer of the older version from [Releases](https://github.com/k-ujihara/ChemFormatter/releases).
 - Web add-in: choose the version in [Versions](https://k-ujihara.github.io/ChemFormatter/#versions) on the web page. You do not need to remove the installed version first.
+- Google add-on: build the source code of the older version, which is in [Releases](https://github.com/k-ujihara/ChemFormatter/releases), and replace the files of the Apps Script. Version 4.1.0 is the first one with the add-on.
 
 ## Build
 
@@ -57,7 +59,7 @@ This runs the tests and creates the installers in `artifacts`. The version is de
 
 For the structure of the code, see [Architecture](docs/ARCHITECTURE.md). For the algorithm that decides which part of a text gets which formatting, see [Formatting rules](docs/FORMATTING_RULES.md).
 
-The web add-in and the prototype for Google Docs, Google Sheets, and Google Slides are built separately. See [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md) and [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
+The web add-in and the Google add-on are built separately. See [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md) and [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
 
 ## How to Use
 
@@ -93,7 +95,7 @@ NH4+ + NO3- → NH4NO3 ⇒ NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</su
 
 One digit before the sign is read as a charge or as a number of atoms, whichever fits the usual valences: a charge in Fe<sup>3+</sup>, but a number of atoms in NO<sub>3</sub><sup>-</sup> and XeF<sub>5</sub><sup>+</sup>. In cations with a metal for which the valences do not decide, it is read as a charge, as in VO<sup>2+</sup>, except after a halogen or (OH) on a single metal, as in FeCl<sub>2</sub><sup>+</sup> and Fe(OH)<sub>2</sub><sup>+</sup>.
 
-In the VSTO add-ins, Settings... on the ribbon can turn on a dialog that lists ions with another likely reading, such as N3-. It is off by default. The task pane of the web add-in always shows them.
+In the VSTO add-ins, Settings... on the ribbon can turn on a dialog that lists ions with another likely reading, such as N3-. It is off by default. The task pane of the web add-in and the sidebar of the Google add-on always show them.
 
 A number such as 13 in 13CO2 is read as a mass number: <sup>13</sup>CO<sub>2</sub>. If you write 13CO2 for 13 molecules of CO<sub>2</sub>, turn on the setting that does not read isotopes. Chem Formula and Ion Formula then leave the 13 as it is: 13CO<sub>2</sub>. The setting is in Settings... on the ribbon of the VSTO add-ins, in the task pane of the web add-in, and in the sidebar of the Google add-on. It is off by default, and does not change Chem Name.
 
@@ -201,7 +203,7 @@ Another setting uses sans-serif characters, such as 𝘵𝘦𝘳𝘵, 𝟭𝟮�
 
 ### <img src="ChemFormatter.Lib/Resources/NMRSpectrum.png?raw=true" width="32" height="32" border="1" /> Format NMR spectrum specification from tab separated table.
 
-Only Microsoft Word and the prototype for Google Docs are supported.
+Only Microsoft Word and Google Docs are supported.
 
 1.45&nbsp;<font color="gray">␉</font>&nbsp;1H
 
