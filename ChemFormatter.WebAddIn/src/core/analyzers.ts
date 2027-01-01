@@ -1,5 +1,5 @@
 import type { Analyzer, Command } from "./commands.ts";
-import { endsWithAtoms } from "./ions.ts";
+import { HYPHEN_IN_LIGAND, endsWithAtoms } from "./ions.ts";
 import { HYPHEN, MINUS, RANGE } from "./normalize.ts";
 import { B, W, group } from "./regex.ts";
 import { FROM_MATH, FROM_SMALL_CAPITAL, FROM_SUBSCRIPT, FROM_SUPERSCRIPT, TO_SMALL_CAPITAL, TO_SUBSCRIPT, hasMathCharacter, style } from "./scripts.ts";
@@ -16,6 +16,9 @@ const RE_R_DIGIT = new RegExp(String.raw`[A-Za-z](?<x>\d+(${RANGE}\d+)?)`, "dgu"
 export const DECORATED_CP = String.raw`Cp[*'\u2032\u2033]+`;
 // After CnHm, a number after a hyphen is a position, not the end of a range, as in C6H3-3,5-(CF3)2.
 const RE_SUBSCRIPT = new RegExp(String.raw`(?:[)}\]A-Za-z]|${DECORATED_CP})(?<x>\d+((?<!C\d*H\d+)${RANGE}\d+)?)`, "dgu");
+/** Names of ligands in which the numbers are not numbers of atoms, such as N4Py with four N atoms and ED3A with three acetate groups. H3ED3A has three H atoms, and PY5Me2 two Me groups. */
+export const NAMES_WITH_NUMBERS = "N4Py N3Py N3PyQ N3PyI N3PyBzim N2Py2Qn N2Py2B N2Py2I N2Py2Bzim N2Py2Pz 2PyN2Q PY5 ED3A";
+const RE_NAME_WITH_NUMBERS = new RegExp(String.raw`(?<![A-Za-z0-9)\]}])(?:H[2-9]?)?(?<x>${NAMES_WITH_NUMBERS.replaceAll(" ", "|")})(?=Me2(?![A-Za-z])|(?![A-Za-z]|[0-9](?!\+|${MINUS})))`, "dgu");
 // In square brackets, a sign before a letter or a digit is not a charge, as in [M-H]-.
 const SIGN_IN_BRACKETS = String.raw`(?:\+|${MINUS})[A-Za-z0-9][^\[\]]*\]`;
 // In a molecular formula such as C17H17N2O3+, the last number is a number of atoms. Two digits such as 62 in C4H4O62-
@@ -27,7 +30,7 @@ const CHARGE = String.raw`(?:(?<=\])(?:1\d?|[2-9])|(?<=O\d{2})8(?=${MINUS})|(?<!
 const NOT_AFTER_PREFIX = String.raw`(?<!(?<![A-Za-z])(?:[Cc]is|[Tt]rans|[Ff]ac|[Mm]er|[Rr]ac|[Mm]eso|[Ss]yn|[Aa]nti|[Cc]loso|[Nn]ido|[Aa]rachno)(?=${MINUS}[A-Z\[(]))(?<![\u03b7\u03ba\u03bc\u00b5][0-9]{0,2}(?=${MINUS}))`;
 // The hyphens around positions, as in C6H3-3,5-(CF3)2 and 1,2-Me2, are not charges.
 const NOT_AROUND_POSITION = String.raw`(?<!C[0-9]*H[0-9]+(?=${MINUS}[0-9]))(?<!(?:,|H[0-9]+${MINUS})[0-9]{1,2}(?=${MINUS}[A-Z(]))`;
-const RE_ION = new RegExp(String.raw`(?:${MOLECULAR_ION}|${DECORATED_CP}|[)}\]A-Za-z0-9])${NOT_AFTER_PREFIX}(?<x>(?!${CHARGE}${SIGN_IN_BRACKETS})${CHARGE}${NOT_AROUND_POSITION}(?:\+|${MINUS}))`, "dgu");
+const RE_ION = new RegExp(String.raw`(?:${MOLECULAR_ION}|${DECORATED_CP}|[)}\]A-Za-z0-9])${NOT_AFTER_PREFIX}(?<x>(?!${CHARGE}${SIGN_IN_BRACKETS})${CHARGE}${NOT_AROUND_POSITION}(?!${HYPHEN_IN_LIGAND})(?:\+|${MINUS}))`, "dgu");
 // The two digits in C20H22+ are a number of atoms, but in C12H82+ they are C12H8 and 2+, because 82 atoms are too many.
 const RE_HYDROCARBON_ION = new RegExp(String.raw`(?<![A-Za-z0-9)\]}])C(?<c>\d*)H(?<h>[2-9][23])(?=\+|${MINUS})`, "gu");
 // Both words of cis-trans are italic, although no hyphen follows the second. An en dash is also used between them.
@@ -77,6 +80,11 @@ const findPrefixes: Analyzer = text => [
   ...find(text, RE_STEREO, "italic"),
   ...find(text, RE_SMALL_CAPS, "smallCaps"),
 ];
+
+const findSubscripts: Analyzer = text => {
+  const names = [...text.matchAll(RE_NAME_WITH_NUMBERS)].map(match => group(match, "x")!);
+  return find(text, RE_SUBSCRIPT, "subscript").filter(({ start }) => !names.some(name => name.start <= start && start < name.start + name.length));
+};
 
 const findTripleBonds: Analyzer = text =>
   [...text.matchAll(/#/g)].map(match => ({ kind: "replace", start: match.index, length: 1, text: "≡" }));
@@ -132,7 +140,7 @@ export const analyzeSubDigits: Analyzer = text => find(text, RE_R_DIGIT, "change
 
 export const analyzeChemFormula: Analyzer = text => [
   ...findPrefixes(text),
-  ...find(text, RE_SUBSCRIPT, "subscript"),
+  ...findSubscripts(text),
   ...findMassNumbers(text),
   ...find(text, RE_HAPTICITY, "superscript"),
   ...find(text, RE_FLUORINATED_ARYL, "superscript"),
@@ -140,7 +148,7 @@ export const analyzeChemFormula: Analyzer = text => [
 ];
 
 export const analyzeIonFormula: Analyzer = text => [
-  ...find(text, RE_SUBSCRIPT, "subscript"),
+  ...findSubscripts(text),
   ...findMassNumbers(text),
   ...find(text, RE_HAPTICITY, "superscript"),
   ...find(text, RE_FLUORINATED_ARYL, "superscript"),

@@ -317,3 +317,6 @@ citation	Curr. Protoc. Protein Sci. 2008, 5, Unit 5.20.	<i>Curr. Protoc. Protein
 citation	Smith, J.: J. Am. Chem. Soc. 2001, 123, 1.	Smith, J.: <i>J. Am. Chem. Soc.</i> <b>2001</b>, <i>123</i>, 1.
 citation	Smith, J. et al.: J. Am. Chem. Soc. 2001, 123, 1.	Smith, J. et al.: <i>J. Am. Chem. Soc.</i> <b>2001</b>, <i>123</i>, 1.
 chemName	N2-purged solution	N2-purged solution
+chemFormula	Fe(N4Py)Cl2	Fe(N4Py)Cl<sub>2</sub>
+chemFormula	H3ED3A	H<sub>3</sub>ED3A
+chemFormula	FeN4Py2	FeN<sub>4</sub>Py<sub>2</sub>

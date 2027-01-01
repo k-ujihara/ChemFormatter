@@ -31,15 +31,20 @@ const OXO_DICATIONS = "VO2 FeO2 RuO2 OsO2";
 /** Electrons for the 18-electron rule, with neutral ligands. */
 const VALENCE_ELECTRONS = "Ti:4 V:5 Cr:6 Mn:7 Fe:8 Co:9 Ni:10 Cu:11 Zn:12 Zr:4 Nb:5 Mo:6 Tc:7 Ru:8 Rh:9 Pd:10 Ag:11 Cd:12 Hf:4 Ta:5 W:6 Re:7 Os:8 Ir:9 Pt:10 Au:11 Hg:12";
 const SOFT_LIGANDS = "(CO):2 (CS):2 (PH3):2 (PF3):2 (PMe3):2 (PEt3):2 (PBu3):2 (PtBu3):2 (PiPr3):2 (PCy3):2 (PPh3):2 (PMe2Ph):2 (PMePh2):2 (P(OMe)3):2 (P(OEt)3):2 (P(OPh)3):2 (AsPh3):2 (C2H4):2 (CNMe):2 (MeNC):2 (CNtBu):2 (tBuNC):2 (CNPh):2 (IMes):2 (IPr):2 (dppm):4 (dppe):4 (dppp):4 (dppb):4 (dppf):4 (dmpe):4 (depe):4 (dcpe):4 (cod):4 (COD):4 (nbd):4 (C6H6):6 (C6Me6):6 (triphos):6 (CO2):2 (PR3):2 (PTol3):2 (C3H6):2 (C8H14):2 (coe):2 (C4H6):4 (C8H12):4 (dmpm):4 (C6H5Me):6 (C6H5CH3):6 (C6H3Me3):6 (C10H14):6 (cymene):6 (np3):8";
-const HARD_LIGANDS = "(NH3):2 (H2O):2 (OH2):2 (py):2 (MeCN):2 (NCMe):2 (CH3CN):2 (NCCH3):2 (PhCN):2 (thf):2 (THF):2 (dmso):2 (DMSO):2 (dmf):2 (DMF):2 (Et2O):2 (MeOH):2 (NMe3):2 (NEt3):2 (en):4 (pn):4 (bpy):4 (bipy):4 (phen):4 (dmbpy):4 (tmeda):4 (TMEDA):4 (dme):4 (dien):6 (terpy):6 (tpy):6 (tacn):6 (trien):8 (tren):8 (cyclam):8 (cyclen):8 (pz):2 (pyz):2 (C5H5N):2 (NC5H5):2 (trpy):6 (TACN):6 (Me3tacn):6 (Me3TACN):6 (TMC):8";
+const HARD_LIGANDS = "(NH3):2 (H2O):2 (OH2):2 (py):2 (MeCN):2 (NCMe):2 (CH3CN):2 (NCCH3):2 (PhCN):2 (thf):2 (THF):2 (dmso):2 (DMSO):2 (dmf):2 (DMF):2 (Et2O):2 (MeOH):2 (NMe3):2 (NEt3):2 (en):4 (pn):4 (bpy):4 (bipy):4 (phen):4 (dmbpy):4 (tmeda):4 (TMEDA):4 (dme):4 (dien):6 (terpy):6 (tpy):6 (tacn):6 (trien):8 (tren):8 (cyclam):8 (cyclen):8 (pz):2 (pyz):2 (C5H5N):2 (NC5H5):2 (trpy):6 (TACN):6 (Me3tacn):6 (Me3TACN):6 (TMC):8 (tepa):10 (tetren):10 (Me7-tetren):10 (TPMA):8 (tpma):8 (TPA):8 (tpa):8 (TMPA):8 (6-Me3-TPA):8 (BPQA):8 (BPMEN):8 (mep):8 (N4Py):10 (N4PyMe2):10 (N4Py-OMe2):10 (N4Py-Cl2):10 (N4Py-NO2):10 (N4Py-NMe2):10 (N3Py-Qn):10 (N3PyQ):10 (N3PyI):10 (N3PyBzim):10 (N2Py2Qn):10 (N2Py2B):10 (N2Py2I):10 (N2Py2Bzim):10 (N2Py2Pz):10 (2PyN2Q):10 (Bn-TPEN):10 (Me-TPEN):10 (Me-TPPN):10 (TPEN):12 (MePy2TACN):10 (PY5):10 (PY5Me2):10 (PaPy3H):10 (PaPy2QH):10 (H-dpaq):10";
 /** Each of these raises the oxidation state by one. */
-const ANIONIC_LIGANDS = "(CN):1 (NC):1 (NCS):1 (SCN):1 (NCO):1 (OCN):1 (N3):1 (OH):1 (NO2):1 (ONO):1 (NO3):1 (OAc):1 (OTf):1 (CH3):1 (C6H5):1 (NO):3 (acac):3 (hfac):3 (ppy):3 (pic):3 (C3H5):3 (allyl):3 (C2H5):1 (CH2Ph):1 Cl:1 Br:1 Me:1 Et:1 Pr:1 Bu:1 Ph:1 Ar:1 Bn:1 Cy:1 Tol:1 Mes:1 (Ph):1 (Ar):1 F:1 I:1 H:1 R:1 (CH3COO):1 (CH3CO2):1 (O2CMe):1 (CF3SO3):1 (ONO2):1 (gly):3 (dmgH):3 (Hdmg):3 (dbm):3 (tfac):3 (Tp):5 Tp:5 (C7H7):7";
+const ANIONIC_LIGANDS = "(CN):1 (NC):1 (NCS):1 (SCN):1 (NCO):1 (OCN):1 (N3):1 (OH):1 (NO2):1 (ONO):1 (NO3):1 (OAc):1 (OTf):1 (CH3):1 (C6H5):1 (NO):3 (acac):3 (hfac):3 (ppy):3 (pic):3 (C3H5):3 (allyl):3 (C2H5):1 (CH2Ph):1 Cl:1 Br:1 Me:1 Et:1 Pr:1 Bu:1 Ph:1 Ar:1 Bn:1 Cy:1 Tol:1 Mes:1 (Ph):1 (Ar):1 F:1 I:1 H:1 R:1 (CH3COO):1 (CH3CO2):1 (O2CMe):1 (CF3SO3):1 (ONO2):1 (gly):3 (dmgH):3 (Hdmg):3 (dbm):3 (tfac):3 (Tp):5 Tp:5 (C7H7):7 (PaPy3):9 (PaPy2Q):9 (dpaq):9";
 /** Each of these raises the oxidation state by two. */
 const DIANIONIC_LIGANDS = "(O):2 (S):2 (SO3):2 (SO4):2 (CO3):2 (ox):2 (C2O4):2 (mnt):2 (bdt):2 (cat):2 (ida):4 (IDA):4 (salen):6 (por):6 (TPP):6 (tpp):6 (OEP):6 (oep):6 (Pc):6 (pc):6";
 /** Ligands that take one place, although they give as many electrons as those with two. */
 const ONE_PLACE = "(NO) (O) (S) (SO3) (SO4)";
 
 export const ION_LISTS = { ANIONS, CATIONS, NONMETALS_AND_GROUPS, METALS, SIX_COORDINATE, LIGANDS, HIGHEST, OXO_DICATIONS, VALENCE_ELECTRONS, SOFT_LIGANDS, HARD_LIGANDS, ANIONIC_LIGANDS, DIANIONIC_LIGANDS, ONE_PLACE };
+
+/** The hyphens in the names of ligands in the lists, such as Me7-tetren and N3Py-Qn. They are not charges. */
+export const HYPHEN_IN_LIGAND = HARD_LIGANDS.split(" ").map(item => item.slice(1, item.indexOf(")"))).flatMap(name => [...name.matchAll(/-/g)]
+  .map(({ index }) => [name.slice(0, index), name.slice(index + 1)].map(part => part.replaceAll("-", String.raw`[\-\u2010]`))))
+  .map(([before, after]) => String.raw`(?<=(?<![A-Za-z0-9)\]}])${before})[\-\u2010](?=${after}(?![A-Za-z]))`).join("|");
 
 const setOf = (list: string) => new Set(list.split(" "));
 const ANION_SET = setOf(ANIONS);
@@ -85,7 +90,7 @@ function isChargedWithSixLigands(text: string): boolean {
   return [...ligands.matchAll(/(?:F|Cl|Br|I|\([^()]+\))([2-5]?)/g)].reduce((sum, [, n]) => sum + Number(n || 1), 0) === 5;
 }
 
-const electronsOf = (list: string) => new Map(list.split(" ").map(s => s.split(":")).map(([unit, n]) => [unit!, Number(n)]));
+const electronsOf = (list: string) => new Map(list.replaceAll("-", "").split(" ").map(s => s.split(":")).map(([unit, n]) => [unit!, Number(n)]));
 const METAL_ELECTRONS = electronsOf(VALENCE_ELECTRONS);
 const SOFT = electronsOf(SOFT_LIGANDS);
 const HARD = electronsOf(HARD_LIGANDS);
@@ -235,7 +240,9 @@ function needsCharge(formula: Formula, digit: number): boolean {
  */
 export function endsWithAtoms(text: string, isAnion: boolean): boolean {
   const run = /[A-Za-z0-9()]*$/.exec(text.slice(-100).replace(/[\u03b7\u03ba\u03bc\u00b5][0-9]*[\-\u2010]/g, "")
-    .replace(/(?<=C[0-9]*H[0-9]+)[\-\u2010][0-9][0-9,]*[\-\u2010](?=[A-Z(])/g, "").replace(/Cp[*'\u2032\u2033]+/g, "Cp"))![0];
+    .replace(/(?<=C[0-9]*H[0-9]+)[\-\u2010][0-9][0-9,]*[\-\u2010](?=[A-Z(])/g, "").replace(/Cp[*'\u2032\u2033]+/g, "Cp")
+    // N3PyQ' has the same places as N3PyQ.
+    .replace(new RegExp(HYPHEN_IN_LIGAND, "g"), "").replace(/(?<=\((?:N3Py|2PyN2)Q)['\u2019\u2032](?=\))/g, ""))![0];
   // BArF with the number of fluorine atoms on its four aryl groups, such as BArF20 and BArF24.
   const fluorines = /B(?:Ar|AR)F([0-9]{2})$/.exec(run)?.[1];
   if (isAnion && fluorines && Number(fluorines) % 4 === 0)
