@@ -41,6 +41,16 @@ const ONE_PLACE = "(NO) (O) (S) (SO3) (SO4)";
 
 export const ION_LISTS = { ANIONS, CATIONS, NONMETALS_AND_GROUPS, METALS, SIX_COORDINATE, LIGANDS, HIGHEST, OXO_DICATIONS, VALENCE_ELECTRONS, SOFT_LIGANDS, HARD_LIGANDS, ANIONIC_LIGANDS, DIANIONIC_LIGANDS, ONE_PLACE };
 
+export const ELEMENTS = "H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|U|Np|Pu|Am|Cm|Bk|Cf|Es|Fm|Md|No|Lr";
+/** Elements with oxidation states as Roman numerals, as in FeIV. V, W, U, M, P, and S have their own conditions. Ln is any lanthanide. */
+export const ELEMENTS_WITH_NUMERALS = "Ti Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te La Ce Pr Nd Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Ln Hf Ta Re Os Ir Pt Au Hg Tl Pb Bi Th Np Pu Am";
+/**
+ * The numeral after the symbol, and a second one as in FeII/III. I alone is iodine, as in CuI, and V alone is vanadium, unless a bracket or
+ * a multiple bond follows, as in FeV(O). VIII could be a number, so it is vanadium(III) only in the same places.
+ * The characters from U+2160 to U+2167 are only numerals, so they are read after every element.
+ */
+export const OXIDATION_STATE = String.raw`(?:(?:(?<=(?:ELEMENTS|(?<![A-Za-z])[WUM]))(?:VIII|VII|VI|IV|III|II)|(?<=(?<![A-Za-z])V)(?:IV|(?:III|II)(?=[(=\u2261#]))|(?<=(?<![A-Za-z])P)III|(?<=(?<![A-Za-z])S)(?:IV|VI)|(?<=(?:ELEMENTS|(?<![A-Za-z])[VW]))V(?=[(=\u2261#]))(?![IVnr])(?:\/(?:VIII|VII|VI|IV|V|III|II|I)(?![A-Za-z]))?|(?<=(?:ANY|Ln|(?<![A-Za-z])M))[\u2160-\u2167](?:\/[\u2160-\u2167])?)`.replaceAll("ANY", ELEMENTS).replaceAll("ELEMENTS", ELEMENTS_WITH_NUMERALS.replaceAll(" ", "|"));
+
 /** The hyphens in the names of ligands in the lists, such as Me7-tetren and N3Py-Qn. They are not charges. */
 export const HYPHEN_IN_LIGAND = HARD_LIGANDS.split(" ").map(item => item.slice(1, item.indexOf(")"))).flatMap(name => [...name.matchAll(/-/g)]
   .map(({ index }) => [name.slice(0, index), name.slice(index + 1)].map(part => part.replaceAll("-", String.raw`[\-\u2010]`))))
@@ -241,6 +251,7 @@ function needsCharge(formula: Formula, digit: number): boolean {
 export function endsWithAtoms(text: string, isAnion: boolean): boolean {
   const run = /[A-Za-z0-9()]*$/.exec(text.slice(-100).replace(/[\u03b7\u03ba\u03bc\u00b5][0-9]*[\-\u2010]/g, "")
     .replace(/(?<=C[0-9]*H[0-9]+)[\-\u2010][0-9][0-9,]*[\-\u2010](?=[A-Z(])/g, "").replace(/Cp[*'\u2032\u2033]+/g, "Cp")
+    .replace(new RegExp(OXIDATION_STATE, "g"), "")
     // N3PyQ' has the same places as N3PyQ.
     .replace(new RegExp(HYPHEN_IN_LIGAND, "g"), "").replace(/(?<=\((?:N3Py|2PyN2)Q)['\u2019\u2032](?=\))/g, ""))![0];
   // BArF with the number of fluorine atoms on its four aryl groups, such as BArF20 and BArF24.

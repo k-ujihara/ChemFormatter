@@ -193,7 +193,7 @@
     <value>Arial やゴシック体のフォントになじみます。斜体だけのギリシャ文字は Unicode にサンセリフ体がないので、セリフ体を使います。</value>
   </data>
   <data name="TextSettingsUseUnicode" xml:space="preserve">
-    <value>下付き、上付き、小型大文字に、書式の代わりに Unicode の文字を使う (CH₃OH、ʟ-Ala など)</value>
+    <value>下付きと上付きに、書式の代わりに Unicode の文字を使う (CH₃OH など)</value>
   </data>
   <data name="TextSettingsUseUnicodeNote" xml:space="preserve">
     <value>[α]D の下付きの D のように Unicode にない文字は、書式で表します。「文字でスタイル」の動作は変わりません。</value>

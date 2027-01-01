@@ -47,7 +47,8 @@ export interface NmrConversion {
 
 const SHIFT = String.raw`(?<shift>(?:\+|${MINUS})?\d+(?:\.\d*)?(?:(?: ?${RANGE} ?| to )(?:\+|${MINUS})?\d+(?:\.\d*)?)?)`;
 const INTEGRATION = String.raw`(?<integration>\d+(?:\.\d+)? ?(?!Hz)[A-Z][a-z]?)`;
-const PATTERN = String.raw`(?<pattern>(?:(?:br\.?|app\.?),? |br?\.?)?(?:m|s|h|oct|[dtqp]{1,5}|qn|quint?|quintet|sext|sextet|sept?|septet|hept|heptet)\.?|br\.?)`;
+// qi, qu, st, and sxt are short for quintet or sextet. c, ls, and sl are Spanish or Portuguese: cuarteto and broad singlet.
+const PATTERN = String.raw`(?<pattern>(?:(?:br\.?|app?\.?|broad),? |br?\.?)?(?:m|s|h|c|oct|[dtqp]{1,5}|d[hm]|ds|qn|qi|qu|quint?|quintet|st|sxt|sext|sextet|sept?|septet|hept|heptet|heptuplet|ls|sl)\.?(?:,? ?br\.?|,? broad)?|br\.?)`;
 const J = String.raw`\d+(?:\.\d+)?(?:\s*Hz)?`;
 const COUPLINGS = String.raw`(?<couplings>${J}(?:\s*,\s*${J})*)`;
 const SEPARATOR = String.raw`(?:\s*[,;]\s*(?:and )?| and )`;
@@ -72,21 +73,23 @@ const COMMENT_BEFORE_J = String.raw`(?<comment>(?! ?${NUMBER_IN_LIST})(?:(?!${OT
 const re = (pattern: string) => new RegExp(`^${pattern}$`, "du");
 const RE_TAB_INTEGRATION_FIRST = re(String.raw`${SHIFT}(?:\t(?:${INTEGRATION})?)?(?:\t(?:${PATTERN})?)?(?:\t(?:${COUPLINGS}|${LABELED})?)?(?:\t${TABLE_COMMENT})?`);
 const RE_TAB_PATTERN_FIRST = re(String.raw`${SHIFT}(?:\t(?:${PATTERN})?)?(?:\t(?:${COUPLINGS}|${LABELED})?)?(?:\t(?:${INTEGRATION})?)?(?:\t${TABLE_COMMENT})?`);
+// 1.35 ppm (s, 3H). The unit is left out of the table.
+const TEXT_SHIFT = `${SHIFT}(?: ?ppm)?`;
 const RE_TEXT = [
   // 1.23 (1H, d, J = 7.3 Hz, CH)
-  re(String.raw`${SHIFT}(?: \(${INTEGRATION}(?:, ?${PATTERN}(?:, ?${TEXT_COUPLINGS})?)?(?:[,;] ?${COMMENT})?\))?`),
+  re(String.raw`${TEXT_SHIFT}(?: \(${INTEGRATION}(?:, ?${PATTERN}(?:, ?${TEXT_COUPLINGS})?)?(?:[,;] ?${COMMENT})?\))?`),
   // 1.23 (d, J = 7.3 Hz, 1H, CH)
-  re(String.raw`${SHIFT} \((?:${PATTERN}(?:, ?${TEXT_COUPLINGS})?, ?)?${INTEGRATION}(?:[,;] ?${COMMENT})?\)`),
+  re(String.raw`${TEXT_SHIFT} \((?:${PATTERN}(?:, ?${TEXT_COUPLINGS})?, ?)?${INTEGRATION}(?:[,;] ?${COMMENT})?\)`),
   // 1.23 (d, 1H, J = 7.3 Hz, CH)
-  re(String.raw`${SHIFT} \(${PATTERN}, ?${INTEGRATION}, ?${TEXT_COUPLINGS}(?:[,;] ?${COMMENT})?\)`),
+  re(String.raw`${TEXT_SHIFT} \(${PATTERN}, ?${INTEGRATION}, ?${TEXT_COUPLINGS}(?:[,;] ?${COMMENT})?\)`),
   // 14.6 (CH3). A single letter is a comment, because it is often the name of an atom.
-  re(String.raw`${SHIFT} \(${SHORT_COMMENT}\)`),
+  re(String.raw`${TEXT_SHIFT} \(${SHORT_COMMENT}\)`),
   // 14.6 (d, J = 7.3 Hz) and 14.6 (d, CH)
-  re(String.raw`${SHIFT} \(${PATTERN}, ?${TEXT_COUPLINGS}(?:[,;] ?${COMMENT})?\)`),
-  re(String.raw`${SHIFT} \(${PATTERN}[,;] ?${COMMENT}\)`),
+  re(String.raw`${TEXT_SHIFT} \(${PATTERN}, ?${TEXT_COUPLINGS}(?:[,;] ?${COMMENT})?\)`),
+  re(String.raw`${TEXT_SHIFT} \(${PATTERN}[,;] ?${COMMENT}\)`),
   // 1.23 (d, 1H, CH, J = 7.3 Hz) and 1.23 (1H, d, CH, J = 7.3 Hz)
-  re(String.raw`${SHIFT} \((?:${INTEGRATION}, ?)?${PATTERN}[,;] ?${COMMENT_BEFORE_J}[,;] ?${TEXT_COUPLINGS}\)`),
-  re(String.raw`${SHIFT} \(${PATTERN}, ?${INTEGRATION}[,;] ?${COMMENT_BEFORE_J}[,;] ?${TEXT_COUPLINGS}\)`),
+  re(String.raw`${TEXT_SHIFT} \((?:${INTEGRATION}, ?)?${PATTERN}[,;] ?${COMMENT_BEFORE_J}[,;] ?${TEXT_COUPLINGS}\)`),
+  re(String.raw`${TEXT_SHIFT} \(${PATTERN}, ?${INTEGRATION}[,;] ?${COMMENT_BEFORE_J}[,;] ?${TEXT_COUPLINGS}\)`),
 ];
 
 function toPeak(match: RegExpExecArray, offset: number): Peak {

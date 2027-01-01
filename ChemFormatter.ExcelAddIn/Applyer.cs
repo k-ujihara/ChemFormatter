@@ -93,13 +93,16 @@ namespace ChemFormatter.ExcelAddIn
                             SelectAndAction(save.Start, cmd, (chars) => chars.Font.Bold = true);
                             break;
                         case SmallCapitalCommand cmd:
+                            // Always a character such as ʟ, not formatting. The text of formulas cannot be changed.
+                            if (Range is Excel.Range cell && (cell.HasFormula || !(cell.Value2 is string)))
+                                break;
                             try
                             {
-                                double size = Range.Font.Size;
-                                SelectAndAction(save.Start, cmd, (chars) => chars.Font.Size = size * 0.8);
+                                SelectAndAction(save.Start, cmd, (chars) => chars.Text = StyleByCharQuery.ToSmallCapitals((string)chars.Text));
                             }
                             catch (Exception)
                             {
+                                // The rest is still formatted.
                             }
                             break;
                         case SubscriptCommand cmd:
@@ -197,11 +200,6 @@ namespace ChemFormatter.ExcelAddIn
                                 {
                                     chars.Font.Superscript = true;
                                     chars.Text = fromSuperscript.ToString();
-                                }
-                                else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue((string)chars.Text, out char capital))
-                                {
-                                    chars.Font.Size = chars.Font.Size * 0.8;
-                                    chars.Text = capital.ToString();
                                 }
                             });
                             break;

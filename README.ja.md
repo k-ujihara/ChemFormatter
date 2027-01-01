@@ -95,7 +95,7 @@ NH4+ + NO3- → NH4NO3 ⇒ NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</su
 
 VSTO アドインでは、リボンの「設定...」で、N3- のように別の読み方もありそうなイオンをダイアログで知らせるようにできます。既定では知らせません。Web アドインの作業ウィンドウでは、いつも表示します。
 
-下付き、上付き、小型大文字は、通常は書式で表します。設定を変えると、CH₃OH、SO₄²⁻、ʟ-Ala のように Unicode の文字を使います。VSTO アドインではリボンの「設定...」、Web アドインでは作業ウィンドウ、Google ドキュメントと Google スライドではサイドバーで切り替えます。[α]D の下付きの D のように Unicode にない文字は、この設定でも書式で表します。Web アドインの Excel のセルと Google スプレッドシートでは、セル内の一部を下付きにできないので、いつも Unicode の文字を使います。
+立体化学の D と L は、ʟ-Ala のように、いつも Unicode の小型大文字 ᴅ と ʟ に置き換えます。下付きと上付きは、通常は書式で表します。設定を変えると、CH₃OH、SO₄²⁻ のように Unicode の文字を使います。VSTO アドインではリボンの「設定...」、Web アドインでは作業ウィンドウ、Google ドキュメントと Google スライドではサイドバーで切り替えます。[α]D の下付きの D のように Unicode にない文字は、この設定でも書式で表します。Web アドインの Excel のセルと Google スプレッドシートでは、セル内の一部を下付きにできないので、いつも Unicode の文字を使います。
 
 この設定や「文字でスタイル」で使う Unicode の文字は、周りの文字と書式が異なるように見えることがあります。使用中のフォントにその文字がないと、アプリがほかのフォントで表示するため、字形、大きさ、行の高さなどが変わるからです。
 
@@ -118,7 +118,7 @@ tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
 
 benzo[d]thiazole ⇒ benzo[<i>d</i>]thiazole
 
-L-phenylalanine ⇒ <small>L</small>-phenylalanine (小型大文字のないアプリでは小さい L。Unicode の文字を使う設定では ʟ-phenylalanine)
+L-phenylalanine ⇒ ʟ-phenylalanine (どのアプリでも Unicode の文字 ʟ)
 
 acetone O-ethyl S-methyl monothioketal ⇒ acetone <i>O</i>-ethyl <i>S</i>-methyl monothioketal
 
@@ -182,9 +182,9 @@ CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
 
 Unicode にはすべての文字がそろっているわけではありません。上付きは、英小文字のすべて、X、Y、Z 以外の英大文字、ギリシャ文字の β、γ、δ、θ、φ、χ、ψ、ω にあります。下付きは、a、e、h から p、r から z と、β、γ、ρ、φ、χ にあります。ほかの文字は書式のまま残します。上付きの S、ψ、ω と下付きの w、y、z は 2025 年と 2026 年に Unicode に加わったので、ほとんどのフォントにまだなく、四角で表示されることがあります。
 
-Word では、小型大文字も変換します。ほかのアプリでは、Unicode の文字を小さい大文字に戻す方向だけ変換できます。
+Word では、小型大文字の書式が付いた小文字も変換します。Unicode の小型大文字は、書式に戻しません。
 
-<small>L</small>-phenylalanine ⇔ ʟ-phenylalanine
+<small>L</small>-phenylalanine ⇒ ʟ-phenylalanine
 
 Unicode の文字には、UTF-16 で 2 文字分になり、ソフトウェアによっては 2 文字と数えられるものがあります。これらを使うかどうかは設定で選べます。既定はオフで、Unicode の文字を使う設定と同じ場所にあります。オンにすると、上付きの q、ψ、ω も使い、この機能で、太字、斜体、太字の斜体にした英字とギリシャ文字と、太字の数字も変換します。数字には斜体の文字がないので、斜体は書式のまま残します。変換した文字は、通常の文字で検索しても見つからないことや、フォントに含まれていないことがあります。
 

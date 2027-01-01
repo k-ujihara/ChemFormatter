@@ -150,7 +150,8 @@ namespace ChemFormatter
         }
 
         static readonly HashSet<char> StylableChars = new HashSet<char>(SubscriptConversionTable.Keys.Concat(Capitals).Concat(Capitals.ToLowerInvariant()));
-        static readonly HashSet<string> StyledChars = new HashSet<string>(SubscriptRevTable.Keys.Concat(SuperscriptRevTable.Keys).Concat(SmallCapitalRevTable.Keys));
+        // Small capitals are always characters, so they are not changed back, and do not decide the direction.
+        static readonly HashSet<string> StyledChars = new HashSet<string>(SubscriptRevTable.Keys.Concat(SuperscriptRevTable.Keys));
 
         /// <summary>
         /// The commands are in order from the end of the text, because bold and italic characters are longer than the characters they replace, which moves the text after them.

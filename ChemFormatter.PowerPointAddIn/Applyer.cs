@@ -86,11 +86,8 @@ namespace ChemFormatter.PowerPointAddIn
                                 SelectAndAction(save.Start, cmd, (range) => range.Font.Bold = Office.MsoTriState.msoTrue);
                                 break;
                             case SmallCapitalCommand cmd:
-                                var normalFontSize = aw.Selection.TextRange.Characters(save.Start + cmd.Start + 1, 1).Font.Size;
-                                SelectAndAction(save.Start, cmd, (range) =>
-                                    {
-                                        range.Font.Size = normalFontSize * 0.8f; 
-                                    });
+                                // Always a character such as ʟ, not formatting.
+                                SelectAndAction(save.Start, cmd, (range) => range.Text = StyleByCharQuery.ToSmallCapitals(range.Text));
                                 break;
                             case SubscriptCommand cmd:
                                 SelectAndAction(save.Start, cmd, (range) => range.Font.Subscript = Office.MsoTriState.msoTrue);
@@ -181,11 +178,6 @@ namespace ChemFormatter.PowerPointAddIn
                                         chars.Font.Superscript = Office.MsoTriState.msoTrue;
                                         chars.Text = fromSuperscript.ToString();
                                         save.Length += 1 - cmd.Length;
-                                    }
-                                    else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(chars.Text, out char capital))
-                                    {
-                                        chars.Font.Size = chars.Font.Size * 0.8f;
-                                        chars.Text = capital.ToString();
                                     }
                                 });
                                 break;

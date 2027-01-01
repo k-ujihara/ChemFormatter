@@ -102,6 +102,13 @@ namespace ChemFormatter
         static readonly Regex RePositions = new Regex(@"(?<=C[0-9]*H[0-9]+)[\-\u2010][0-9][0-9,]*[\-\u2010](?=[A-Z(])", RegexOptions.Compiled);
         static readonly Regex ReDecoratedCp = new Regex(CommandFactory.DecoratedCp, RegexOptions.Compiled);
 
+        // Elements with oxidation states as Roman numerals, as in FeIV. V, W, U, M, P, and S have their own conditions. Ln is any lanthanide.
+        const string ElementsWithNumerals = "Ti Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te La Ce Pr Nd Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Ln Hf Ta Re Os Ir Pt Au Hg Tl Pb Bi Th Np Pu Am";
+        // The numeral after the symbol, and a second one as in FeII/III. I alone is iodine, as in CuI, and V alone is vanadium, unless a bracket or
+        // a multiple bond follows, as in FeV(O). VIII could be a number, so it is vanadium(III) only in the same places.
+        // The characters from U+2160 to U+2167 are only numerals, so they are read after every element.
+        internal static readonly string OxidationState = @"(?:(?:(?<=(?:ELEMENTS|(?<![A-Za-z])[WUM]))(?:VIII|VII|VI|IV|III|II)|(?<=(?<![A-Za-z])V)(?:IV|(?:III|II)(?=[(=\u2261#]))|(?<=(?<![A-Za-z])P)III|(?<=(?<![A-Za-z])S)(?:IV|VI)|(?<=(?:ELEMENTS|(?<![A-Za-z])[VW]))V(?=[(=\u2261#]))(?![IVnr])(?:\/(?:VIII|VII|VI|IV|V|III|II|I)(?![A-Za-z]))?|(?<=(?:ANY|Ln|(?<![A-Za-z])M))[\u2160-\u2167](?:\/[\u2160-\u2167])?)".Replace("ANY", CommandFactory.Elements).Replace("ELEMENTS", ElementsWithNumerals.Replace(' ', '|'));
+        static readonly Regex ReOxidationState = new Regex(OxidationState, RegexOptions.Compiled);
         // The hyphens in the names of ligands in the lists, such as Me7-tetren and N3Py-Qn. They are not charges.
         internal static readonly string HyphenInLigand = string.Join("|", HardLigands.Split(' ').Select(item => item.Substring(1, item.IndexOf(')') < 0 ? 0 : item.IndexOf(')') - 1))
             .SelectMany(name => Enumerable.Range(0, name.Length).Where(i => name[i] == '-').Select(i => new[] { name.Substring(0, i), name.Substring(i + 1) }.Select(part => part.Replace("-", @"[\-\u2010]")).ToArray()))
@@ -332,7 +339,7 @@ namespace ChemFormatter
         public static bool EndsWithAtoms(string text, bool isAnion)
         {
             text = ReDecoratedCp.Replace(RePositions.Replace(ReHapticity.Replace(text.Substring(System.Math.Max(0, text.Length - 100)), ""), ""), "Cp");
-            var run = ReRun.Match(RePrimeInLigand.Replace(ReHyphenInLigand.Replace(text, ""), "")).Value;
+            var run = ReRun.Match(RePrimeInLigand.Replace(ReOxidationState.Replace(ReHyphenInLigand.Replace(text, ""), ""), "")).Value;
             var barf = ReBarf.Match(run);
             if (isAnion && barf.Success && int.Parse(barf.Groups["n"].Value, CultureInfo.InvariantCulture) % 4 == 0)
                 return true;

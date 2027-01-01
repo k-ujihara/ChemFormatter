@@ -11,7 +11,7 @@ A version of ChemFormatter built with Office.js. Unlike the VSTO add-ins, it is 
 
 | | Web add-in |
 |---|---|
-| Word | All features. "Small capitals" need WordApiDesktop 1.3; elsewhere the letter is made smaller. |
+| Word | All features. Small capitals are always Unicode characters, such as `ʟ`. "Style as char" converts formatted small capitals only with WordApiDesktop 1.3. |
 | PowerPoint | The same features. Requires PowerPointApi 1.8. |
 | Excel | Subscripts, superscripts, and small capitals become **Unicode characters**, such as `CH₃OH` and `ʟ-Ala`, because Office.js cannot format a part of a cell. Italic and bold are not applied in cells. A [message](#messages) says so. There is no "Style as char" button. |
 | Excel charts | Chart titles are not supported. |
@@ -21,7 +21,7 @@ Word paragraphs are analyzed one at a time. The NMR format is saved in the same 
 
 ## Unicode characters instead of formatting
 
-In Word and PowerPoint, the task pane has a setting to use Unicode characters, such as `CH₃OH` and `ʟ-Ala`, instead of formatting. Another setting allows characters that take two UTF-16 code units, so that "Style as char" converts bold and italic characters too, such as `𝑡𝑒𝑟𝑡` and `𝟏𝐚`, and the superscript q becomes `𐞥`. A third one makes bold and italic sans-serif, such as `𝘵𝘦𝘳𝘵`. All are off by default. They also apply to the ribbon buttons, and are saved in the same way as the setting for [messages](#messages).
+In Word and PowerPoint, the task pane has a setting to use Unicode characters, such as `CH₃OH`, instead of formatting. Another setting allows characters that take two UTF-16 code units, so that "Style as char" converts bold and italic characters too, such as `𝑡𝑒𝑟𝑡` and `𝟏𝐚`, and the superscript q becomes `𐞥`. A third one makes bold and italic sans-serif, such as `𝘵𝘦𝘳𝘵`. All are off by default. They also apply to the ribbon buttons, and are saved in the same way as the setting for [messages](#messages).
 
 ## Messages
 

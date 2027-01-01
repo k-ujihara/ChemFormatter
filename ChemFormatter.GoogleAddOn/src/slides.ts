@@ -1,6 +1,6 @@
 import { nextScript } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
 import type { Analyzer, Command, Script } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
-import { style, toMathCharacter, unstyle } from "../../ChemFormatter.WebAddIn/src/core/scripts.ts";
+import { style, toMathCharacter, toSmallCapitals, unstyle } from "../../ChemFormatter.WebAddIn/src/core/scripts.ts";
 
 type TextRange = GoogleAppsScript.Slides.TextRange;
 type PageElement = GoogleAppsScript.Slides.PageElement;
@@ -85,7 +85,8 @@ function apply({ range, start: offset, content }: Part, command: Command): void 
       text.getTextStyle().setBold(true);
       break;
     case "smallCaps":
-      reduceSize(text);
+      // Always a character such as ʟ, not formatting.
+      text.setText(toSmallCapitals(content.slice(command.start, command.start + command.length)));
       break;
     case "subscript":
     case "superscript":
@@ -125,9 +126,7 @@ function apply({ range, start: offset, content }: Part, command: Command): void 
     }
     case "unstyleByChar": {
       const plain = unstyle(content.slice(command.start, command.start + command.length));
-      if (plain.smallCaps)
-        reduceSize(text);
-      else if (!plain.math)
+      if (!plain.math)
         setScript(text, plain.script);
       if (plain.math?.bold)
         text.getTextStyle().setBold(true);
@@ -137,13 +136,6 @@ function apply({ range, start: offset, content }: Part, command: Command): void 
       break;
     }
   }
-}
-
-/** Small capitals do not change letters that are already capitals. The same as in PowerPoint. */
-function reduceSize(text: TextRange): void {
-  const size = text.getTextStyle().getFontSize() as number | null;
-  if (size)
-    text.getTextStyle().setFontSize(size * 0.8);
 }
 
 function scriptOf(text: TextRange): Script {

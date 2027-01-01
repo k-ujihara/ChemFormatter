@@ -5,6 +5,8 @@ const SINGLE: Record<number, string> = {
   0x2011: "\u2010", 0x2019: "'", 0x3000: " ",
   // ACS journals use these private use characters for the em dash and the double bond.
   0xe5f8: "\u2014", 0xe5fb: "=",
+  // Small capitals made by an earlier run, as in ᴅ-glucose, are read as D and L.
+  0x1d05: "D", 0x029f: "L",
   0xffe0: "¢", 0xffe1: "£", 0xffe2: "¬", 0xffe3: "¯", 0xffe4: "¦", 0xffe5: "¥", 0xffe8: "|",
 };
 

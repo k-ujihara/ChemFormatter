@@ -32,6 +32,7 @@ namespace ChemFormatter
 
             CommandFactory.AddChemFormulaPrefixCommands(commands, text);
             CommandFactory.AddSubscriptCommands(commands, text);
+            CommandFactory.AddOxidationStateCommands(commands, text);
             CommandFactory.AddMassNumberCommands(commands, text);
             CommandFactory.AddHapticityCommands(commands, text);
             CommandFactory.AddFluorinatedArylCommands(commands, text);

@@ -71,6 +71,10 @@ namespace ChemFormatter
                     return '\u2014';
                 case 0xE5FB: // private use character for the double bond in ACS journals
                     return '=';
+                case 0x1D05: // Small capitals made by an earlier run, as in ᴅ-glucose, are read as D and L.
+                    return 'D';
+                case 0x029F:
+                    return 'L';
                 case 0xFFE0: // cent
                     return '¢';
                 case 0xFFE1: // pond

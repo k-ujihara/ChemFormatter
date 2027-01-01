@@ -41,14 +41,19 @@ namespace ChemFormatter.Tests
         {
             var chars = text.ToCharArray();
             var tags = new string[text.Length];
+            var scripts = new string[text.Length];
             foreach (var command in Features[feature](Utility.Normalize(text)).OfType<RangeCommand>())
                 for (int i = command.Start; i < command.Start + command.Length; i++)
                     if (command is ReplaceStringCommand replace)
                         chars[i] = replace.Replacement[i - command.Start];
+                    else if (command is SubscriptCommand || command is SuperscriptCommand)
+                        scripts[i] = TagOf(command);
                     else
                         tags[i] = TagOf(command);
-            var html = string.Concat(chars.Select((c, i) => tags[i] == null ? c.ToString() : $"<{tags[i]}>{c}</{tags[i]}>"));
-            return Regex.Replace(html, @"</(\w+)><\1>", "");
+            // A character can have both, as x in O7-x.
+            string Wrap(string s, string tag) => tag == null ? s : $"<{tag}>{s}</{tag}>";
+            var html = string.Concat(chars.Select((c, i) => Wrap(Wrap(c.ToString(), tags[i]), scripts[i])));
+            return Regex.Replace(Regex.Replace(html, @"</(su[bp])><\1>", ""), @"</(\w+)><\1>", "");
         }
 
         static string TagOf(RangeCommand command)

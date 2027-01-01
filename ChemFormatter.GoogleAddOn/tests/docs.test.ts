@@ -60,18 +60,14 @@ test("replaced characters keep their formatting", () => {
   assert.equal(String(alone), "≡");
 });
 
-test("small capitals are made smaller, also when the size comes from the style", () => {
-  const sizeOf = (own: number | null, heading: string, sizes: Record<string, number>) => {
-    const text = new FakeText("L-Ala", own);
-    install([whole(new FakeContainer("PARAGRAPH", [text], heading))], sizes);
+test("small capitals are characters of the same size, also when formatted again", () => {
+  const text = new FakeText("DL-Ala, D-gluco-hexose", 10);
+  install([whole(text)]);
+  for (let i = 0; i < 2; i++) {
     format(FEATURES.chemName);
-    assert.equal(text.chars[1]!.size, own);
-    return text.chars[0]!.size;
-  };
-  assert.equal(sizeOf(10, "NORMAL", {}), 8);
-  assert.equal(sizeOf(null, "HEADING1", { HEADING1: 20, NORMAL: 10 }), 16);
-  assert.equal(sizeOf(null, "HEADING1", { NORMAL: 10 }), 8);
-  assert.equal(sizeOf(null, "NORMAL", {}), 11 * 0.8);
+    assert.equal(String(text), "ᴅʟ-Ala, ᴅ-<i>gluco</i>-hexose");
+  }
+  assert.ok(text.chars.every(c => c.size === 10));
 });
 
 test("characters instead of formatting", () => {
@@ -83,7 +79,7 @@ test("characters instead of formatting", () => {
     format(features[name]);
   assert.equal(String(text), "ʟ-Ala, CH₃, [α]<sub>D</sub>²⁰ +25");
   format(features.styleAsChar);
-  assert.equal(String(text), "L-Ala, CH<sub>3</sub>, [α]<sub>D</sub><sup>20</sup> +25");
+  assert.equal(String(text), "ʟ-Ala, CH<sub>3</sub>, [α]<sub>D</sub><sup>20</sup> +25");
 });
 
 test("characters with two code units instead of formatting", () => {

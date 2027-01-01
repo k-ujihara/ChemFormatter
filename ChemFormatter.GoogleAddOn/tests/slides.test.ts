@@ -79,11 +79,13 @@ test("style as characters and back", () => {
   assert.equal(String(range), "SO<sub>4</sub><sup>2-</sup>");
 });
 
-test("small capitals are made smaller", () => {
+test("small capitals are characters of the same size", () => {
   const range = text("L-Ala", 20);
   install({ type: "PAGE_ELEMENT", elements: [shape(range)] });
-  format(FEATURES.chemName);
-  assert.deepEqual(range.chars.slice(0, 2).map(c => c.size), [16, 20]);
+  for (let i = 0; i < 2; i++)
+    format(FEATURES.chemName);
+  assert.equal(String(range), "ʟ-Ala");
+  assert.deepEqual(range.chars.slice(0, 2).map(c => c.size), [20, 20]);
 });
 
 test("characters instead of formatting", () => {
@@ -95,8 +97,8 @@ test("characters instead of formatting", () => {
   assert.equal(String(range), "L\nSO₄²⁻");
   range.getRange(0, 1).setText("ʟ");
   format(features.styleAsChar);
-  assert.equal(String(range), "L\nSO<sub>4</sub><sup>2-</sup>");
-  assert.equal(range.chars[0]!.size, 16);
+  assert.equal(String(range), "ʟ\nSO<sub>4</sub><sup>2-</sup>");
+  assert.equal(range.chars[0]!.size, 20);
 });
 
 test("italic letters as characters and back, in several paragraphs", () => {

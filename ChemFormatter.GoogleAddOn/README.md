@@ -84,7 +84,7 @@ What to check in the actual Google Sheets:
 The script for Google Slides is built in `dist-slides`. Follow the steps in [Try it](#try-it) with a presentation and the files in `dist-slides`.
 
 - Select text, table cells, or shapes. The whole text of selected cells and shapes is formatted, including tables and groups. When only slides are selected, nothing is formatted.
-- Subscripts, superscripts, italic, and bold are applied as formatting. Small capitals are made by reducing the font size to 80%, as in PowerPoint. A setting in the sidebar changes subscripts, superscripts, and small capitals to Unicode characters.
+- Subscripts, superscripts, italic, and bold are applied as formatting. Small capitals are always Unicode characters, such as `ʟ`. A setting in the sidebar changes subscripts and superscripts to Unicode characters.
 - The NMR commands are not available, as in PowerPoint.
 
 To send the files with clasp, create `.clasp-slides.json` in the same way as for Google Sheets, with `dist-slides` as `rootDir`, and run `npm run push:slides`.
@@ -93,8 +93,8 @@ What to check in the actual Google Slides:
 
 - `checkRuntime` succeeds, and the commands are in the Extensions menu.
 - `HC#CCH2OH`: the `≡` keeps the font, size, and color of the `#`, and only the 2 becomes subscript.
-- `L-phenylalanine`: the L becomes smaller, also in a title.
-- With the setting for Unicode characters in the sidebar turned on, `CH3` becomes `CH₃` and `L-Ala` becomes `ʟ-Ala`, also from the menu.
+- `L-phenylalanine` becomes `ʟ-phenylalanine`, and the size and the font stay the same.
+- With the setting for Unicode characters in the sidebar turned on, `CH3` becomes `CH₃`, also from the menu.
 - In a shape whose text shrinks to fit, the size of the other text does not change.
 - The selection remains after formatting, and when a button in the sidebar is clicked.
 - Selected text, table cells including merged ones, a group, and speaker notes.
@@ -107,7 +107,7 @@ What to check in the actual Google Slides:
 - How many times Undo has to be used to restore the text.
 - `HC#CCH2OH`: the `≡` keeps the font, size, and color of the `#`.
 - `L-phenylalanine`: the L becomes smaller, also in headings. A fractional size such as 8.8 may be rounded.
-- With the setting for Unicode characters in the sidebar turned on, `CH3` becomes `CH₃` and `L-Ala` becomes `ʟ-Ala`, also from the menu and in other documents. The setting is saved for each user.
+- With the setting for Unicode characters in the sidebar turned on, `CH3` becomes `CH₃`, also from the menu and in other documents. The setting is saved for each user.
 - Style as char: the time for a long paragraph, because each character is handled separately.
 - NMR Spec: `1.45 (1H, s), 1.55 (3H, d, J = 1.3 Hz, CH3)` becomes a table with a paragraph for each peak, and clicking again restores it. Also try it at the end of a document, in a list, and with a subscript in the comment.
 - NMR Format: the selected format is still selected after the document and the sidebar are opened again.
@@ -115,7 +115,6 @@ What to check in the actual Google Slides:
 
 ## Differences of Google Docs from the other versions
 
-- Small capitals are made by reducing the font size to 80%, as in PowerPoint, because Apps Script has no small capitals. Each run makes them smaller again. With the setting for Unicode characters, they become characters such as `ʟ`.
 - Text is analyzed separately on each side of an image in a paragraph.
 - NMR data is converted only in paragraphs that contain nothing but text. When a table at the end of a document is converted, an empty paragraph remains, because Google Docs does not allow the last one to be removed.
 - The NMR format is saved in the document for this script only. The Word add-ins do not read it, and the menu does not show which format is selected. The sidebar does.
