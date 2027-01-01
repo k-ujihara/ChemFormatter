@@ -34,11 +34,11 @@ namespace ChemFormatter
             set => SetFlag(nameof(UseUnicodeCharacters), value);
         }
 
-        /// <summary>Whether Style as char also converts bold and italic characters. The default is false.</summary>
-        public bool ConvertBoldItalic
+        /// <summary>Whether to use Unicode characters with two UTF-16 code units: bold and italic characters with Style as char, and superscripts such as q. The default is false.</summary>
+        public bool UseSurrogatePairs
         {
-            get => GetFlag(nameof(ConvertBoldItalic));
-            set => SetFlag(nameof(ConvertBoldItalic), value);
+            get => GetFlag(nameof(UseSurrogatePairs));
+            set => SetFlag(nameof(UseSurrogatePairs), value);
         }
 
         /// <summary>Whether Style as char uses sans-serif characters for bold and italic. The default is false.</summary>

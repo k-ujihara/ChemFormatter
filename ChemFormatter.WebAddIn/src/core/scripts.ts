@@ -1,12 +1,15 @@
 import type { Script } from "./commands.ts";
 
-const SUB = ["aehijklmnoprsuvx0123456789+-=()", "ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛᵤᵥₓ₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎"] as const;
+// All Latin and Greek letters that Unicode has as subscripts and superscripts. Most fonts do not have the newest ones yet: the
+// superscript S (Unicode 17), the superscripts ψ and ω, and the subscripts w, y, and z (Unicode 18). The superscripts q, ψ, and ω have
+// two UTF-16 code units. The minus sign (U+2212) is before the hyphen-minus, so that the characters are changed back to the hyphen-minus.
+const SUB = ["aehijklmnoprstuvwxyzβγρφχ0123456789+−-=()", "ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥ₝ₓ₞₟ᵦᵧᵨᵩᵪ₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎"] as const;
 const SUP = [
-  "ABDEGHIJKLMNOPRTUVWabcdeghijklmnoprtuvwxyz0123456789+-=()",
-  "ᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂᵃᵇᶜᵈᵉᵍʰⁱʲᵏˡᵐⁿᵒᵖʳᵗᵘᵛʷˣʸᶻ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾",
+  "ABCDEFGHIJKLMNOPQRSTUVWabcdefghijklmnopqrstuvwxyzβγδθφχψω0123456789+−-=()",
+  "ᴬᴮꟲᴰᴱꟳᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾꟴᴿ꟱ᵀᵁⱽᵂᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖ𐞥ʳˢᵗᵘᵛʷˣʸᶻᵝᵞᵟᶿᵠᵡ𝿳𝿴⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾",
 ] as const;
 // Unicode has no small capital X.
-const SMALL_CAPITALS = ["ABCDEFGHIJKLMNOPQRSTUVWYZ", "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡʏᴢ"] as const;
+const SMALL_CAPITALS = ["ABCDEFGHIJKLMNOPQRSTUVWYZΓΛΠΡΨΩ", "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡʏᴢᴦᴧᴨᴩᴪꭥ"] as const;
 
 const zip = (from: string, to: string) => new Map([...from].map((c, i) => [c, [...to][i]!]));
 
@@ -74,8 +77,13 @@ export function unstyle(char: string): { char: string; script: Script; smallCaps
   return { char, script: "normal" };
 }
 
-/** Returns undefined when Unicode has no such character. */
-export function style(char: string, script: Script): string | undefined {
+/** Returns undefined when Unicode has no such character, or only one with two UTF-16 code units and those are not wanted. */
+export function style(char: string, script: Script, withSurrogatePairs: boolean): string | undefined {
+  const styled = findStyled(char, script);
+  return styled && (withSurrogatePairs || styled.length === 1) ? styled : undefined;
+}
+
+function findStyled(char: string, script: Script): string | undefined {
   switch (script) {
     case "normal": return char;
     case "subscript": return TO_SUBSCRIPT.get(char);

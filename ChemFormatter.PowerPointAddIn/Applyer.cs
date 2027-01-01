@@ -75,7 +75,8 @@ namespace ChemFormatter.PowerPointAddIn
                                     {
                                         range.Font.Subscript = Office.MsoTriState.msoFalse;
                                         range.Font.Superscript = Office.MsoTriState.msoFalse;
-                                        range.Text = cmd.Character.ToString();
+                                        range.Text = cmd.Character;
+                                        save.Length += cmd.Character.Length - cmd.Length;
                                     });
                                 break;
                             case ItalicCommand cmd:
@@ -130,27 +131,24 @@ namespace ChemFormatter.PowerPointAddIn
                                     char oldChar = chars.Text[0];
                                     if (chars.Font.Subscript == Office.MsoTriState.msoTrue)
                                     {
-                                        if (!StyleByCharQuery.SubscriptConversionTable.TryGetValue(oldChar, out char newChar))
-                                            newChar = '\0';
-                                        if (newChar != '\0')
+                                        if (StyleByCharQuery.SubscriptConversionTable.TryGetValue(oldChar, out var subscript))
                                         {
                                             chars.Font.Superscript = Office.MsoTriState.msoFalse;
                                             chars.Font.Subscript = Office.MsoTriState.msoFalse;
-                                            chars.Text = new string(new char[] { newChar });
+                                            chars.Text = subscript;
                                         }
                                     }
                                     else if (chars.Font.Superscript == Office.MsoTriState.msoTrue)
                                     {
-                                        if (!StyleByCharQuery.SuperscriptConversionTable.TryGetValue(oldChar, out char newChar))
-                                            newChar = '\0';
-                                        if (newChar != '\0')
+                                        if (StyleByCharQuery.TryGetSuperscript(oldChar, cmd.WithSurrogatePairs, out var superscript))
                                         {
                                             chars.Font.Superscript = Office.MsoTriState.msoFalse;
                                             chars.Font.Subscript = Office.MsoTriState.msoFalse;
-                                            chars.Text = new string(new char[] { newChar });
+                                            chars.Text = superscript;
+                                            save.Length += superscript.Length - 1;
                                         }
                                     }
-                                    else if (cmd.WithBoldItalic && StyleByCharQuery.TryGetMathCharacter(oldChar, chars.Font.Bold == Office.MsoTriState.msoTrue, chars.Font.Italic == Office.MsoTriState.msoTrue, cmd.SansSerif, out var math))
+                                    else if (cmd.WithSurrogatePairs && StyleByCharQuery.TryGetMathCharacter(oldChar, chars.Font.Bold == Office.MsoTriState.msoTrue, chars.Font.Italic == Office.MsoTriState.msoTrue, cmd.SansSerif, out var math))
                                     {
                                         if (math.Bold)
                                             chars.Font.Bold = Office.MsoTriState.msoFalse;
@@ -164,7 +162,6 @@ namespace ChemFormatter.PowerPointAddIn
                             case UnstyleByCharCommand cmd:
                                 SelectAndAction(save.Start, cmd, (chars) =>
                                 {
-                                    char oldChar = chars.Text[0];
                                     if (StyleByCharQuery.MathRevTable.TryGetValue(chars.Text, out var math))
                                     {
                                         if (math.Bold)
@@ -174,19 +171,18 @@ namespace ChemFormatter.PowerPointAddIn
                                         chars.Text = math.Plain.ToString();
                                         save.Length += 1 - cmd.Length;
                                     }
-                                    else if (StyleByCharQuery.SubscriptRevTable.ContainsKey(oldChar))
+                                    else if (StyleByCharQuery.SubscriptRevTable.TryGetValue(chars.Text, out char fromSubscript))
                                     {
-                                        char newChar = StyleByCharQuery.SubscriptRevTable[oldChar];
                                         chars.Font.Subscript = Office.MsoTriState.msoTrue;
-                                        chars.Text = new string(new char[] { newChar });
+                                        chars.Text = fromSubscript.ToString();
                                     }
-                                    else if (StyleByCharQuery.SuperscriptRevTable.ContainsKey(oldChar))
+                                    else if (StyleByCharQuery.SuperscriptRevTable.TryGetValue(chars.Text, out char fromSuperscript))
                                     {
-                                        char newChar = StyleByCharQuery.SuperscriptRevTable[oldChar];
                                         chars.Font.Superscript = Office.MsoTriState.msoTrue;
-                                        chars.Text = new string(new char[] { newChar });
+                                        chars.Text = fromSuperscript.ToString();
+                                        save.Length += 1 - cmd.Length;
                                     }
-                                    else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(oldChar, out char capital))
+                                    else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(chars.Text, out char capital))
                                     {
                                         chars.Font.Size = chars.Font.Size * 0.8f;
                                         chars.Text = capital.ToString();

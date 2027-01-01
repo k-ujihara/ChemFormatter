@@ -18,7 +18,7 @@ namespace ChemFormatter
 
         const string Nonmetal = "(?:Si|Cl|Br|Se|[HBCNOFPSI])";
         const string Part = @"[A-Z][a-z]?[0-9]*";
-        const string Start = @"(?<![A-Za-z0-9)\]}])";
+        const string Start = @"(?<![A-Za-z0-9)\]}]|" + CommandFactory.DecoratedCp + ")";
         const string Sign = @"(?:\+|" + Utility.Minus + ")";
         const string End = "(?![A-Za-z0-9(])";
         // One digit after a nonmetal, an organic group, or a parenthesis, such as CrCl2+, which is [CrCl]2+ or [CrCl2]+. SO42- has two digits and Fe3+ is a metal, so they are not matched.
@@ -57,8 +57,8 @@ namespace ChemFormatter
                     continue;
                 var read = Format(formula);
                 var atoms = FormatWithAtoms(formula);
-                // When the digit is read as a number of atoms, the other reading is likely only for azide (nitride) and hydrocarbons.
-                var other = read != atoms ? atoms : ion.IsHydrocarbon || formula == "N3-" ? FormatWithCharge(formula) : null;
+                // When the digit is read as a number of atoms, the other reading is likely only for azide (nitride), hydrocarbons, and ions such as CrCl2+.
+                var other = read != atoms ? atoms : ion.IsHydrocarbon || formula == "N3-" || formula.EndsWith("+") && SingleChargeIons.IsHalideOrHydroxide(formula.Substring(0, formula.Length - 1)) ? FormatWithCharge(formula) : null;
                 if (other != null)
                     yield return new AmbiguousIon { Formula = formula, Read = read, Other = other };
             }
@@ -74,12 +74,12 @@ namespace ChemFormatter
         static string FormatWithCharge(string formula) => Format(formula, formula.Length - 2);
 
         static string Format(string formula, int superscriptStart)
-            => new string(formula.Select((c, i) =>
+            => string.Concat(formula.Select((c, i) =>
                 i >= superscriptStart ? Convert(c, StyleByCharQuery.SuperscriptConversionTable)
-                : '0' <= c && c <= '9' ? Convert(c, StyleByCharQuery.SubscriptConversionTable) : c).ToArray());
+                : '0' <= c && c <= '9' ? Convert(c, StyleByCharQuery.SubscriptConversionTable) : c.ToString()));
 
-        static char Convert(char c, Dictionary<char, char> table)
-            => table.TryGetValue(Utility.ToHyphenMinus(c.ToString())[0], out char converted) ? converted : c;
+        static string Convert(char c, Dictionary<char, string> table)
+            => table.TryGetValue(Utility.ToHyphenMinus(c.ToString())[0], out var converted) ? converted : c.ToString();
 
         const int MaxWarnings = 5;
 

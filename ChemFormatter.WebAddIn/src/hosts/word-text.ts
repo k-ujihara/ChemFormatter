@@ -42,7 +42,10 @@ export async function locate(
     const piece = pieces[index];
     if (!piece)
       throw new UserMessage("cannotLocate");
-    const offset = position - piece.start;
+    let offset = position - piece.start;
+    // The second code unit of a character
+    if (offset > 0 && piece.text.codePointAt(offset - 1)! > 0xffff)
+      offset--;
     const char = String.fromCodePoint(piece.text.codePointAt(offset)!);
     const key = `${index}:${char}`;
     let search = searches.get(key);

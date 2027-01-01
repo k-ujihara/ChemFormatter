@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { describe, featuresWithWarnings, findAmbiguousIons } from "../src/core/ambiguity.ts";
 import type { AmbiguousIon } from "../src/core/ambiguity.ts";
 import { FEATURES } from "../src/core/features.ts";
+import { formatWithUnicode } from "../src/core/unicode.ts";
 
 const show = (text: string) => findAmbiguousIons(text).map(i => `${i.read} or ${i.other}`).join(", ");
 
@@ -11,13 +12,12 @@ test("finds ions with two likely readings", () => {
   const cases = {
     "N3-": "N₃⁻ or N³⁻",
     "O2-": "O²⁻ or O₂⁻",
-    "O2+": "O²⁺ or O₂⁺",
     "C20H22+": "C₂₀H₂₂⁺ or C₂₀H₂²⁺",
     "C10H22\u2212": "C₁₀H₂₂⁻ or C₁₀H₂²⁻",
-    "Fe(OH)2+": "Fe(OH)²⁺ or Fe(OH)₂⁺",
-    "FeSCN2+": "FeSCN²⁺ or FeSCN₂⁺",
+    "Fe(OH)2+": "Fe(OH)₂⁺ or Fe(OH)²⁺",
     "Al(OC(CH3)3)2+": "Al(OC(CH₃)₃)²⁺ or Al(OC(CH₃)₃)₂⁺",
-    "CrCl2+": "CrCl²⁺ or CrCl₂⁺",
+    "CrCl2+": "CrCl₂⁺ or CrCl²⁺",
+    "CrCl3+": "CrCl₃⁺ or CrCl³⁺",
     "VO2+": "VO²⁺ or VO₂⁺",
     "NaN3, N3- and O2-.": "N₃⁻ or N³⁻, O²⁻ or O₂⁻",
   };
@@ -58,7 +58,7 @@ test("describes each different ion once, and not too many", () => {
   assert.deepEqual(describe(findAmbiguousIons("O2-"), "ja-JP"), ["O2- を O²⁻ としました。O₂⁻ の可能性もあります。"]);
   assert.match(describe(findAmbiguousIons("BF4\u2013"), "en")[0]!, /^The "\u2013" in BF4\u2013 is a dash/);
   assert.match(describe(findAmbiguousIons("BF4\u2013"), "ja")[0]!, /^BF4\u2013 の「\u2013」はダッシュ/);
-  const lines = describe(findAmbiguousIons("N3- O2- O2+ VO2+ UO2+ CrCl2+ TiO2+"), "en");
+  const lines = describe(findAmbiguousIons("N3- O2- FeCl2+ VO2+ CoBr2+ CrCl2+ TiO2+"), "en");
   assert.equal(lines.length, 6);
   assert.equal(lines.at(-1), "Ambiguous ions not shown: 2.");
   assert.deepEqual(describe([], "en"), []);
@@ -72,6 +72,21 @@ test("the VSTO add-ins have the same texts", () => {
     const describeAll = (text: string) => describe(findAmbiguousIons(text), locale);
     assert.deepEqual(describeAll("N3-"), [textOf("TextWarningIon", "N3-", "N₃⁻", "N³⁻")]);
     assert.deepEqual(describeAll("BF4\u2013"), [textOf("TextWarningDash", "BF4\u2013", "\u2013")]);
-    assert.equal(describeAll("N3- O2- O2+ VO2+ UO2+ CrCl2+ TiO2+").at(-1), textOf("TextWarningMore", "2"));
+    assert.equal(describeAll("N3- O2- FeCl2+ VO2+ CoBr2+ CrCl2+ TiO2+").at(-1), textOf("TextWarningMore", "2"));
   }
+});
+
+test("the ions with two readings in docs/FORMATTING_RULES.md are correct", () => {
+  const read = (text: string) => formatWithUnicode(text, FEATURES.ionFormula).text;
+  const rowsOf = (file: string) => [...readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8")
+    .matchAll(/^\| `(.+?)` \| (\S+).*? \| (\S+).*? \| (Yes|No|あり|なし) \| `(.+?)` \|\r?$/gm)]
+    .map(([, text, expected, other, warning, brackets]) => ({ text: text!, expected: expected!, other: other!, hasWarning: warning === "Yes" || warning === "あり", brackets: brackets! }));
+  const rows = rowsOf("FORMATTING_RULES.md");
+  assert.ok(rows.length > 20);
+  for (const { text, expected, other, hasWarning, brackets } of rows) {
+    assert.equal(read(text), expected, text);
+    assert.equal(show(text), hasWarning ? `${expected} or ${other}` : "", text);
+    assert.equal(read(brackets).replace(/^\[(.+)\]/, "$1"), other, brackets);
+  }
+  assert.deepEqual(rowsOf("FORMATTING_RULES.ja.md"), rows);
 });

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FEATURES, featuresWithBoldItalic } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
-import { featuresWithCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
+import { FEATURES, featuresWithSurrogatePairs } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { featuresWithCharacters, withCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import { format } from "../src/docs.ts";
 import { FakeContainer, FakeText, image, install, partial, whole } from "./fake-docs.ts";
 
@@ -86,6 +86,16 @@ test("characters instead of formatting", () => {
   assert.equal(String(text), "L-Ala, CH<sub>3</sub>, [α]<sub>D</sub><sup>20</sup> +25");
 });
 
+test("characters with two code units instead of formatting", () => {
+  const text = new FakeText("aqbqc");
+  install([whole(text)]);
+  format(() => [{ kind: "superscript", start: 1, length: 1 }]);
+  format(withCharacters(() => [{ kind: "superscript", start: 1, length: 1 }, { kind: "italic", start: 2, length: 1 }, { kind: "superscript", start: 3, length: 1 }], true));
+  assert.equal(String(text), "a𐞥<i>b</i>𐞥c");
+  format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
+  assert.equal(String(text), "a<sup>q</sup><i>b</i><sup>q</sup>c");
+});
+
 test("tells when there is nothing to do", () => {
   install(null);
   assert.equal(format(FEATURES.chemFormula), "noSelection");
@@ -131,10 +141,10 @@ test("italic letters as characters and back", () => {
   install([whole(text)]);
   format(FEATURES.chemName);
   Object.assign(text.chars[0]!, { color: "red" });
-  format(featuresWithBoldItalic(FEATURES).styleAsChar);
+  format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
   assert.equal(String(text), "𝑡-Bu, 𝑁-x");
   assert.deepEqual(text.chars.slice(0, 3).map(c => c.color), ["red", "red", undefined]);
-  format(featuresWithBoldItalic(FEATURES).styleAsChar);
+  format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
   assert.equal(String(text), "<i>t</i>-Bu, <i>N</i>-x");
 });
 
@@ -142,8 +152,8 @@ test("bold and bold italic characters", () => {
   const text = new FakeText("1a2b");
   text.chars.forEach((c, i) => { c.bold = true; c.italic = i > 1; });
   install([whole(text)]);
-  format(featuresWithBoldItalic(FEATURES).styleAsChar);
+  format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
   assert.equal(String(text), "𝟏𝐚<i>𝟐</i>𝒃");
-  format(featuresWithBoldItalic(FEATURES).styleAsChar);
+  format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
   assert.deepEqual(text.chars.map(c => [c.char, c.bold, c.italic]), [["1", true, false], ["a", true, false], ["2", true, true], ["b", true, true]]);
 });

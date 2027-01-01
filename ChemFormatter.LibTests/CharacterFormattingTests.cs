@@ -50,7 +50,28 @@ namespace ChemFormatter.Tests
             }
         }
 
+        [TestMethod()]
+        public void CharactersCanHaveTwoChars()
+        {
+            // Superscripts for q and ω, and the rest in italics
+            PCommand[] make(string text) => new PCommand[] { new SuperscriptCommand(1, 1), new ItalicCommand(2, 1), new SuperscriptCommand(3, 1), new ItalicCommand(4, 1) };
+            Assert.AreEqual("a𐞥b𝿴c", CharacterFormatting.Format("aqbωc", make, true));
+            // Without the setting, they stay formatted and are not read.
+            Assert.AreEqual("aqbωc", CharacterFormatting.Format("aqbωc", make));
+            Assert.AreEqual("1+1,2+1,3+1,4+1", Positions(CharacterFormatting.WithCharacters(make, false)("aqbωc").ToArray()));
+            // The last ones are from the end, so the positions stay valid.
+            Assert.AreEqual("2+1,4+1,3+1,1+1", Positions(CharacterFormatting.WithCharacters(make, true)("aqbωc").ToArray()));
+            // Formatted again, the positions are those in the text with longer characters.
+            Assert.AreEqual("3+1,6+1", Positions(CharacterFormatting.WithCharacters(make, true)("a𐞥b𝿴c").ToArray()));
+            // Other characters with two chars, such as emoji, are left alone.
+            Assert.AreEqual("😀CH₃", CharacterFormatting.Format("😀CH3", ChemFormulaQuery.MakeCommand));
+            // From two chars to one
+            Assert.AreEqual("aq", CharacterFormatting.Format("a𐞥", n => new PCommand[] { new ChangeScriptCommand(1, 1) }, true));
+        }
+
+        static string Positions(PCommand[] commands) => string.Join(",", commands.Cast<RangeCommand>().Select(n => n.Start + "+" + n.Length));
+
         static PCommand[] Commands(string text, Func<string, IEnumerable<PCommand>> makeCommand)
-            => CharacterFormatting.WithCharacters(makeCommand)(text).ToArray();
+            => CharacterFormatting.WithCharacters(makeCommand, false)(text).ToArray();
     }
 }

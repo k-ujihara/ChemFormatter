@@ -25,12 +25,17 @@ export interface Peak {
   integration?: string;
   pattern?: string;
   couplings?: string[];
+  /** Position of coupling constants that name atoms or the number of bonds, as in 3J3,4 = 7.9 Hz. They are kept as they are, with the formatting. */
+  labeled?: { start: number; length: number };
   /** Position of the comment, whose formatting has to be kept. */
   comment?: { start: number; length: number };
 }
 
 /** A piece of the converted text: typed text, or a copy of a part of the original with its formatting. */
-export type Segment = { text: string; italic?: boolean } | { copyFrom: number; length: number };
+export type Segment = { text: string; italic?: boolean } | { copyFrom: number; length: number; style?: CopyStyle };
+
+/** Formatting that is added to a copy. */
+export type CopyStyle = "italic" | "subscript" | "superscript";
 
 export interface NmrConversion {
   to: "text" | "table";
@@ -40,29 +45,56 @@ export interface NmrConversion {
   segments: Segment[];
 }
 
-const SHIFT = String.raw`(?<shift>(?:\+|${MINUS})?\d+(?:\.\d*)?(?:${RANGE}(?:\+|${MINUS})?\d+(?:\.\d*)?)?)`;
-const INTEGRATION = String.raw`(?<integration>\d+(?:\.\d+)?[A-Z][a-z]?)`;
-const PATTERN = "(?<pattern>(?:br )?(?:m|s|d|t|q|quin|sext|sep|oct|dd|dt|dq|td|tt|tq|qd|qt|qq))";
-const J = String.raw`\d+(?:\.\d+)?(?:\s+Hz)?`;
+const SHIFT = String.raw`(?<shift>(?:\+|${MINUS})?\d+(?:\.\d*)?(?: ?${RANGE} ?(?:\+|${MINUS})?\d+(?:\.\d*)?)?)`;
+const INTEGRATION = String.raw`(?<integration>\d+(?:\.\d+)? ?(?!Hz)[A-Z][a-z]?)`;
+const PATTERN = String.raw`(?<pattern>(?:(?:br\.?|app\.?),? |br?\.?)?(?:m|s|h|oct|[dtqp]{1,5}|qn|quint?|quintet|sext|sextet|sept?|septet|hept|heptet)\.?|br\.?)`;
+const J = String.raw`\d+(?:\.\d+)?(?:\s*Hz)?`;
 const COUPLINGS = String.raw`(?<couplings>${J}(?:\s*,\s*${J})*)`;
-const COMMENT = String.raw`(?<comment>\S*)`;
+const SEPARATOR = String.raw`(?:\s*[,;]\s*(?:and )?| and )`;
+// A name such as J7,6, 3J3,4, 2JHF, or Jtrans.
+const ATOMS = String.raw`[A-Za-z0-9*'\u2032\u2033]{1,8}`;
+const LABEL = String.raw`(?:[1-9] ?)?J(?: ?\(?${ATOMS}(?:(?:, ?|[\-\u2010\u2013/])${ATOMS})*\)?)?`;
+const LABELED_J = String.raw`(?:${LABEL} ?= ?)*${LABEL} ?[=<] ?${J}(?:${SEPARATOR}${J})*`;
+const LABELED = `(?<labeled>${LABELED_J}(?:${SEPARATOR}${LABELED_J})*)`;
+// J1 and J2 are read as the first and the second value. Others, such as 3J, say more than their order.
+const TEXT_COUPLINGS = String.raw`(?:J[1-9]? ?= ?(?<couplings>${J}(?:${SEPARATOR}(?:J[1-9]? ?= ?)?${J})*)|${LABELED})`;
+const TABLE_COMMENT = String.raw`(?<comment>[^\t\r\n]*)`;
+// Data that were not read must not be hidden in the comment: coupling constants, integrations, lone numbers, and the next
+// peak, which follows a closing parenthesis.
+const NOT_READ = String.raw`(?!.*(?:${LABEL} ?[=<]|\d ?Hz))(?!(?:.*[,;])? ?\d+(?:\.\d+)?(?: ?H)?(?:[,;]|\)?$))`;
+const SHORT_COMMENT = String.raw`(?<comment>${NOT_READ}\S*)`;
+const COMMENT = String.raw`(?<comment>${NOT_READ}(?:[^()\r\n]|\((?:[^()\r\n]|\([^()\r\n]*\))*\))*)`;
 
 const re = (pattern: string) => new RegExp(`^${pattern}$`, "du");
-const RE_TAB_INTEGRATION_FIRST = re(String.raw`${SHIFT}(?:\t(?:${INTEGRATION})?)?(?:\t(?:${PATTERN})?)?(?:\t(?:${COUPLINGS})?)?(?:\t${COMMENT})?`);
-const RE_TAB_PATTERN_FIRST = re(String.raw`${SHIFT}(?:\t(?:${PATTERN})?)?(?:\t(?:${COUPLINGS})?)?(?:\t(?:${INTEGRATION})?)?(?:\t${COMMENT})?`);
-const RE_TEXT_COMMENT_ONLY = re(String.raw`${SHIFT}(?: \(${COMMENT}\))?`);
-const RE_TEXT_INTEGRATION_FIRST = re(String.raw`${SHIFT}(?: \(${INTEGRATION}(?:, ${PATTERN}(?:, J = ${COUPLINGS})?)?(?:, ${COMMENT})?\))?`);
-const RE_TEXT_PATTERN_FIRST = re(String.raw`${SHIFT}(?: \((?:${PATTERN}(?:, J = ${COUPLINGS})?, )?${INTEGRATION}(?:, ${COMMENT})?\))?`);
+const RE_TAB_INTEGRATION_FIRST = re(String.raw`${SHIFT}(?:\t(?:${INTEGRATION})?)?(?:\t(?:${PATTERN})?)?(?:\t(?:${COUPLINGS}|${LABELED})?)?(?:\t${TABLE_COMMENT})?`);
+const RE_TAB_PATTERN_FIRST = re(String.raw`${SHIFT}(?:\t(?:${PATTERN})?)?(?:\t(?:${COUPLINGS}|${LABELED})?)?(?:\t(?:${INTEGRATION})?)?(?:\t${TABLE_COMMENT})?`);
+const RE_TEXT = [
+  // 1.23 (1H, d, J = 7.3 Hz, CH)
+  re(String.raw`${SHIFT}(?: \(${INTEGRATION}(?:, ?${PATTERN}(?:, ?${TEXT_COUPLINGS})?)?(?:[,;] ?${COMMENT})?\))?`),
+  // 1.23 (d, J = 7.3 Hz, 1H, CH)
+  re(String.raw`${SHIFT} \((?:${PATTERN}(?:, ?${TEXT_COUPLINGS})?, ?)?${INTEGRATION}(?:[,;] ?${COMMENT})?\)`),
+  // 1.23 (d, 1H, J = 7.3 Hz, CH)
+  re(String.raw`${SHIFT} \(${PATTERN}, ?${INTEGRATION}, ?${TEXT_COUPLINGS}(?:[,;] ?${COMMENT})?\)`),
+  // 14.6 (CH3). A single letter is a comment, because it is often the name of an atom.
+  re(String.raw`${SHIFT} \(${SHORT_COMMENT}\)`),
+  // 14.6 (d, J = 7.3 Hz) and 14.6 (d, CH)
+  re(String.raw`${SHIFT} \(${PATTERN}, ?${TEXT_COUPLINGS}(?:[,;] ?${COMMENT})?\)`),
+  re(String.raw`${SHIFT} \(${PATTERN}[,;] ?${COMMENT}\)`),
+];
 
 function toPeak(match: RegExpExecArray, offset: number): Peak {
   const value = (name: string) => match.groups![name]?.trim() ? match.groups![name] : undefined;
-  const comment = value("comment") === undefined ? undefined : group(match, "comment");
+  const range = (name: string) => {
+    const g = value(name) === undefined ? undefined : group(match, name);
+    return g && { start: g.start + offset, length: g.length };
+  };
   return {
     shift: toHyphenMinus(match.groups!["shift"]!),
     integration: value("integration"),
     pattern: value("pattern"),
-    couplings: value("couplings")?.match(/\d+(?:\.\d+)?/g) ?? undefined,
-    comment: comment && { start: comment.start + offset, length: comment.length },
+    couplings: value("couplings")?.match(/(?<![\d.J])\d+(?:\.\d+)?/g) ?? undefined,
+    labeled: range("labeled"),
+    comment: range("comment"),
   };
 }
 
@@ -73,7 +105,7 @@ export function parseTableLine(line: string, offset = 0): Peak | undefined {
 }
 
 export function parseTextItem(item: string, offset = 0): Peak | undefined {
-  for (const regex of [RE_TEXT_INTEGRATION_FIRST, RE_TEXT_PATTERN_FIRST, RE_TEXT_COMMENT_ONLY]) {
+  for (const regex of RE_TEXT) {
     const match = regex.exec(item);
     if (match)
       return toPeak(match, offset);
@@ -105,6 +137,33 @@ export function splitItems(text: string): { start: number; text: string }[] | un
   return items;
 }
 
+// The number of bonds, J, and the names of atoms, as in 3J6,7. The number in J1 and J2 belongs to the symbol. Names in
+// parentheses are not formatted.
+const RE_LABEL_PARTS = new RegExp(String.raw`(?<![A-Za-z0-9.])(?:(?<bonds>[1-9]) ?)?(?<symbol>J(?:[1-9](?= ?[=<]))?)(?: ?(?<atoms>${ATOMS}(?:(?:, ?|[\-\u2010\u2013/])${ATOMS})*)(?= ?[=<]))?`, "dgu");
+
+/** Copies coupling constants with names, and formats the names. J becomes italic if the format says so. */
+function copyLabeled(text: string, { start, length }: { start: number; length: number }, format: NmrFormat): Segment[] {
+  const segments: Segment[] = [];
+  let from = start;
+  const end = start + length;
+  const copyTo = (to: number, style?: CopyStyle) => {
+    if (to > from)
+      segments.push({ copyFrom: from, length: to - from, ...(style && { style }) });
+    from = to;
+  };
+  for (const match of text.slice(start, end).matchAll(RE_LABEL_PARTS)) {
+    for (const [name, style] of [["bonds", "superscript"], ["symbol", "italic"], ["atoms", "subscript"]] as const) {
+      const position = match.indices!.groups![name];
+      if (!position || (style === "italic" && !format.italicJ))
+        continue;
+      copyTo(start + position[0]);
+      copyTo(start + position[1], style);
+    }
+  }
+  copyTo(end);
+  return segments;
+}
+
 /** Skips spaces, line breaks, and δ before the first peak. */
 const bodyStart = (text: string) => /^\s*δ?\s*/.exec(text)![0].length;
 
@@ -129,6 +188,8 @@ function tableToText(text: string, format: NmrFormat): NmrConversion | undefined
       pattern.push([{ text: peak.pattern }]);
     if (peak.couplings)
       pattern.push([{ text: "J", italic: format.italicJ }, { text: ` = ${peak.couplings.join(", ")} Hz` }]);
+    if (peak.labeled)
+      pattern.push(copyLabeled(text, peak.labeled, format));
     const details = format.integrationFirst ? [...integration, ...pattern] : [...pattern, ...integration];
     if (peak.comment)
       details.push([{ copyFrom: peak.comment.start, length: peak.comment.length }]);
@@ -152,11 +213,10 @@ function textToTable(text: string, format: NmrFormat): NmrConversion | undefined
     if (!peak)
       return undefined;
     const integration = `\t${peak.integration ?? ""}`;
-    const pattern = `\t${peak.pattern ?? ""}\t${peak.couplings?.join(", ") ?? ""}`;
-    segments.push({
-      text: (segments.length > 0 ? "\n" : "") + peak.shift
-        + (format.integrationFirst ? integration + pattern : pattern + integration) + "\t",
-    });
+    segments.push({ text: (segments.length > 0 ? "\n" : "") + peak.shift + (format.integrationFirst ? integration : "") + `\t${peak.pattern ?? ""}\t${peak.couplings?.join(", ") ?? ""}` });
+    if (peak.labeled)
+      segments.push(...copyLabeled(text, peak.labeled, format));
+    segments.push({ text: (format.integrationFirst ? "" : integration) + "\t" });
     if (peak.comment)
       segments.push({ copyFrom: peak.comment.start, length: peak.comment.length });
   }

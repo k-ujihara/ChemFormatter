@@ -171,11 +171,11 @@
   <data name="TextSettings" xml:space="preserve">
     <value>設定...</value>
   </data>
-  <data name="TextSettingsConvertBoldItalic" xml:space="preserve">
-    <value>「文字でスタイル」で太字と斜体の文字も変換する (𝑡𝑒𝑟𝑡、𝟏𝐚 など)</value>
+  <data name="TextSettingsUseSurrogatePairs" xml:space="preserve">
+    <value>UTF-16 で 2 文字分になる Unicode の文字も使う (「文字でスタイル」での太字と斜体の 𝑡𝑒𝑟𝑡、𝟏𝐚 や、上付きの q など)</value>
   </data>
-  <data name="TextSettingsConvertBoldItalicNote" xml:space="preserve">
-    <value>変換した文字は、通常の文字で検索しても見つからないことや、フォントに含まれていないことがあります。</value>
+  <data name="TextSettingsUseSurrogatePairsNote" xml:space="preserve">
+    <value>この文字を 2 文字と数えるソフトウェアもあります。通常の文字で検索しても見つからないことや、フォントに含まれていないことがあります。</value>
   </data>
   <data name="TextSettingsShowWarnings" xml:space="preserve">
     <value>イオン式の読み方があいまいなときに警告を表示する</value>

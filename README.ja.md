@@ -55,7 +55,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 テストを実行し、`artifacts` にインストーラーを作成します。バージョンは `Version.cs` で定義しています。VSTO マニフェストには、最初のビルドで作成する自己署名証明書で署名します。自分の証明書を使うには `-CertificateThumbprint` を指定します。インストーラー自体には署名しません。
 
-コードの構造は[アーキテクチャーの説明](docs/ARCHITECTURE.ja.md)を参照してください。
+コードの構造は[アーキテクチャーの説明](docs/ARCHITECTURE.ja.md)を、どの部分にどの書式を付けるかを決めるアルゴリズムは[書式の規則](docs/FORMATTING_RULES.ja.md)を参照してください。
 
 Web アドインと Google ドキュメント・スプレッドシート・スライド用の試作版は、それぞれ別にビルドします。[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) と [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
 
@@ -91,11 +91,22 @@ Ca2+ + SO42- → CaSO4 ⇒ Ca<sup>2+</sup> + SO<sub>4</sub><sup>2-</sup> → CaS
 
 NH4+ + NO3- → NH4NO3 ⇒ NH<sub>4</sub><sup>+</sup> + NO<sub>3</sub><sup>-</sup> → NH<sub>4</sub>NO<sub>3</sub>
 
-符号の前の 1 桁の数字は、よくある価数と合うように、電荷か原子の数と解釈します。Fe<sup>3+</sup> では電荷、NO<sub>3</sub><sup>-</sup> や XeF<sub>5</sub><sup>+</sup> では原子の数です。FeCl2+ のように金属を含む陽イオンで、価数では決まらないものは、FeCl<sup>2+</sup> のように電荷と解釈します。
+符号の前の 1 桁の数字は、よくある価数と合うように、電荷か原子の数と解釈します。Fe<sup>3+</sup> では電荷、NO<sub>3</sub><sup>-</sup> や XeF<sub>5</sub><sup>+</sup> では原子の数です。金属を含む陽イオンで、価数では決まらないものは、VO<sup>2+</sup> のように電荷と解釈します。ただし、FeCl<sub>2</sub><sup>+</sup> や Fe(OH)<sub>2</sub><sup>+</sup> のように、金属 1 個にハロゲンか (OH) が付いた形では原子の数とします。
 
 VSTO アドインでは、リボンの「設定...」で、N3- のように別の読み方もありそうなイオンをダイアログで知らせるようにできます。既定では知らせません。Web アドインの作業ウィンドウでは、いつも表示します。
 
 下付き、上付き、小型大文字は、通常は書式で表します。設定を変えると、CH₃OH、SO₄²⁻、ʟ-Ala のように Unicode の文字を使います。VSTO アドインではリボンの「設定...」、Web アドインでは作業ウィンドウ、Google ドキュメントと Google スライドではサイドバーで切り替えます。[α]D の下付きの D のように Unicode にない文字は、この設定でも書式で表します。Web アドインの Excel のセルと Google スプレッドシートでは、セル内の一部を下付きにできないので、いつも Unicode の文字を使います。
+
+この設定や「文字でスタイル」で使う Unicode の文字は、周りの文字と書式が異なるように見えることがあります。使用中のフォントにその文字がないと、アプリがほかのフォントで表示するため、字形、大きさ、行の高さなどが変わるからです。
+
+次のフォントは多くの文字に対応しています。Catrinity 以外は、現在の Windows か Office に付属しています。
+
+- **Calibri**: ChemFormatter が使う下付き、上付き、小型大文字のうち、新しい文字 (上付きの S、ψ、ω と下付きの w、y、z) 以外のすべて。
+- **Times New Roman** と **Segoe UI**: Calibri と同じ。ただし上付きの q はありません。
+- **Cambria**: 下付きと上付きの大半と、上の 3 つにはない 𝑡 や 𝟏𝐚 のような太字と斜体の文字のすべて。
+- **[Catrinity](https://catrinity-font.de/)**: 新しい文字も含めて、すべての文字。別にインストールが必要な無料のフォントです (バージョン 2.260 で確認)。
+
+Arial には ₃ のような下付きの数字がなく、Aptos と多くの日本語フォントには一部の英字しかありません。古い版のフォントでは、対応する文字が少ないことがあります。
 
 ### <img src="ChemFormatter.Lib/Resources/ChemName.png?raw=true" width="32" height="32" border="1" /> 化合物名: 化合物名の書式にする
 
@@ -104,6 +115,8 @@ tert-butyldimethylsilane ⇒ <i>tert</i>-butyldimethylsilane
 (E)-olefine ⇒ (<i>E</i>)-olefine
 
 (2E,4Z)-hexa-2,4-diene ⇒ (2<i>E</i>,4<i>Z</i>)-hexa-2,4-diene
+
+benzo[d]thiazole ⇒ benzo[<i>d</i>]thiazole
 
 L-phenylalanine ⇒ <small>L</small>-phenylalanine (小型大文字のないアプリでは小さい L。Unicode の文字を使う設定では ʟ-phenylalanine)
 
@@ -120,6 +133,8 @@ dichloro(N,N,N',N'-tetramethylethylenediamine)zinc(II) ⇒ dichloro(<i>N</i>,<i>
 <i>J. Am. Chem. Soc.</i> <b>2017</b>, <i>123</i>(1), 1.
 
 <i>J. Am. Chem. Soc.</i> <b>2017</b>, <i>123</i>(1), 1-10.
+
+<i>Angew. Chem., Int. Ed.</i> <b>2018</b>, <i>57</i>, 2423.
 
 <i>Proc. Natl. Acad. Sci. USA</i> <b>104</b>, 1234-1235 (2007).
 
@@ -147,6 +162,8 @@ dichloro(N,N,N',N'-tetramethylethylenediamine)zinc(II) ⇒ dichloro(<i>N</i>,<i>
 
 [a]D20 +25.5 ⇒ [α]<sub>D</sub><sup>20</sup> +25.5
 
+[a]20D = +25.5 (c = 1.5, CHCl3) ⇒ [α]<sup>20</sup><sub>D</sub> = +25.5 (<i>c</i> = 1.5, CHCl<sub>3</sub>)
+
 [a]D20 +25.5 (c 1.5) ⇒ [α]<sub>D</sub><sup>20</sup> +25.5 (<i>c</i> 1.5)
 
 [a]D20 +25.5 (c 1.5, CHCl<sub>3</sub>) ⇒ [α]<sub>D</sub><sup>20</sup> +25.5 (<i>c</i> 1.5, CHCl<sub>3</sub>)
@@ -163,11 +180,13 @@ Excel のセル参照のように、書式情報が失われる場所で役立�
 
 CH<sub>3</sub>(CH<sub>2</sub>)<sub>n</sub>OH ⇔ CH₃(CH₂)ₙOH
 
+Unicode にはすべての文字がそろっているわけではありません。上付きは、英小文字のすべて、X、Y、Z 以外の英大文字、ギリシャ文字の β、γ、δ、θ、φ、χ、ψ、ω にあります。下付きは、a、e、h から p、r から z と、β、γ、ρ、φ、χ にあります。ほかの文字は書式のまま残します。上付きの S、ψ、ω と下付きの w、y、z は 2025 年と 2026 年に Unicode に加わったので、ほとんどのフォントにまだなく、四角で表示されることがあります。
+
 Word では、小型大文字も変換します。ほかのアプリでは、Unicode の文字を小さい大文字に戻す方向だけ変換できます。
 
 <small>L</small>-phenylalanine ⇔ ʟ-phenylalanine
 
-設定をオンにすると、太字、斜体、太字の斜体にした英字とギリシャ文字と、太字の数字も変換します。既定はオフで、Unicode の文字を使う設定と同じ場所にあります。数字には斜体の文字がないので、斜体は書式のまま残します。変換した文字は、通常の文字で検索しても見つからないことや、フォントに含まれていないことがあります。
+Unicode の文字には、UTF-16 で 2 文字分になり、ソフトウェアによっては 2 文字と数えられるものがあります。これらを使うかどうかは設定で選べます。既定はオフで、Unicode の文字を使う設定と同じ場所にあります。オンにすると、上付きの q、ψ、ω も使い、この機能で、太字、斜体、太字の斜体にした英字とギリシャ文字と、太字の数字も変換します。数字には斜体の文字がないので、斜体は書式のまま残します。変換した文字は、通常の文字で検索しても見つからないことや、フォントに含まれていないことがあります。
 
 *tert*-Bu ⇔ 𝑡𝑒𝑟𝑡-Bu
 
@@ -193,6 +212,8 @@ Microsoft Word と Google ドキュメント用の試作版でのみ使えます
 &nbsp;↓&nbsp;↑
 
 1.45 (1H, s), 1.55 (3H, d, <i>J</i> = 1.3 Hz), 1.95 (1.4H, dd, <i>J</i> = 7.3, 2.3 Hz, CH<sub>3</sub>), 2.2-3.2 (15H, m).
+
+論文で使われるさまざまな書き方の文章を変換できます。[例](docs/FORMATTING_RULES.ja.md#読み取れるスペクトルの書き方)を見てください。
 
 ## ライセンス
 

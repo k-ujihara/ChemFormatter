@@ -31,6 +31,9 @@ namespace ChemFormatter
             var commands = new List<PCommand>();
 
             CommandFactory.AddSubscriptCommands(commands, text);
+            CommandFactory.AddMassNumberCommands(commands, text);
+            CommandFactory.AddHapticityCommands(commands, text);
+            CommandFactory.AddFluorinatedArylCommands(commands, text);
             CommandFactory.AddIonCommands(commands, text);
             CommandFactory.AddTripleBondCommands(commands, text);
 

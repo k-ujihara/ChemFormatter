@@ -223,24 +223,6 @@ namespace ChemFormatter.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Convert bold and italic characters also with Style as char, such as 𝑡𝑒𝑟𝑡 and 𝟏𝐚.
-        /// </summary>
-        public static string TextSettingsConvertBoldItalic {
-            get {
-                return ResourceManager.GetString("TextSettingsConvertBoldItalic", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to A search for normal letters may not find these characters, and some fonts do not have them..
-        /// </summary>
-        public static string TextSettingsConvertBoldItalicNote {
-            get {
-                return ResourceManager.GetString("TextSettingsConvertBoldItalicNote", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Show a warning when an ion formula is ambiguous.
         /// </summary>
         public static string TextSettingsShowWarnings {
@@ -282,6 +264,24 @@ namespace ChemFormatter.Properties {
         public static string TextSettingsUseSansSerifNote {
             get {
                 return ResourceManager.GetString("TextSettingsUseSansSerifNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Also use Unicode characters that take two UTF-16 code units, such as bold and italic 𝑡𝑒𝑟𝑡 and 𝟏𝐚 (only with Style as char) and superscript q.
+        /// </summary>
+        public static string TextSettingsUseSurrogatePairs {
+            get {
+                return ResourceManager.GetString("TextSettingsUseSurrogatePairs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some programs count such a character as two. A search for normal letters may not find these characters, and some fonts do not have them..
+        /// </summary>
+        public static string TextSettingsUseSurrogatePairsNote {
+            get {
+                return ResourceManager.GetString("TextSettingsUseSurrogatePairsNote", resourceCulture);
             }
         }
         

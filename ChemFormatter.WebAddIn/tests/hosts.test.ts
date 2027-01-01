@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FEATURES, featuresWithBoldItalic } from "../src/core/features.ts";
-import { featuresWithCharacters } from "../src/core/unicode.ts";
+import { FEATURES, featuresWithSurrogatePairs } from "../src/core/features.ts";
+import { featuresWithCharacters, withCharacters } from "../src/core/unicode.ts";
 import { NMR_FORMATS } from "../src/core/nmr.ts";
 import * as excel from "../src/hosts/excel.ts";
 import * as powerpoint from "../src/hosts/powerpoint.ts";
@@ -49,6 +49,36 @@ test("Word: style as characters and back", async () => {
   assert.equal(doc.toString(), "CHCl₃");
   await word.format(FEATURES.styleAsChar);
   assert.equal(doc.toString(), "CHCl<sub>3</sub>");
+});
+
+test("Word and PowerPoint: a superscript with two code units and back", async () => {
+  for (const host of [word, powerpoint]) {
+    const doc = new FakeWord("xFq!");
+    doc.install();
+    if (host === powerpoint)
+      installPowerPoint(doc);
+    for (const i of [1, 2])
+      doc.chars[i]!.font.superscript = true;
+    // Without the setting, q stays formatted.
+    await host.format(FEATURES.styleAsChar);
+    assert.equal(doc.toString(), "xꟳ<sup>q</sup>!");
+    doc.select(0, doc.chars.length);
+    if (host === powerpoint)
+      installPowerPoint(doc);
+    await host.format(FEATURES.styleAsChar);
+    assert.equal(doc.toString(), "x<sup>Fq</sup>!");
+    doc.select(0, doc.chars.length);
+    if (host === powerpoint)
+      installPowerPoint(doc);
+    await host.format(SURROGATE_PAIRS.styleAsChar);
+    assert.equal(doc.toString(), "xꟳ𐞥!");
+    assert.ok(doc.chars.every(({ font }) => font.name === "Arial"));
+    doc.select(0, doc.chars.length);
+    if (host === powerpoint)
+      installPowerPoint(doc);
+    await host.format(SURROGATE_PAIRS.styleAsChar);
+    assert.equal(doc.toString(), "x<sup>Fq</sup>!");
+  }
 });
 
 test("Word: small capitals, or a smaller size without the API", async () => {
@@ -99,7 +129,7 @@ function installPowerPoint(doc: FakeWord) {
   });
 }
 
-const BOLD_ITALIC = featuresWithBoldItalic(FEATURES);
+const SURROGATE_PAIRS = featuresWithSurrogatePairs(FEATURES);
 
 test("Word and PowerPoint: italic letters as characters and back", async () => {
   const doc = new FakeWord("t-Bu, N-x\nt H2");
@@ -108,12 +138,12 @@ test("Word and PowerPoint: italic letters as characters and back", async () => {
   doc.chars[13]!.font.subscript = true;
   const original = doc.toString();
   doc.install();
-  await word.format(BOLD_ITALIC.styleAsChar);
+  await word.format(SURROGATE_PAIRS.styleAsChar);
   // Digits have no italic form, but this one has a subscript form.
   assert.equal(doc.toString(), "𝑡-Bu, 𝑁-x\n𝑡 H<i>₂</i>");
   assert.ok(doc.chars.every(({ font }) => font.name === "Arial"));
   doc.select(0, doc.chars.length);
-  await word.format(BOLD_ITALIC.styleAsChar);
+  await word.format(SURROGATE_PAIRS.styleAsChar);
   assert.equal(doc.toString(), original);
   assert.ok(doc.chars.every(({ font }) => font.name === "Arial"));
 });
@@ -130,12 +160,12 @@ test("Word and PowerPoint: bold and bold italic characters", async () => {
     doc.select(0, doc.chars.length);
     if (host === powerpoint)
       installPowerPoint(doc);
-    await host.format(BOLD_ITALIC.styleAsChar);
+    await host.format(SURROGATE_PAIRS.styleAsChar);
     assert.equal(doc.toString(), "𝟏𝐚 <i>𝟐</i>𝒃 3c");
     doc.select(0, doc.chars.length);
     if (host === powerpoint)
       installPowerPoint(doc);
-    await host.format(BOLD_ITALIC.styleAsChar);
+    await host.format(SURROGATE_PAIRS.styleAsChar);
     assert.equal(doc.toString(), original);
   }
 });
@@ -146,11 +176,11 @@ test("Word: sans-serif characters and back", async () => {
   doc.chars[1]!.font.bold = true;
   doc.chars[3]!.font.italic = true;
   const original = doc.toString();
-  await word.format(featuresWithBoldItalic(FEATURES, true).styleAsChar);
+  await word.format(featuresWithSurrogatePairs(FEATURES, true).styleAsChar);
   assert.equal(doc.toString(), "1𝗮 𝘵");
   // Both kinds are changed back, whichever is used for new characters.
   doc.select(0, doc.chars.length);
-  await word.format(BOLD_ITALIC.styleAsChar);
+  await word.format(SURROGATE_PAIRS.styleAsChar);
   assert.equal(doc.toString(), original);
 });
 
@@ -168,6 +198,19 @@ test("Word: characters instead of formatting", async () => {
   // This command still converts between characters and formatting.
   await word.format(CHARACTERS.styleAsChar);
   assert.equal(doc.toString(), "SO<sub>4</sub><sup>2-</sup> <small>l</small>-Ala, <i>t</i>-BuOH");
+});
+
+test("Word and PowerPoint: characters with two code units instead of formatting", async () => {
+  const analyze = withCharacters(() => [{ kind: "superscript", start: 1, length: 1 }, { kind: "italic", start: 1, length: 2 }, { kind: "superscript", start: 3, length: 1 }], true);
+  for (const host of [word, powerpoint]) {
+    const doc = new FakeWord("aqbqc");
+    doc.install();
+    if (host === powerpoint)
+      installPowerPoint(doc);
+    await host.format(analyze);
+    assert.equal(doc.toString(), "a<i>𐞥b</i>𐞥c");
+    assert.ok(doc.chars.every(({ font }) => font.name === "Arial"));
+  }
 });
 
 test("Word: characters replace earlier formatting, and missing ones are formatted", async () => {
@@ -207,6 +250,32 @@ test("Word: NMR to a table and back keeps comments and surrounding text", async 
   assert.equal(doc.toString().replace("\n", ""), original);
 });
 
+test("Word: coupling constants with the names of atoms keep their formatting", async () => {
+  const doc = new FakeWord("1.9 (3H, d, 3J1,2 = 7.3 Hz, CH)");
+  doc.install();
+  const at = doc.toPlain().indexOf("3J");
+  doc.chars[at]!.font.superscript = true;
+  doc.chars[at + 1]!.font.italic = true;
+  for (const i of [2, 3, 4])
+    doc.chars[at + i]!.font.subscript = true;
+  const original = doc.toString();
+
+  await word.formatNmr();
+  assert.equal(doc.toString(), "1.9\t3H\td\t<sup>3</sup><i>J</i><sub>1,2</sub> = 7.3 Hz\tCH");
+
+  await word.formatNmr();
+  assert.equal(doc.toString(), original);
+});
+
+test("Word: coupling constants with names are formatted", async () => {
+  const doc = new FakeWord("7.6 (1H, dd, J1 = J2 = 7.7 Hz), 7.3 (1H, dt, J6,7 = 3.5 Hz, J < 1.0 Hz)");
+  doc.install();
+  await word.formatNmr();
+  assert.equal(doc.toString(), "7.6\t1H\tdd\t<i>J1</i> = <i>J2</i> = 7.7 Hz\t\n7.3\t1H\tdt\t<i>J</i><sub>6,7</sub> = 3.5 Hz, <i>J</i> < 1.0 Hz\t");
+  await word.formatNmr();
+  assert.equal(doc.toString(), "7.6 (1H, dd, <i>J1</i> = <i>J2</i> = 7.7 Hz), 7.3 (1H, dt, <i>J</i><sub>6,7</sub> = 3.5 Hz, <i>J</i> < 1.0 Hz)");
+});
+
 test("Word: the NMR format is saved in the document", async () => {
   const doc = new FakeWord("1.4\t1H\td\t7");
   doc.install();
@@ -236,8 +305,8 @@ test("PowerPoint", async () => {
   assert.equal(doc.toString(), "<i>t</i>-BuOH, H<sub>2</sub>O, HC≡CH");
   await powerpoint.format(CHARACTERS.chemFormula);
   assert.equal(doc.toString(), "<i>t</i>-BuOH, H₂O, HC≡CH");
-  await powerpoint.format(BOLD_ITALIC.styleAsChar);
-  await powerpoint.format(BOLD_ITALIC.styleAsChar);
+  await powerpoint.format(SURROGATE_PAIRS.styleAsChar);
+  await powerpoint.format(SURROGATE_PAIRS.styleAsChar);
   assert.equal(doc.toString(), "𝑡-BuOH, H₂O, HC≡CH");
 });
 

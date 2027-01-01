@@ -8,9 +8,9 @@
         <StackPanel Margin="20,20,24,20" MaxWidth="420">
             <CheckBox x:Name="UseUnicodeBox"><TextBlock x:Name="UseUnicodeText" TextWrapping="Wrap" /></CheckBox>
             <TextBlock x:Name="UseUnicodeNote" Margin="20,6,0,16" TextWrapping="Wrap" Foreground="#606060" />
-            <CheckBox x:Name="ConvertBoldItalicBox"><TextBlock x:Name="ConvertBoldItalicText" TextWrapping="Wrap" /></CheckBox>
-            <TextBlock x:Name="ConvertBoldItalicNote" Margin="20,6,0,16" TextWrapping="Wrap" Foreground="#606060" />
-            <StackPanel Margin="20,-6,0,16" IsEnabled="{Binding IsChecked, ElementName=ConvertBoldItalicBox}">
+            <CheckBox x:Name="UseSurrogatePairsBox"><TextBlock x:Name="UseSurrogatePairsText" TextWrapping="Wrap" /></CheckBox>
+            <TextBlock x:Name="UseSurrogatePairsNote" Margin="20,6,0,16" TextWrapping="Wrap" Foreground="#606060" />
+            <StackPanel Margin="20,-6,0,16" IsEnabled="{Binding IsChecked, ElementName=UseSurrogatePairsBox}">
                 <CheckBox x:Name="UseSansSerifBox"><TextBlock x:Name="UseSansSerifText" TextWrapping="Wrap" /></CheckBox>
                 <TextBlock x:Name="UseSansSerifNote" Margin="20,6,0,0" TextWrapping="Wrap" Foreground="#606060" />
             </StackPanel>

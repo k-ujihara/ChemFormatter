@@ -65,7 +65,7 @@ test("the built script for Google Docs works", () => {
   install([whole(italic)]);
   script.styleAsChar!();
   assert.equal(String(italic), "<i>t</i>-Bu");
-  script.setConvertBoldItalic!(true);
+  script.setUseSurrogatePairs!(true);
   script.styleAsChar!();
   assert.equal(String(italic), "𝑡-Bu");
   script.styleAsChar!();
@@ -74,7 +74,7 @@ test("the built script for Google Docs works", () => {
   script.styleAsChar!();
   assert.equal(String(italic), "𝘵-Bu");
   script.setUseSansSerif!(false);
-  script.setConvertBoldItalic!(false);
+  script.setUseSurrogatePairs!(false);
   install([whole(formula)]);
   script.chemFormula!();
   assert.equal(String(formula), "CH<sub>3</sub>");
@@ -150,7 +150,7 @@ test("the built script for Google Slides works", () => {
   script.chemName!();
   assert.deepEqual(alerts, ["There was nothing to format in the selection."]);
   installSlides({ type: "PAGE_ELEMENT", elements: [shape(slideText("CrCl2+"))] });
-  assert.equal(script.runFromSidebar!("ionFormula"), "Done.\nCrCl2+ was read as CrCl²⁺. It could also be CrCl₂⁺.");
+  assert.equal(script.runFromSidebar!("ionFormula"), "Done.\nCrCl2+ was read as CrCl₂⁺. It could also be CrCl²⁺.");
 
   const items: string[] = [];
   const menu = { addItem: (_: string, name: string) => { items.push(name); return menu; }, addSeparator: () => menu, addToUi: () => {} };

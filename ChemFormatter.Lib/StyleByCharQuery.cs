@@ -31,116 +31,35 @@ namespace ChemFormatter
     /// </summary>
     public static class StyleByCharQuery
     {
-        public static Dictionary<char, char> SubscriptConversionTable { get; } = new Dictionary<char, char>()
-        {
-            ['a'] = 'ₐ',
-            ['e'] = 'ₑ',
-            ['h'] = 'ₕ',
-            ['i'] = 'ᵢ',
-            ['j'] = 'ⱼ',
-            ['k'] = 'ₖ',
-            ['l'] = 'ₗ',
-            ['m'] = 'ₘ',
-            ['n'] = 'ₙ',
-            ['o'] = 'ₒ',
-            ['p'] = 'ₚ',
-            ['s'] = 'ₛ',
-            ['r'] = 'ᵣ',
-            ['u'] = 'ᵤ',
-            ['v'] = 'ᵥ',
-            ['x'] = 'ₓ',
-            ['0'] = '₀',
-            ['1'] = '₁',
-            ['2'] = '₂',
-            ['3'] = '₃',
-            ['4'] = '₄',
-            ['5'] = '₅',
-            ['6'] = '₆',
-            ['7'] = '₇',
-            ['8'] = '₈',
-            ['9'] = '₉',
-            ['+'] = '₊',
-            ['-'] = '₋',
-            ['='] = '₌',
-            ['('] = '₍',
-            [')'] = '₎',
-        };
+        // All Latin and Greek letters that Unicode has as subscripts and superscripts. Most fonts do not have the newest ones yet: the
+        // superscript S (Unicode 17), the superscripts ψ and ω, and the subscripts w, y, and z (Unicode 18). The superscripts q, ψ, and ω have
+        // two chars. The minus sign (U+2212) is before the hyphen-minus, so that the characters are changed back to the hyphen-minus.
+        const string SubscriptSources = "aehijklmnoprstuvwxyzβγρφχ0123456789+−-=()";
+        const string Subscripts = "ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥ₝ₓ₞₟ᵦᵧᵨᵩᵪ₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎";
+        const string SuperscriptSources = "ABCDEFGHIJKLMNOPQRSTUVWabcdefghijklmnopqrstuvwxyzβγδθφχψω0123456789+−-=()";
+        const string Superscripts = "ᴬᴮꟲᴰᴱꟳᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾꟴᴿ꟱ᵀᵁⱽᵂᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖ𐞥ʳˢᵗᵘᵛʷˣʸᶻᵝᵞᵟᶿᵠᵡ𝿳𝿴⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾";
 
-        public static Dictionary<char, char> SuperscriptConversionTable { get; } = new Dictionary<char, char>()
-        {
-            ['A'] = 'ᴬ',
-            ['B'] = 'ᴮ',
-            ['D'] = 'ᴰ',
-            ['E'] = 'ᴱ',
-            ['G'] = 'ᴳ',
-            ['H'] = 'ᴴ',
-            ['I'] = 'ᴵ',
-            ['J'] = 'ᴶ',
-            ['K'] = 'ᴷ',
-            ['L'] = 'ᴸ',
-            ['M'] = 'ᴹ',
-            ['N'] = 'ᴺ',
-            ['O'] = 'ᴼ',
-            ['P'] = 'ᴾ',
-            ['R'] = 'ᴿ',
-            ['T'] = 'ᵀ',
-            ['U'] = 'ᵁ',
-            ['V'] = 'ⱽ',
-            ['W'] = 'ᵂ',
-            ['a'] = 'ᵃ',
-            ['b'] = 'ᵇ',
-            ['c'] = 'ᶜ',
-            ['d'] = 'ᵈ',
-            ['e'] = 'ᵉ',
-            ['g'] = 'ᵍ',
-            ['h'] = 'ʰ',
-            ['i'] = 'ⁱ',
-            ['j'] = 'ʲ',
-            ['k'] = 'ᵏ',
-            ['l'] = 'ˡ',
-            ['m'] = 'ᵐ',
-            ['n'] = 'ⁿ',
-            ['o'] = 'ᵒ',
-            ['p'] = 'ᵖ',
-            ['r'] = 'ʳ',
-            ['t'] = 'ᵗ',
-            ['u'] = 'ᵘ',
-            ['v'] = 'ᵛ',
-            ['w'] = 'ʷ',
-            ['x'] = 'ˣ',
-            ['y'] = 'ʸ',
-            ['z'] = 'ᶻ',
-            ['0'] = '⁰',
-            ['1'] = '¹',
-            ['2'] = '²',
-            ['3'] = '³',
-            ['4'] = '⁴',
-            ['5'] = '⁵',
-            ['6'] = '⁶',
-            ['7'] = '⁷',
-            ['8'] = '⁸',
-            ['9'] = '⁹',
-            ['+'] = '⁺',
-            ['-'] = '⁻',
-            ['='] = '⁼',
-            ['('] = '⁽',
-            [')'] = '⁾',
-        };
+        public static Dictionary<char, string> SubscriptConversionTable { get; } = Zip(SubscriptSources, Subscripts);
+        public static Dictionary<char, string> SuperscriptConversionTable { get; } = Zip(SuperscriptSources, Superscripts);
 
-        public static Dictionary<char, char> SubscriptRevTable { get; } = MakeRev(SubscriptConversionTable);
-        public static Dictionary<char, char> SuperscriptRevTable { get; } = MakeRev(SuperscriptConversionTable);
+        public static Dictionary<string, char> SubscriptRevTable { get; } = MakeRev(SubscriptConversionTable);
+        public static Dictionary<string, char> SuperscriptRevTable { get; } = MakeRev(SuperscriptConversionTable);
 
         // Unicode has no small capital X.
-        const string Capitals = "ABCDEFGHIJKLMNOPQRSTUVWYZ";
-        const string SmallCapitals = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡʏᴢ";
+        const string Capitals = "ABCDEFGHIJKLMNOPQRSTUVWYZΓΛΠΡΨΩ";
+        const string SmallCapitals = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡʏᴢᴦᴧᴨᴩᴪꭥ";
 
         /// <summary>From a capital to a small capital, such as L to ʟ.</summary>
-        public static Dictionary<char, char> SmallCapitalConversionTable { get; } = Capitals.Zip(SmallCapitals, (c, small) => new { c, small }).ToDictionary(n => n.c, n => n.small);
-        public static Dictionary<char, char> SmallCapitalRevTable { get; } = MakeRev(SmallCapitalConversionTable);
+        public static Dictionary<char, string> SmallCapitalConversionTable { get; } = Zip(Capitals, SmallCapitals);
+        public static Dictionary<string, char> SmallCapitalRevTable { get; } = MakeRev(SmallCapitalConversionTable);
+
+        /// <summary>Superscripts such as q have two chars, and are only found with withSurrogatePairs.</summary>
+        public static bool TryGetSuperscript(char c, bool withSurrogatePairs, out string superscript)
+            => SuperscriptConversionTable.TryGetValue(c, out superscript) && (withSurrogatePairs || superscript.Length == 1);
 
         /// <summary>Letters without a small capital stay as they are.</summary>
         public static string ToSmallCapitals(string text)
-            => new string(text.Select(c => SmallCapitalConversionTable.TryGetValue(char.ToUpperInvariant(c), out char small) ? small : c).ToArray());
+            => string.Concat(text.Select(c => SmallCapitalConversionTable.TryGetValue(char.ToUpperInvariant(c), out var small) ? small : c.ToString()));
 
         /// <summary>A mathematical character, and the formatting that it stands for.</summary>
         public class MathCharacter
@@ -208,50 +127,56 @@ namespace ChemFormatter
             return list;
         }
 
-        private static Dictionary<char, char> MakeRev(Dictionary<char, char> map)
+        private static Dictionary<char, string> Zip(string from, string to)
+            => from.Zip(SplitCharacters(to), (f, t) => new { f, t }).ToDictionary(n => n.f, n => n.t);
+
+        /// <summary>Two chars that are one character stay together.</summary>
+        public static IEnumerable<string> SplitCharacters(string text)
         {
-            var newMap = new Dictionary<char, char>();
+            for (int i = 0; i < text.Length; i++)
+            {
+                var length = char.IsSurrogatePair(text, i) ? 2 : 1;
+                yield return text.Substring(i, length);
+                i += length - 1;
+            }
+        }
+
+        private static Dictionary<string, char> MakeRev(Dictionary<char, string> map)
+        {
+            var newMap = new Dictionary<string, char>();
             foreach (var e in map)
                 newMap[e.Value] = e.Key;
             return newMap;
         }
 
-        public static SortedSet<char> StylableChars = MakeChars(SubscriptConversionTable.Keys, SuperscriptConversionTable.Keys, Capitals, Capitals.ToLowerInvariant());
-        public static SortedSet<char> StyledChars = MakeChars(SubscriptConversionTable.Values, SuperscriptConversionTable.Values, SmallCapitals);
-
-        private static SortedSet<char> MakeChars(params IEnumerable<char>[] lists)
-        {
-            var chars = new SortedSet<char>();
-            foreach (var list in lists)
-                chars.UnionWith(list);
-            return chars;
-        }
+        static readonly HashSet<char> StylableChars = new HashSet<char>(SubscriptConversionTable.Keys.Concat(Capitals).Concat(Capitals.ToLowerInvariant()));
+        static readonly HashSet<string> StyledChars = new HashSet<string>(SubscriptRevTable.Keys.Concat(SuperscriptRevTable.Keys).Concat(SmallCapitalRevTable.Keys));
 
         /// <summary>
         /// The commands are in order from the end of the text, because bold and italic characters are longer than the characters they replace, which moves the text after them.
         /// </summary>
-        public static IEnumerable<PCommand> MakeCommand(string text) => MakeCommand(text, UserSettings.Default.ConvertBoldItalic, UserSettings.Default.UseSansSerif);
+        public static IEnumerable<PCommand> MakeCommand(string text) => MakeCommand(text, UserSettings.Default.UseSurrogatePairs, UserSettings.Default.UseSansSerif);
 
-        public static IEnumerable<PCommand> MakeCommand(string text, bool withBoldItalic, bool sansSerif = false)
+        public static IEnumerable<PCommand> MakeCommand(string text, bool withSurrogatePairs, bool sansSerif = false)
         {
             var commands = new List<PCommand>();
-            for (int i = 0; i < text.Length; i++)
+            int start = 0;
+            foreach (var c in SplitCharacters(text))
             {
-                var length = char.IsSurrogatePair(text, i) ? 2 : 1;
-                if (IsStyled(text.Substring(i, length), withBoldItalic))
-                    commands.Add(new UnstyleByCharCommand(i, length));
-                i += length - 1;
+                if (IsStyled(c, withSurrogatePairs))
+                    commands.Add(new UnstyleByCharCommand(start, c.Length));
+                start += c.Length;
             }
             if (commands.Count == 0)
             {
                 for (int i = 0; i < text.Length; i++)
-                    if (StylableChars.Contains(text[i]) || withBoldItalic && MathSources.Contains(text[i]))
-                        commands.Add(new StyleByCharCommand(i, 1, withBoldItalic, sansSerif));
+                    if (StylableChars.Contains(text[i]) || TryGetSuperscript(text[i], withSurrogatePairs, out _) || withSurrogatePairs && MathSources.Contains(text[i]))
+                        commands.Add(new StyleByCharCommand(i, 1, withSurrogatePairs, sansSerif));
             }
             commands.Reverse();
             return commands;
         }
 
-        private static bool IsStyled(string c, bool withBoldItalic) => withBoldItalic && MathRevTable.ContainsKey(c) || c.Length == 1 && StyledChars.Contains(c[0]);
+        private static bool IsStyled(string c, bool withSurrogatePairs) => withSurrogatePairs && MathRevTable.ContainsKey(c) || (withSurrogatePairs || c.Length == 1) && StyledChars.Contains(c);
     }
 }

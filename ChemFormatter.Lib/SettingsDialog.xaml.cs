@@ -15,8 +15,8 @@ namespace ChemFormatter
             Title = CommonResourceManager.TextSettingsTitle;
             UseUnicodeText.Text = CommonResourceManager.TextSettingsUseUnicode;
             UseUnicodeNote.Text = CommonResourceManager.TextSettingsUseUnicodeNote;
-            ConvertBoldItalicText.Text = CommonResourceManager.TextSettingsConvertBoldItalic;
-            ConvertBoldItalicNote.Text = CommonResourceManager.TextSettingsConvertBoldItalicNote;
+            UseSurrogatePairsText.Text = CommonResourceManager.TextSettingsUseSurrogatePairs;
+            UseSurrogatePairsNote.Text = CommonResourceManager.TextSettingsUseSurrogatePairsNote;
             UseSansSerifText.Text = CommonResourceManager.TextSettingsUseSansSerif;
             UseSansSerifNote.Text = CommonResourceManager.TextSettingsUseSansSerifNote;
             ShowWarningsText.Text = CommonResourceManager.TextSettingsShowWarnings;
@@ -24,7 +24,7 @@ namespace ChemFormatter
             OKButton.Content = CommonResourceManager.TextOK;
             CancelButton.Content = CommonResourceManager.TextProgressCancel;
             UseUnicodeBox.IsChecked = settings.UseUnicodeCharacters;
-            ConvertBoldItalicBox.IsChecked = settings.ConvertBoldItalic;
+            UseSurrogatePairsBox.IsChecked = settings.UseSurrogatePairs;
             UseSansSerifBox.IsChecked = settings.UseSansSerif;
             ShowWarningsBox.IsChecked = settings.ShowWarnings;
         }
@@ -34,7 +34,7 @@ namespace ChemFormatter
             try
             {
                 settings.UseUnicodeCharacters = UseUnicodeBox.IsChecked == true;
-                settings.ConvertBoldItalic = ConvertBoldItalicBox.IsChecked == true;
+                settings.UseSurrogatePairs = UseSurrogatePairsBox.IsChecked == true;
                 settings.UseSansSerif = UseSansSerifBox.IsChecked == true;
                 settings.ShowWarnings = ShowWarningsBox.IsChecked == true;
             }

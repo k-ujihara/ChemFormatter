@@ -67,6 +67,18 @@ namespace ChemFormatter.WordAddIn
                                 app.Selection.Copy();
                                 RestoreSelection(keepSelection);
                                 app.Selection.Paste();
+                                foreach (var format in cmd.Formats)
+                                {
+                                    var part = app.Selection.Range;
+                                    var copyStart = part.End - cmd.Length;
+                                    part.SetRange(copyStart + format.Start, copyStart + format.Start + format.Length);
+                                    if (format is ItalicCommand)
+                                        part.Font.Italic = (int)Office.MsoTriState.msoTrue;
+                                    else if (format is SubscriptCommand)
+                                        part.Font.Subscript = (int)Office.MsoTriState.msoTrue;
+                                    else if (format is SuperscriptCommand)
+                                        part.Font.Superscript = (int)Office.MsoTriState.msoTrue;
+                                }
                                 save.Length += cmd.Length;
                                 break;
                             case MoveToCommand cmd:
@@ -92,7 +104,8 @@ namespace ChemFormatter.WordAddIn
                                     {
                                         app.Selection.Font.Subscript = (int)Office.MsoTriState.msoFalse;
                                         app.Selection.Font.Superscript = (int)Office.MsoTriState.msoFalse;
-                                        app.Selection.Text = cmd.Character.ToString();
+                                        ReplaceCharacter(cmd.Character);
+                                        save.Length += cmd.Character.Length - cmd.Length;
                                     });
                                 break;
                             case ItalicCommand cmd:
@@ -148,22 +161,19 @@ namespace ChemFormatter.WordAddIn
                                     char oldChar = app.Selection.Text[0];
                                     if (app.Selection.Font.Subscript == (int)Office.MsoTriState.msoTrue)
                                     {
-                                        if (!StyleByCharQuery.SubscriptConversionTable.TryGetValue(oldChar, out char newChar))
-                                            newChar = '\0';
-                                        if (newChar != '\0')
+                                        if (StyleByCharQuery.SubscriptConversionTable.TryGetValue(oldChar, out var subscript))
                                         {
                                             app.Selection.Font.Subscript = (int)Office.MsoTriState.msoFalse;
-                                            app.Selection.Text = new string(new char[] { newChar });
+                                            app.Selection.Text = subscript;
                                         }
                                     }
                                     else if (app.Selection.Font.Superscript == (int)Office.MsoTriState.msoTrue)
                                     {
-                                        if (!StyleByCharQuery.SuperscriptConversionTable.TryGetValue(oldChar, out char newChar))
-                                            newChar = '\0';
-                                        if (newChar != '\0')
+                                        if (StyleByCharQuery.TryGetSuperscript(oldChar, cmd.WithSurrogatePairs, out var superscript))
                                         {
                                             app.Selection.Font.Superscript = (int)Office.MsoTriState.msoFalse;
-                                            app.Selection.Text = new string(new char[] { newChar });
+                                            ReplaceCharacter(superscript);
+                                            save.Length += superscript.Length - 1;
                                         }
                                     }
                                     // A capital looks like a normal capital also in small capitals, so only lowercase letters are converted.
@@ -176,21 +186,13 @@ namespace ChemFormatter.WordAddIn
                                             app.Selection.Text = small;
                                         }
                                     }
-                                    else if (cmd.WithBoldItalic && StyleByCharQuery.TryGetMathCharacter(oldChar, app.Selection.Font.Bold == (int)Office.MsoTriState.msoTrue, app.Selection.Font.Italic == (int)Office.MsoTriState.msoTrue, cmd.SansSerif, out var math))
+                                    else if (cmd.WithSurrogatePairs && StyleByCharQuery.TryGetMathCharacter(oldChar, app.Selection.Font.Bold == (int)Office.MsoTriState.msoTrue, app.Selection.Font.Italic == (int)Office.MsoTriState.msoTrue, cmd.SansSerif, out var math))
                                     {
-                                        var font = app.Selection.Font;
-                                        var nameAscii = font.NameAscii;
-                                        var nameOther = font.NameOther;
-                                        var start = app.Selection.Start;
                                         if (math.Bold)
-                                            font.Bold = (int)Office.MsoTriState.msoFalse;
+                                            app.Selection.Font.Bold = (int)Office.MsoTriState.msoFalse;
                                         if (math.Italic)
-                                            font.Italic = (int)Office.MsoTriState.msoFalse;
-                                        app.Selection.Text = math.Text;
-                                        // Word changes the font to Cambria Math, which would stay when the letter is changed back.
-                                        app.Selection.SetRange(start, start + math.Text.Length);
-                                        app.Selection.Font.NameAscii = nameAscii;
-                                        app.Selection.Font.NameOther = nameOther;
+                                            app.Selection.Font.Italic = (int)Office.MsoTriState.msoFalse;
+                                        ReplaceCharacter(math.Text);
                                         save.Length += math.Text.Length - 1;
                                     }
                                 });
@@ -198,7 +200,6 @@ namespace ChemFormatter.WordAddIn
                             case UnstyleByCharCommand cmd:
                                 SelectAndAction(save.Start, cmd, () =>
                                 {
-                                    char oldChar = app.Selection.Text[0];
                                     if (StyleByCharQuery.MathRevTable.TryGetValue(app.Selection.Text, out var math))
                                     {
                                         if (math.Bold)
@@ -208,19 +209,18 @@ namespace ChemFormatter.WordAddIn
                                         app.Selection.Text = math.Plain.ToString();
                                         save.Length += 1 - cmd.Length;
                                     }
-                                    else if (StyleByCharQuery.SubscriptRevTable.ContainsKey(oldChar))
+                                    else if (StyleByCharQuery.SubscriptRevTable.TryGetValue(app.Selection.Text, out char fromSubscript))
                                     {
-                                        char newChar = StyleByCharQuery.SubscriptRevTable[oldChar];
                                         app.Selection.Font.Subscript = (int)Office.MsoTriState.msoTrue;
-                                        app.Selection.Text = new string(new char[] { newChar });
+                                        app.Selection.Text = fromSubscript.ToString();
                                     }
-                                    else if (StyleByCharQuery.SuperscriptRevTable.ContainsKey(oldChar))
+                                    else if (StyleByCharQuery.SuperscriptRevTable.TryGetValue(app.Selection.Text, out char fromSuperscript))
                                     {
-                                        char newChar = StyleByCharQuery.SuperscriptRevTable[oldChar];
                                         app.Selection.Font.Superscript = (int)Office.MsoTriState.msoTrue;
-                                        app.Selection.Text = new string(new char[] { newChar });
+                                        app.Selection.Text = fromSuperscript.ToString();
+                                        save.Length += 1 - cmd.Length;
                                     }
-                                    else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(oldChar, out char capital))
+                                    else if (StyleByCharQuery.SmallCapitalRevTable.TryGetValue(app.Selection.Text, out char capital))
                                     {
                                         app.Selection.Font.SmallCaps = (int)Office.MsoTriState.msoTrue;
                                         app.Selection.Text = char.ToLowerInvariant(capital).ToString();
@@ -235,6 +235,22 @@ namespace ChemFormatter.WordAddIn
             {
                 RestoreSelection(save);
             }
+        }
+
+        /// <summary>Replaces the selected character.</summary>
+        private static void ReplaceCharacter(string character)
+        {
+            var selection = Globals.ThisAddIn.Application.Selection;
+            var nameAscii = selection.Font.NameAscii;
+            var nameOther = selection.Font.NameOther;
+            var start = selection.Start;
+            selection.Text = character;
+            if (character.Length == 1 && character != "ℎ")
+                return;
+            // Word changes the font to one such as Cambria Math, which would stay when the letter is changed back.
+            selection.SetRange(start, start + character.Length);
+            selection.Font.NameAscii = nameAscii;
+            selection.Font.NameOther = nameOther;
         }
 
         private static void SelectAndAction(int start, RangeCommand command, System.Action action)

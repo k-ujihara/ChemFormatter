@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { Command } from "../src/core/commands.ts";
-import { FEATURES, featuresWithBoldItalic } from "../src/core/features.ts";
+import type { Analyzer, Command, Script } from "../src/core/commands.ts";
+import { FEATURES, featuresWithSurrogatePairs } from "../src/core/features.ts";
 import type { FeatureName } from "../src/core/features.ts";
 import { NMR_FORMATS, convertNmr, parseTableLine, parseTextItem, splitItems } from "../src/core/nmr.ts";
 import type { NmrFormat, Peak } from "../src/core/nmr.ts";
 import { normalize } from "../src/core/normalize.ts";
 import { ION_LISTS } from "../src/core/ions.ts";
-import { FROM_MATH, TO_SMALL_CAPITAL, toMathCharacter, toSmallCapitals } from "../src/core/scripts.ts";
-import { formatWithUnicode } from "../src/core/unicode.ts";
+import { FROM_MATH, TO_SMALL_CAPITAL, TO_SUBSCRIPT, TO_SUPERSCRIPT, style, toMathCharacter, toSmallCapitals, unstyle } from "../src/core/scripts.ts";
+import { formatWithUnicode, withCharacters } from "../src/core/unicode.ts";
 
 const TAGS: Partial<Record<Command["kind"], string>> = { italic: "i", bold: "b", smallCaps: "small", subscript: "sub", superscript: "sup" };
 
@@ -43,7 +43,7 @@ test("examples in README.md", () => {
     ["citation", "Proc. Natl. Acad. Sci. USA 104, 1234–1235 (2007).", "<i>Proc. Natl. Acad. Sci. USA</i> <b>104</b>, 1234–1235 (2007)."],
     ["citation", "Phys. Rev., vol. 134, pp. A635-A646, Dec. 1965.", "<i>Phys. Rev.</i>, vol. 134, pp. A635-A646, Dec. 1965."],
     ["citation", "IEEE Transactions on Antennas and Propagation, to be published.", "<i>IEEE Transactions on Antennas and Propagation</i>, to be published."],
-    ["opticalRotation", "[a]D20 -25.5° (c 1.5, CHCl3)", "[α]<sub>D</sub><sup>20</sup> -25.5° (<i>c</i> 1.5, CHCl3)"],
+    ["opticalRotation", "[a]D20 -25.5° (c 1.5, CHCl3)", "[α]<sub>D</sub><sup>20</sup> -25.5° (<i>c</i> 1.5, CHCl<sub>3</sub>)"],
   ];
   for (const [feature, text, expected] of cases)
     assert.equal(render(feature, text), expected);
@@ -83,8 +83,7 @@ test("a digit before the sign is a number of atoms in listed ions, and a charge 
     "H3O+": "H<sub>3</sub>O<sup>+</sup>",
     "[Fe(CN)6]3-": "[Fe(CN)<sub>6</sub>]<sup>3-</sup>",
     "VO2+": "VO<sup>2+</sup>",
-    "FeOH2+": "FeOH<sup>2+</sup>",
-    "FeCl2+": "FeCl<sup>2+</sup>",
+    "FeCl2+": "FeCl<sub>2</sub><sup>+</sup>",
   };
   for (const [text, expected] of Object.entries(cases))
     assert.equal(render("ionFormula", text), expected);
@@ -129,7 +128,7 @@ test("the last number of a molecular formula is a number of atoms", () => {
     "IF4+": "IF<sub>4</sub><sup>+</sup>",
     "IF6+": "IF<sub>6</sub><sup>+</sup>",
     "SF3+": "SF<sub>3</sub><sup>+</sup>",
-    "CrCl2+": "CrCl<sup>2+</sup>",
+    "CrCl2+": "CrCl<sub>2</sub><sup>+</sup>",
     "N(CN)2-": "N(CN)<sub>2</sub><sup>-</sup>",
     "NTf2-": "NTf<sub>2</sub><sup>-</sup>",
     "CF3BF3-": "CF<sub>3</sub>BF<sub>3</sub><sup>-</sup>",
@@ -141,9 +140,9 @@ test("the last number of a molecular formula is a number of atoms", () => {
     "H3F2+": "H<sub>3</sub>F<sub>2</sub><sup>+</sup>",
     "CH3C(OH)2+": "CH<sub>3</sub>C(OH)<sub>2</sub><sup>+</sup>",
     "FeCp2+": "FeCp<sub>2</sub><sup>+</sup>",
-    "Fe(OH)2+": "Fe(OH)<sup>2+</sup>",
+    "Fe(OH)2+": "Fe(OH)<sub>2</sub><sup>+</sup>",
     "VO2+": "VO<sup>2+</sup>",
-    "CrCl3+": "CrCl<sup>3+</sup>",
+    "CrCl3+": "CrCl<sub>3</sub><sup>+</sup>",
     "C17H17N2O3+": "C<sub>17</sub>H<sub>17</sub>N<sub>2</sub>O<sub>3</sub><sup>+</sup>",
     "C24H26ClNaNO7+": "C<sub>24</sub>H<sub>26</sub>ClNaNO<sub>7</sub><sup>+</sup>",
     "C10H15+": "C<sub>10</sub>H<sub>15</sub><sup>+</sup>",
@@ -159,7 +158,7 @@ test("the last number of a molecular formula is a number of atoms", () => {
     "C10H10Fe2+": "C<sub>10</sub>H<sub>10</sub>Fe<sup>2+</sup>",
     "C30H24N6Ru2+": "C<sub>30</sub>H<sub>24</sub>N<sub>6</sub>Ru<sup>2+</sup>",
     "Fe(C5H5)2+": "Fe(C<sub>5</sub>H<sub>5</sub>)<sub>2</sub><sup>+</sup>",
-    "Mn(C5H5)2+": "Mn(C<sub>5</sub>H<sub>5</sub>)<sup>2+</sup>",
+    "Mn(C5H5)2+": "Mn(C<sub>5</sub>H<sub>5</sub>)<sub>2</sub><sup>+</sup>",
     "Co2+": "Co<sup>2+</sup>",
     "Cd2+": "Cd<sup>2+</sup>",
     "Cr3+": "Cr<sup>3+</sup>",
@@ -226,6 +225,23 @@ test("texts are formatted as in the shared file", () => {
   assert.deepEqual(wrong, []);
 });
 
+test("the examples in docs/FORMATTING_RULES.md are correct", () => {
+  // The comment before each table of examples has the name of the feature.
+  const read = (file: string) => {
+    let feature = "";
+    return readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8").split(/\r?\n/).flatMap(line => {
+      feature = /^<!-- examples: (\w+) -->$/.exec(line)?.[1] ?? (line.startsWith("#") ? "" : feature);
+      const match = feature ? /^\| `(.+?)` \| (.+?) \| .+ \|$/.exec(line) : null;
+      return match ? [{ feature: feature as FeatureName, text: match[1]!, expected: match[2]! }] : [];
+    });
+  };
+  const examples = read("FORMATTING_RULES.md");
+  assert.ok(examples.length > 50);
+  for (const { feature, text, expected } of examples)
+    assert.equal(render(feature, text), expected, text);
+  assert.deepEqual(read("FORMATTING_RULES.ja.md"), examples);
+});
+
 test("ions are read as in the shared file", () => {
   // The VSTO add-ins read the same file in their tests.
   const lines = readFileSync(new URL("../../ChemFormatter.LibTests/Ions.tsv", import.meta.url), "utf8").trim().split(/\r?\n/).map(line => line.split("\t"));
@@ -275,6 +291,53 @@ test("formatting with Unicode characters", () => {
   assert.equal(rotation.rest.length, 1);
 });
 
+test("subscripts and superscripts in Unicode", () => {
+  const all = (text: string, script: Script) => [...text].map(c => style(c, script, true) ?? "?").join("");
+  const superscripts = "CFQSfsqβγδθφχψω";
+  assert.equal(all(superscripts, "superscript"), "ꟲꟳꟴ꟱ᶠˢ𐞥ᵝᵞᵟᶿᵠᵡ𝿳𝿴");
+  assert.equal([...all(superscripts, "superscript")].map(c => unstyle(c).char).join(""), superscripts);
+  assert.equal(all("twyzβγρφχ", "subscript"), "ₜ₝₞₟ᵦᵧᵨᵩᵪ");
+  assert.equal(toSmallCapitals("γλπρψω"), "ᴦᴧᴨᴩᴪꭥ");
+  // Both are changed to the same character, which is changed back to the one on the keyboard.
+  assert.equal(all("\u2212-", "superscript"), "⁻⁻");
+  assert.equal(unstyle("⁻").char, "-");
+  assert.deepEqual(featuresWithSurrogatePairs(FEATURES).styleAsChar("x𐞥").map(c => `${c.start}+${c.length}`), ["1+2"]);
+  // Characters with two code units need the setting.
+  assert.deepEqual(FEATURES.styleAsChar("𐞥"), []);
+  assert.equal(style("q", "superscript", false), undefined);
+  assert.equal(style("S", "superscript", false), "꟱");
+  assert.equal(formatWithUnicode("BArF4-", FEATURES.ionFormula).text, "BArꟳ₄⁻");
+});
+
+test("characters with two code units instead of formatting", () => {
+  // Superscripts for q and ω, and the rest in italics
+  const analyze: Analyzer = () => ([["superscript", 1], ["italic", 2], ["superscript", 3], ["italic", 4]] as const).map(([kind, start]) => ({ kind, start, length: 1 }));
+  const positions = (commands: Command[]) => commands.map(c => `${c.start}+${c.length}`).join();
+  const replace = (text: string, commands: Command[]) =>
+    commands.reduce((t, c) => c.kind === "character" ? t.slice(0, c.start) + c.text + t.slice(c.start + c.length) : t, text);
+  const text = replace("aqbωc", withCharacters(analyze, true)("aqbωc"));
+  assert.equal(text, "a𐞥b𝿴c");
+  // The last ones are from the end, so the positions stay valid.
+  assert.equal(positions(withCharacters(analyze, true)("aqbωc")), "2+1,4+1,3+1,1+1");
+  // Formatted again, the positions are those in the text with longer characters.
+  assert.equal(positions(withCharacters(analyze, true)(text)), "3+1,6+1");
+  // Other characters with two code units, such as emoji, are left alone.
+  assert.equal(formatWithUnicode("😀CH3", FEATURES.chemFormula).text, "😀CH₃");
+  // Without the setting, they stay formatted and are not read.
+  assert.equal(formatWithUnicode("aqbωc", analyze).text, "aqbωc");
+  assert.equal(positions(withCharacters(analyze)("aqbωc")), "1+1,2+1,3+1,4+1");
+  // From two code units to one
+  assert.equal(replace("a𐞥", withCharacters(() => [{ kind: "changeScript", start: 1, length: 1 }], true)("a𐞥")), "aq");
+});
+
+test("the VSTO add-ins have the same subscripts and superscripts", () => {
+  const code = readFileSync(new URL("../../ChemFormatter.Lib/StyleByCharQuery.cs", import.meta.url), "utf8");
+  const list = (name: string) => new RegExp(`const string ${name} = "([^"]*)"`).exec(code)![1]!;
+  const pairs = (from: string, to: string) => [...from].map((c, i) => [c, [...to][i]]);
+  assert.deepEqual([...TO_SUBSCRIPT], pairs(list("SubscriptSources"), list("Subscripts")));
+  assert.deepEqual([...TO_SUPERSCRIPT], pairs(list("SuperscriptSources"), list("Superscripts")));
+});
+
 test("the VSTO add-ins have the same small capitals", () => {
   const code = readFileSync(new URL("../../ChemFormatter.Lib/StyleByCharQuery.cs", import.meta.url), "utf8");
   const [, capitals, small] = /const string Capitals = "([^"]*)";\s*const string SmallCapitals = "([^"]*)";/.exec(code)!;
@@ -296,7 +359,7 @@ test("bold and italic characters", () => {
   assert.equal(toMathCharacter("1", true, true)?.italic, false);
   assert.equal(f("1", false, true) + f("a", false, false), "??");
   const positions = (features: typeof FEATURES) => features.styleAsChar("𝑡-Bu₃ 𝑁😀").map(c => `${c.start}+${c.length}`);
-  assert.deepEqual(positions(featuresWithBoldItalic(FEATURES)), ["7+2", "5+1", "0+2"]);
+  assert.deepEqual(positions(featuresWithSurrogatePairs(FEATURES)), ["7+2", "5+1", "0+2"]);
   assert.deepEqual(positions(FEATURES), ["5+1"]);
 });
 
@@ -334,10 +397,45 @@ test("NMR lines", () => {
   ]);
 });
 
+test("NMR peaks are read as in the shared file", () => {
+  // The VSTO add-ins read the same file in their tests.
+  const unescape = (text: string) => text.replace(/\\u([0-9a-f]{4})/g, (_, code: string) => String.fromCharCode(parseInt(code, 16)));
+  const read = (peak: string) => {
+    const text = normalize(peak);
+    const p = (text.includes("\t") ? parseTableLine : parseTextItem)(text);
+    return p ? [p.shift, p.integration, p.pattern, p.labeled ? text.slice(p.labeled.start, p.labeled.start + p.labeled.length) : p.couplings?.join(", "), p.comment && text.slice(p.comment.start, p.comment.start + p.comment.length)].join("\t") : "not read";
+  };
+  for (const line of readFileSync(new URL("../../ChemFormatter.LibTests/NmrPeaks.tsv", import.meta.url), "utf8").trimEnd().split(/\r?\n/)) {
+    const tab = line.indexOf("\t");
+    assert.equal(read(unescape(line.slice(0, tab))), line.slice(tab + 1), line);
+  }
+});
+
+test("the NMR spectra in docs/FORMATTING_RULES.md are read as described", () => {
+  // The VSTO add-ins check the same examples in their tests.
+  const read = (file: string) => {
+    let kind = "";
+    return readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8").split(/\r?\n/).flatMap(line => {
+      kind = /^<!-- nmr: (.+) -->$/.exec(line)?.[1] ?? (line.startsWith("#") ? "" : kind);
+      const text = kind && /^\| `(.+?)` \|/.exec(line)?.[1];
+      return text ? [{ kind, text }] : [];
+    });
+  };
+  const examples = read("FORMATTING_RULES.md");
+  assert.ok(examples.length > 20);
+  for (const { kind, text } of examples)
+    assert.equal(convertNmr(normalize(text), NMR_FORMATS.IPJC)?.to ?? "not read", kind === "read" ? "table" : kind, text);
+  assert.deepEqual(read("FORMATTING_RULES.ja.md"), examples);
+});
+
 test("NMR conversion", () => {
   const convert = (text: string, format: NmrFormat = NMR_FORMATS.IPJC) => {
     const c = convertNmr(text, format);
-    return c && c.segments.map(s => "copyFrom" in s ? text.slice(s.copyFrom, s.copyFrom + s.length) : s.italic ? `<i>${s.text}</i>` : s.text).join("");
+    return c && c.segments.map(s => {
+      const t = "copyFrom" in s ? text.slice(s.copyFrom, s.copyFrom + s.length) : s.text;
+      const tag = "copyFrom" in s ? s.style && { italic: "i", subscript: "sub", superscript: "sup" }[s.style] : s.italic && "i";
+      return tag ? `<${tag}>${t}</${tag}>` : t;
+    }).join("");
   };
   const table = "1.45\t1H\t\t\t\n1.55\t3H\td\t1.3\t\n1.95\t1.4H\tdd\t7.3, 2.3\tCH3";
   const text = "1.45 (1H), 1.55 (3H, d, J = 1.3 Hz), 1.95 (1.4H, dd, J = 7.3, 2.3 Hz, CH3)";
@@ -345,6 +443,31 @@ test("NMR conversion", () => {
   assert.equal(convert(table, NMR_FORMATS.PlainIPJC), text);
   assert.equal(convert(`δ ${text}.`), table);
   assert.equal(convert(table, NMR_FORMATS.PlainPJIC), "1.45 (1H), 1.55 (d, J = 1.3 Hz, 3H), 1.95 (dd, J = 7.3, 2.3 Hz, 1.4H, CH3)");
+  // Coupling constants with names are copied as they are.
+  const named = "6.97\t1H\tdd\tJ7,6 = 3.7 Hz, J < 1.0 Hz\tH-7\n1.20\t3H\td\t3JH,H = 7.1 Hz\t";
+  const namedText = "6.97 (1H, dd, J7,6 = 3.7 Hz, J < 1.0 Hz, H-7), 1.20 (3H, d, 3JH,H = 7.1 Hz)";
+  const mark = (s: string) => s.replace("J7,6", "<i>J</i><sub>7,6</sub>").replace("J6,7", "<i>J</i><sub>6,7</sub>").replace("3JH,H", "<sup>3</sup><i>J</i><sub>H,H</sub>").replace(/J[12](?= =)|J(?= <)/g, "<i>$&</i>");
+  const plain = (s: string) => mark(s).replace(/<\/?i>/g, "");
+  assert.equal(convert(named, NMR_FORMATS.PlainIPJC), plain(namedText));
+  assert.equal(convert(namedText, NMR_FORMATS.PlainIPJC), plain(named));
+  const equal = "7.62\t1H\tdd\tJ1 = J2 = 7.7 Hz\t\n7.38\t1H\tdt\tJ6,7 = 3.5 Hz, J < 1.0 Hz\t";
+  const equalText = "7.62 (1H, dd, J1 = J2 = 7.7 Hz), 7.38 (1H, dt, J6,7 = 3.5 Hz, J < 1.0 Hz)";
+  assert.equal(mark("J1 = J2 = 7.7, J6,7"), "<i>J1</i> = <i>J2</i> = 7.7, <i>J</i><sub>6,7</sub>");
+  for (const [table, text] of [[named, namedText], [equal, equalText]] as const) {
+    assert.equal(convert(table), mark(text));
+    assert.equal(convert(text), mark(table));
+  }
+  assert.equal(convert("6.97 (d, J7,6 = 3.7 Hz, 1H)", NMR_FORMATS.PJIC), "6.97\td\t<i>J</i><sub>7,6</sub> = 3.7 Hz\t1H\t");
+  for (const [label, expected] of [
+    ["Jtrans = 16.1 Hz", "<i>J</i><sub>trans</sub> = 16.1 Hz"],
+    ["3J3,1\u2032 = 6.8, 3J3,4 = 3.1 Hz", "<sup>3</sup><i>J</i><sub>3,1\u2032</sub> = 6.8, <sup>3</sup><i>J</i><sub>3,4</sub> = 3.1 Hz"],
+    ["3 J 1,2=3 J 1',2'=8.1 Hz", "<sup>3</sup> <i>J</i> <sub>1,2</sub>=<sup>3</sup> <i>J</i> <sub>1',2'</sub>=8.1 Hz"],
+    ["3J = 7.9 Hz", "<sup>3</sup><i>J</i> = 7.9 Hz"],
+    ["1JC\u2013F = 245.1 Hz", "<sup>1</sup><i>J</i><sub>C-F</sub> = 245.1 Hz".replace("-", "\u2013")],
+    ["1J(C,F) = 245.1 Hz", "<sup>1</sup><i>J</i>(C,F) = 245.1 Hz"],
+    ["J22a, 22b = 9.0 Hz", "<i>J</i><sub>22a, 22b</sub> = 9.0 Hz"],
+  ])
+    assert.equal(convert(`6.9 (1H, d, ${label}, CH)`), `6.9\t1H\td\t${expected}\tCH`);
   assert.equal(convert("hello"), undefined);
   assert.equal(convert("δ "), undefined);
 });
