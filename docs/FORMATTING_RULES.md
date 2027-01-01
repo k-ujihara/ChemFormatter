@@ -532,38 +532,51 @@ Coupling constants are read in two ways:
 
 Select the list of peaks, from δ or the first shift to the last peak. A period at the end may be selected too. Any of these styles becomes a table. The running text that is made from the table has the style of the selected format.
 
+The examples are parts of spectra in published articles, which are available under a CC BY license. The characters are unchanged, but subscripts, superscripts, and italics are left out. δ may be before the first shift or not.
+
 <!-- nmr: read -->
-| Running text | Style |
-|---|---|
-| `δ 7.26 (1H, d, J = 7.3 Hz, H-1), 3.87 (3H, s, OCH3)` | Integration first |
-| `δ 7.26 (d, J = 7.3 Hz, 1H, H-1), 3.87 (s, 3H, OCH3)` | Multiplicity first, integration after the coupling constants |
-| `δ 7.26 (d, 1H, J = 7.3 Hz, H-1), 3.87 (s, 3H, OCH3)` | Integration between the multiplicity and the coupling constants |
-| `7.45–7.42 (m, 2H), 1.24–1.29 (m, 42H; CH(CH3)2)` | Without δ. Ranges of shifts, and a comment after a semicolon |
-| `δ 1.83 to 1.90 (m, 2H), 6.97 (d, 1H, H-7, J7,6 = 3.6 Hz)` | A range with "to", and coupling constants after the comment |
-| `δ 8.63 (dd, J = 7.9, 1.1 Hz, 1H), 8.50 (dd, J = 7.9 Hz, 1.1 Hz, 1H)` | Hz once, or after each value |
-| `δ 5.55 (dd, J1 = 17.6 Hz, J2 = 1.1 Hz, 1H), 2.34 (dd, J = 12.8 and 4.7 Hz, 1H)` | Numbered values, and "and" between values |
-| `δ 7.97 (d, 3J = 7.9 Hz, 1H), 7.90 (d, 3JH,H = 7.9 Hz, 1H)` | Number of bonds |
-| `δ 6.97 (dd, J7,6 = 3.7 Hz, J7,16 = 1.0 Hz, 1H, H-7), 6.81 (d, Jtrans = 16.1 Hz, 1H)` | Coupling constants with names |
-| `δ 7.62 (dd, J1 = J2 = 7.7 Hz, 1H), 7.38 (dt, J6,7 = 3.5 Hz, J < 1.0 Hz, 1H)` | Equal values, and an upper limit (rare in articles) |
-| `δ 12.23 (br s, 1H, NH), 6.33 (brs, 1H, NH), 5.10 (br. s., 1H, OH), 4.70 (br, 1H)` | Broad signals |
-| `δ 4.63 (sept, J = 6.8 Hz, 1H), 2.03 (quint, J = 6.7 Hz, 2H), 1.10 (app t, J = 7.0 Hz, 3H)` | Other multiplicities |
-| `δ 170.1, 139.4, 128.6, 55.3, 14.6.` | <sup>13</sup>C, only shifts |
-| `δ 170.1 (C=O), 139.4 (C-8), 128.6 (2C), 55.3 (OCH3)` | <sup>13</sup>C with assignments or the number of carbon atoms |
-| `δ 162.3 (d, 1JC–F = 245.1 Hz), 128.1 (d, J = 8.1 Hz, CH), 21.0 (s, CH3)` | <sup>13</sup>C with multiplicities, without integrations |
-| `δ −63.2 (s, 3F), −113.5 (m, 1F)` | Another nucleus, such as <sup>19</sup>F. Shifts may be negative |
+| Running text | Style | Article |
+|---|---|---|
+| `7.15 (1H, d, J = 9 Hz, H5), 3.83 (3H, s, OCH3)` | Integration first | [10.3390/molecules26237364](https://doi.org/10.3390/molecules26237364) |
+| `7.34 (d, J = 8.4 Hz, 2H, ArH), 6.90 (s, 1H, CH)` | Multiplicity first, integration after the coupling constants | [10.3762/bjoc.18.99](https://doi.org/10.3762/bjoc.18.99) |
+| `9.88 (d, 4H, J = 4.5 Hz, β-H), 9.09 (s, 4H, β-H)` | Integration between the multiplicity and the coupling constants | [10.1038/s42004-023-00822-8](https://doi.org/10.1038/s42004-023-00822-8) |
+| `3.12 (s, 3H; OCH3), 5.44 (s, 2H; NCH2Ph)` | A comment after a semicolon | [10.1039/d5sc04352b](https://doi.org/10.1039/d5sc04352b) |
+| `8.71 (d, 1H, H3′, J = 1.5 Hz), 8.54 (s, 1H, H2)` | Coupling constants after the comment | [10.3390/molecules29225360](https://doi.org/10.3390/molecules29225360) |
+| `8.32 (brs, 1H), 7.70–7.66 (m, 4H)` | A range of shifts | [10.1038/s42004-025-01486-2](https://doi.org/10.1038/s42004-025-01486-2) |
+| `1.83 to 1.90 (m, 2H), 2.58 (s, 3H)` | A range with "to" | [10.3390/ijms22126261](https://doi.org/10.3390/ijms22126261) |
+| `4.27 (dd, J = 9.8, 2.8 Hz, 1H), 3.65 (s, 3H)` | Hz once, after the last value | [10.1021/acs.joc.3c00905](https://doi.org/10.1021/acs.joc.3c00905) |
+| `7.30 (dd, J = 7.8 Hz, 1.1 Hz, 1 H), 4.85 (s, 2 H)` | Hz after each value | [10.1021/acs.inorgchem.5c03839](https://doi.org/10.1021/acs.inorgchem.5c03839) |
+| `2.34 (1H, dd, J = 12.8 and 4.7 Hz), 2.25 (1H, m)` | "and" between values | [10.1021/acs.jnatprod.0c00334](https://doi.org/10.1021/acs.jnatprod.0c00334) |
+| `7.11 (dd, J1 = 8.5 Hz, J2 = 2.7 Hz, 1H), 4.80 (s, 2 H)` | Numbered values | [10.1038/s41467-020-16595-w](https://doi.org/10.1038/s41467-020-16595-w) |
+| `4.53 (q, 3J = 7.1 Hz, 2 H), 2.30 (m, 2 H)` | Number of bonds | [10.3390/molecules29153505](https://doi.org/10.3390/molecules29153505) |
+| `3.47 (t, 3JH,H = 6.3 Hz, 2H; CH2Br), 2.34 (br s, 1H; OH)` | Number of bonds and the coupled nuclei | [10.1039/d5sc06977g](https://doi.org/10.1039/d5sc06977g) |
+| `6.81 (d, Jtrans = 16.0 Hz, 1H), 6.80 (s, 2H)` | Coupling constants with names | [10.1021/acs.inorgchem.1c03957](https://doi.org/10.1021/acs.inorgchem.1c03957) |
+| `7.16 (dd, 1H, J7,6 = 5.3 Hz, J7,8 = 3.8 Hz, H-7), 7.38 (dt, 1H, J6,7 = 3.5 Hz, J < 1.0 Hz, H-6)` | Coupling constants with atom numbers, and an upper limit | [10.3390/ijms24043834](https://doi.org/10.3390/ijms24043834) |
+| `7.77–7.94 (m, 7H), 7.62 (dd, J1 = J2 = 7.7 Hz, 1H)` | Equal values | [10.3390/md20030185](https://doi.org/10.3390/md20030185) |
+| `7.42 (br s, 1H), 7.40 (s, 2H)` | Broad signals. Also brs, as above | [10.1021/acs.joc.5c01306](https://doi.org/10.1021/acs.joc.5c01306) |
+| `9.05 (br. s., 1H), 8.77 (s, 1H)` | Broad signals with periods | [10.3390/md20030185](https://doi.org/10.3390/md20030185) |
+| `6.20 (br, 2H), 4.10 (br, 4H)` | Broad signals without a multiplicity | [10.1021/acs.inorgchem.2c03331](https://doi.org/10.1021/acs.inorgchem.2c03331) |
+| `6.3 (m, 2H), 4.64 (hept, J = 6.8 Hz, 1H)` | Other multiplicities, such as hept, sept, and quint | [10.1021/acs.jmedchem.3c00973](https://doi.org/10.1021/acs.jmedchem.3c00973) |
+| `4.97 (app t, J = 4.6 Hz, 1H), 4.89 (s, 2H)` | Apparent multiplicities | [10.3390/ijms24065134](https://doi.org/10.3390/ijms24065134) |
+| `δ 169.7, 81.3, 48.2, 27.9, 13.5` | <sup>13</sup>C, only shifts | [10.1021/acsomega.3c08869](https://doi.org/10.1021/acsomega.3c08869) |
+| `102.5 (C-3), 98.7 (C-6), 55.4 (OCH3)` | <sup>13</sup>C with assignments | [10.1021/acsomega.4c04627](https://doi.org/10.1021/acsomega.4c04627) |
+| `147.7, 138.2 (2C), 125.7` | <sup>13</sup>C with the number of carbon atoms | [10.1021/acs.inorgchem.5c03839](https://doi.org/10.1021/acs.inorgchem.5c03839) |
+| `167.3 (s, C=O), 164.3 (d, 1JCF = 255.1 Hz, C-F, C6H4F)` | <sup>13</sup>C with multiplicities, without integrations | [10.3762/bjoc.16.98](https://doi.org/10.3762/bjoc.16.98) |
+| `−121.25 (bs, 4F, CF2), −121.43 (bs, 2F, CF2)` | Another nucleus, such as <sup>19</sup>F. Shifts may be negative | [10.1021/acs.inorgchem.3c00079](https://doi.org/10.1021/acs.inorgchem.3c00079) |
 
 These are not read. Change the selection or the text as described.
 
 <!-- nmr: not read -->
-| Running text | What to do |
-|---|---|
-| `1H NMR (400 MHz, CDCl3) δ 7.26 (s, 1H)` | Select from δ or from the first shift |
-| `δ = 7.26 (s, 1H)` | Select from the first shift, without "=" or ":" |
-| `δ 7.26 (s, 1H) ppm` | Do not select "ppm" |
-| `δ 7.26 (s, 1H); 3.87 (s, 3H)` | Separate the peaks with commas |
-| `δ 7.26 (s, 1H) and 3.87 (s, 3H)` | Use a comma instead of "and" |
-| `δ 7.26 [s, 1H]` | Use ( ) |
-| `δ 7.26 (1H, d, 7.3 Hz)` | Write "J =" before the value |
+| Running text | What to do | Article |
+|---|---|---|
+| `1H NMR (700 MHz, D2O) δ 6.80 (s, 1H), 6.68 (s, 1H)` | Select from δ or from the first shift | [10.1021/acs.joc.3c00675](https://doi.org/10.1021/acs.joc.3c00675) |
+| `δ = 7.1 (m, 8H), 3.60 (s, 2H)` | Select from the first shift, without "=" or ":" | [10.1021/acs.joc.5c01754](https://doi.org/10.1021/acs.joc.5c01754) |
+| `3.72 (3H, s), 2.35 (6H, s) ppm` | Do not select "ppm" | [10.1021/acs.joc.5c01754](https://doi.org/10.1021/acs.joc.5c01754) |
+| `108.6 (C5); 108.0 (C2)` | Separate the peaks with commas | [10.3390/molecules26237364](https://doi.org/10.3390/molecules26237364) |
+| `22.4 (CH2) and 13.9 (CH3)` | Use a comma instead of "and" | [10.3390/molecules29153505](https://doi.org/10.3390/molecules29153505) |
+| `5.80 [m, 3H; CHmeta py (2H, 10a; 1H, ½ 10b)]` | Use ( ) instead of [ ], and leave the other integrations (2H and 1H) out of the comment | [10.1039/d5sc06977g](https://doi.org/10.1039/d5sc06977g) |
+| `7.30 (1H, J = 7.6 Hz)` | Write the multiplicity before the coupling constant | [10.3390/md20040265](https://doi.org/10.3390/md20040265) |
+| `7.26 (1H, d, 7.3 Hz)` | Write "J =" before the value | Made-up example |
 
 ## Where the rules are
 
