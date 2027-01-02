@@ -1,0 +1,92 @@
+# Builds the installers and the archive of the Google add-on, and publishes them as a release on GitHub from master.
+#
+# A version is released once, when Version.cs is raised. The release creates the tag, such as v4.1.0.
+# Pull requests that change the build, and runs by hand, only build. Their files are in the artifacts of the run.
+name: Release
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .github/release-notes.md
+      - build.ps1
+      - Directory.Build.targets
+      - scripts/**
+      - Installer/**
+      - Version.cs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      is-new: ${{ steps.version.outputs.is-new }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -nE 's/.*const string Version = "([0-9]+\.[0-9]+\.[0-9]+)".*/\1/p' Version.cs)
+          test -n "$version"
+          # Fails when the releases cannot be read, instead of taking the version for a new one.
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "v$version" <<< "$tags"; then is_new=false; else is_new=true; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "is-new=$is_new" >> "$GITHUB_OUTPUT"
+          echo "Version $version, new: $is_new"
+
+  build:
+    needs: version
+    if: github.event_name != 'push' || needs.version.outputs.is-new == 'true'
+    # It has Visual Studio with the "Office/SharePoint development" workload, which the VSTO add-ins need.
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: .\build.ps1
+        shell: powershell
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: artifacts/
+          if-no-files-found: error
+
+  release:
+    needs: [version, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: artifacts
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          (cd artifacts && sha256sum -c SHA256SUMS.txt)
+          sed "s/{{VERSION}}/$VERSION/g" .github/release-notes.md > notes.md
+          # The list of changes since the last release is added after the notes.
+          gh release create "v$VERSION" \
+            "artifacts/ChemFormatterSetup-$VERSION.exe" \
+            "artifacts/ChemFormatter-$VERSION.msi" \
+            "artifacts/ChemFormatter-GoogleAddOn-$VERSION.zip" \
+            artifacts/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "ChemFormatter $VERSION" --notes-file notes.md --generate-notes

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FEATURES, featuresWithSurrogatePairs } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
-import { featuresWithCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
+import { featuresWithCharacters, featuresWithMathCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import { format } from "../src/slides.ts";
 import { FakeRange, cell, group, image, install, shape, table, text } from "./fake-slides.ts";
 
@@ -122,4 +122,24 @@ test("bold and bold italic characters", () => {
     format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
     assert.equal(String(new FakeRange(range.chars)), expected);
   }
+});
+
+test("bold and italic characters instead of formatting", () => {
+  const run = (content: string, feature: keyof typeof FEATURES, features: typeof FEATURES) => {
+    const range = text(content);
+    install({ type: "PAGE_ELEMENT", elements: [shape(range)] });
+    return [format(features[feature]), String(range)];
+  };
+  const features = featuresWithMathCharacters(FEATURES);
+  assert.deepEqual(run("t-BuOH, CH3OH, t-BuOK", "chemFormula", features).at(-1), "𝑡-BuOH, CH<sub>3</sub>OH, 𝑡-BuOK");
+  assert.deepEqual(run("t-BuOH, CH3OH", "chemFormula", featuresWithMathCharacters(featuresWithCharacters(FEATURES), true)).at(-1), "𝘵-BuOH, CH₃OH");
+  assert.deepEqual(run("(2𝐸,4Z)-hexa-2,4-diene", "chemName", features).at(-1), "(2𝐸,4𝑍)-hexa-2,4-diene");
+  assert.deepEqual(run("J. Org. Chem. 2017, 82, 1.", "citation", features).at(-1), "𝐽<i>. </i>𝑂𝑟𝑔<i>. </i>𝐶ℎ𝑒𝑚<i>.</i> 𝟐𝟎𝟏𝟕, <i>82</i>, 1.");
+  // Without the italic formatting that was there before.
+  const italic = text("t-BuOH");
+  italic.getRange(0, 1).getTextStyle().setItalic(true);
+  const range = italic;
+  install({ type: "PAGE_ELEMENT", elements: [shape(range)] });
+  format(features.chemFormula);
+  assert.equal(String(italic), "𝑡-BuOH");
 });

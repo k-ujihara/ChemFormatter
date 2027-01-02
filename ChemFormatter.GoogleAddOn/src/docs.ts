@@ -81,7 +81,12 @@ function apply({ text, start: offset, content }: Part, command: Command): void {
       break;
     case "character":
       replace(text, start, end, command.text);
-      setScript(text, start, start + command.text.length - 1, "normal");
+      if (!command.math)
+        setScript(text, start, start + command.text.length - 1, "normal");
+      if (command.math?.bold)
+        text.setBold(start, start + command.text.length - 1, false);
+      if (command.math?.italic)
+        text.setItalic(start, start + command.text.length - 1, false);
       break;
     case "styleByChar": {
       const script = scriptAt(text, start);

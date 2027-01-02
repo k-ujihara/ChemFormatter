@@ -44,7 +44,7 @@ $artifacts = New-Item -ItemType Directory -Force artifacts
 $installers = Copy-Item "Installer\ChemFormatter.Setup\bin\x64\Release\ChemFormatterSetup-$version.exe",
                         "Installer\ChemFormatter.Msi\bin\x64\Release\ChemFormatter-$version.msi" $artifacts -Force -PassThru
 
-# The archive of the Google add-on: the files to paste into Apps Script.
+# The archive of the Google add-on: the files to paste into Apps Script, and how to do that.
 $archive = Join-Path $artifacts "ChemFormatter-GoogleAddOn-$version.zip"
 $staging = Join-Path ([System.IO.Path]::GetTempPath()) "ChemFormatter-$([guid]::NewGuid())"
 Push-Location ChemFormatter.GoogleAddOn
@@ -53,10 +53,11 @@ try {
     # The tests also build it.
     Invoke-Tool npm.cmd $(if ($SkipTests) { @('run', 'build') } else { @('test') })
     Invoke-Tool node @('scripts/export.mjs', $staging)
+    Copy-Item INSTALL.md $staging
     Copy-Item ..\LICENSE (Join-Path $staging LICENSE.txt)
     # Not Compress-Archive: in Windows PowerShell, it writes paths with backslashes, which other systems cannot extract.
     if (Test-Path $archive) { Remove-Item $archive }
-    Invoke-Tool "$env:SystemRoot\System32\tar.exe" @('-a', '-c', '-f', $archive, '-C', $staging, 'docs', 'sheets', 'slides', 'LICENSE.txt')
+    Invoke-Tool "$env:SystemRoot\System32\tar.exe" @('-a', '-c', '-f', $archive, '-C', $staging, 'docs', 'sheets', 'slides', 'INSTALL.md', 'LICENSE.txt')
 }
 finally {
     Pop-Location

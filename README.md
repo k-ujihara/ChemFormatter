@@ -57,6 +57,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 This runs the tests and creates the installers and the archive of the Google add-on in `artifacts`. The version is defined in `Version.cs`. The VSTO manifests are signed with a self-signed certificate created on the first build; use `-CertificateThumbprint` to sign them with your own. The installers themselves are not signed.
 
+To release a new version, raise the version in `Version.cs` and merge it into `master`. `.github/workflows/release.yml` then runs `build.ps1` and publishes the files as a release on GitHub, with the list of changes. The notes can be edited there afterwards. The web add-in is [published](ChemFormatter.WebAddIn/README.md#deployment) at the same time.
+
 For the structure of the code, see [Architecture](docs/ARCHITECTURE.md). For the algorithm that decides which part of a text gets which formatting, see [Formatting rules](docs/FORMATTING_RULES.md).
 
 The web add-in is built separately. The Google add-on can also be built on its own. See [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md) and [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
@@ -100,6 +102,8 @@ In the VSTO add-ins, Settings... on the ribbon can turn on a dialog that lists i
 A number such as 13 in 13CO2 is read as a mass number: <sup>13</sup>CO<sub>2</sub>. If you write 13CO2 for 13 molecules of CO<sub>2</sub>, turn on the setting that does not read isotopes. Chem Formula and Ion Formula then leave the 13 as it is: 13CO<sub>2</sub>. The setting is in Settings... on the ribbon of the VSTO add-ins, in the task pane of the web add-in, and in the sidebar of the Google add-on. It is off by default, and does not change Chem Name.
 
 D and L of stereochemistry always become the Unicode small capitals ᴅ and ʟ, as in ʟ-Ala. Subscripts and superscripts are normally made with formatting. A setting changes them to Unicode characters, as in CH₃OH and SO₄²⁻. Turn it on in Settings... on the ribbon of the VSTO add-ins, in the task pane of the web add-in, or in the sidebar in Google Docs and Google Slides. Characters that do not exist in Unicode, such as the subscript D of [α]D, are still formatted. Cells in the web add-in for Excel and in Google Sheets always use Unicode characters, because a part of a cell cannot be made subscript there.
+
+In the Google add-on, another setting in the sidebar does the same for italic and bold, as in 𝑡-BuOH. What has no such character, such as italic digits and periods, is still formatted. The NMR commands do not use it. In the other versions, and for text that is already formatted, use "Style as char".
 
 Unicode characters, from this setting or from "Style as char", can look different from the text around them. If the current font does not have a character, the application shows it in another font, so its shape, size, or line height can differ.
 
@@ -221,6 +225,6 @@ Many styles of running text in articles can be converted. See the [examples](doc
 
 ## License
 
-Copyright © 2004-2026 Kazuya Ujihara
+Copyright © 2004-2027 Kazuya Ujihara
 
 Released under the [MIT License](LICENSE).

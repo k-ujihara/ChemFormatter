@@ -9,7 +9,7 @@ ChemFormatter for Google Docs, Google Sheets, and Google Slides, built with Goog
 
 ## Install
 
-Nothing has to be installed on your computer. Download `ChemFormatter-GoogleAddOn-<version>.zip` from [Releases](https://github.com/k-ujihara/ChemFormatter/releases) and extract it. It has a folder for each application: `docs`, `sheets`, and `slides`. Version 4.1.0 is the first one with this file.
+Nothing has to be installed on your computer. Download `ChemFormatter-GoogleAddOn-<version>.zip` from [Releases](https://github.com/k-ujihara/ChemFormatter/releases) and extract it. It has a folder for each application: `docs`, `sheets`, and `slides`. These steps are also in its `INSTALL.md`. Version 4.1.0 is the first one with this file.
 
 1. Open a document, spreadsheet, or presentation, and choose Extensions > Apps Script.
 2. In Project Settings, turn on "Show "appsscript.json" manifest file in editor". This is needed for each script, or `appsscript.json` is not shown.
@@ -42,7 +42,7 @@ Each file has to be added in this way. To use the add-on in all files, it has to
 
 The script for Google Docs is built in `dist-docs`. Follow the steps in [Install](#install) with a document and the files for Google Docs. Select text, and choose a command in the submenu of the Extensions menu or in the sidebar.
 
-- Subscripts, superscripts, italic, and bold are applied as formatting. Small capitals are always Unicode characters, such as `ʟ`. A setting in the sidebar changes subscripts and superscripts to Unicode characters.
+- Subscripts, superscripts, italic, and bold are applied as formatting. Small capitals are always Unicode characters, such as `ʟ`. Settings in the sidebar change subscripts and superscripts, and italic and bold, to Unicode characters, such as `CH₃` and `𝑡-BuOH`.
 - All commands are available, including "Style as char" and the NMR commands.
 - Text is analyzed separately on each side of an image in a paragraph.
 - NMR data is converted only in paragraphs that contain nothing but text. When a table at the end of a document is converted, an empty paragraph remains, because Google Docs does not allow the last one to be removed.
@@ -69,7 +69,7 @@ The script for Google Sheets is built in `dist-sheets`. Follow the steps in [Ins
 Google Sheets does not let scripts make a part of a cell subscript or superscript, so the result is different from that in Google Docs:
 
 - Subscripts and superscripts become Unicode characters, such as `CH₃OH`, as in the web add-in for Excel. Characters that have no such form, such as the subscript D of `[α]D`, stay as they are, and a message says so.
-- Italic and bold are applied as formatting. Small capitals become Unicode characters, such as `ʟ-Ala`.
+- Italic and bold are applied as formatting. A setting in the sidebar changes them to Unicode characters, such as `𝑡-BuOH`. Small capitals become Unicode characters, such as `ʟ-Ala`.
 - The whole text of each selected cell is formatted. Numbers, dates, and formulas are left alone.
 - "Style as char" and the NMR commands are not available.
 
@@ -85,7 +85,7 @@ What to check in the actual Google Sheets:
 The script for Google Slides is built in `dist-slides`. Follow the steps in [Install](#install) with a presentation and the files for Google Slides.
 
 - Select text, table cells, or shapes. The whole text of selected cells and shapes is formatted, including tables and groups. When only slides are selected, nothing is formatted.
-- Subscripts, superscripts, italic, and bold are applied as formatting. Small capitals are always Unicode characters, such as `ʟ`. A setting in the sidebar changes subscripts and superscripts to Unicode characters.
+- Subscripts, superscripts, italic, and bold are applied as formatting. Small capitals are always Unicode characters, such as `ʟ`. Settings in the sidebar change subscripts and superscripts, and italic and bold, to Unicode characters, such as `CH₃` and `𝑡-BuOH`.
 - The NMR commands are not available, as in PowerPoint.
 
 What to check in the actual Google Slides:
@@ -102,39 +102,14 @@ What to check in the actual Google Slides:
 
 ### Build
 
-Node.js 22.18 or later is required.
+Node.js 22.18 or later is required. Run the commands in the folder `ChemFormatter.GoogleAddOn`.
 
 ```
 npm install
 npm run build
 ```
 
-This creates a folder for each application: `dist-docs` for Google Docs, `dist-sheets` for Google Sheets, and `dist-slides` for Google Slides. Paste the files as in [Install](#install), or send them with one command as follows.
-
-### Send the files with one command
-
-[clasp](https://github.com/google/clasp) sends the files, so that they do not have to be pasted. Set it up once after `npm install`:
-
-1. Turn on the Google Apps Script API at https://script.google.com/home/usersettings.
-2. Run `npx clasp login`.
-3. Create a document, a spreadsheet, and a presentation, and open Extensions > Apps Script in each. The script ID is in Project Settings. Each of the three has its own ID.
-4. Create these three files in this folder:
-
-   | Application | File | Contents |
-   |---|---|---|
-   | Google Docs | `.clasp-docs.json` | `{ "scriptId": "<script ID>", "rootDir": "dist-docs" }` |
-   | Google Sheets | `.clasp-sheets.json` | `{ "scriptId": "<script ID>", "rootDir": "dist-sheets" }` |
-   | Google Slides | `.clasp-slides.json` | `{ "scriptId": "<script ID>", "rootDir": "dist-slides" }` |
-
-After that, this builds the scripts and sends all three. Reload the document, spreadsheet, and presentation to use them.
-
-```
-npm run push
-```
-
-It needs all three files, and stops at the first error. To send only one script, use `npm run push:docs`, `npm run push:sheets`, or `npm run push:slides`, which need only the file for that application.
-
-These commands replace all files of the scripts, so changes made in the Apps Script editor are lost. The `.clasp-*.json` files, which contain the script IDs, are not committed. The login is saved in `.clasprc.json` in your home folder. Do not share that file.
+This creates a folder for each application: `dist-docs` for Google Docs, `dist-sheets` for Google Sheets, and `dist-slides` for Google Slides. To use them, paste them as in [Install](#install).
 
 ### Test
 
@@ -142,7 +117,7 @@ Run `npm test` and `npm run typecheck` after changes. `npm test` also builds `di
 
 ### Release
 
-`build.ps1` in the parent folder creates `ChemFormatter-GoogleAddOn-<version>.zip` in `artifacts`, together with the installers. Add it to the release on GitHub.
+`build.ps1` at the top of the repository creates `ChemFormatter-GoogleAddOn-<version>.zip` in `artifacts`, together with the installers. It contains the built files and [INSTALL.md](INSTALL.md), so change that file too when the steps in [Install](#install) change. `.github/workflows/release.yml` publishes the archive as a part of each [release](../README.md#build).
 
 ## Structure
 

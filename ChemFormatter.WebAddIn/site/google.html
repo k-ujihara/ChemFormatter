@@ -54,7 +54,7 @@
   <table>
     <tr><th></th><th>Google Docs</th><th>Google Sheets</th><th>Google Slides</th></tr>
     <tr><th>Subscripts and superscripts</th><td>Formatting, or Unicode characters with a setting</td><td>Always Unicode characters, such as CH₃OH</td><td>Formatting, or Unicode characters with a setting</td></tr>
-    <tr><th>Italic and bold</th><td>Formatting</td><td>Formatting</td><td>Formatting</td></tr>
+    <tr><th>Italic and bold</th><td>Formatting, or Unicode characters with a setting</td><td>Formatting, or Unicode characters with a setting</td><td>Formatting, or Unicode characters with a setting</td></tr>
     <tr><th>"Style as char"</th><td>Yes</td><td>No</td><td>Yes</td></tr>
     <tr><th>NMR commands</th><td>Yes</td><td>No</td><td>No</td></tr>
   </table>
@@ -79,28 +79,5 @@
   <ul>
     <li>Select text, table cells, or shapes. The whole text of selected cells and shapes is formatted, including tables and groups. When only slides are selected, nothing is formatted.</li>
   </ul>
-  <h2 id="clasp">For developers: send the files with one command</h2>
-  <p><a href="https://github.com/google/clasp">clasp</a> sends the files to Apps Script, so that you do not have to paste them. This is useful if you update the add-on often or change the code. It requires <a href="https://nodejs.org/">Node.js</a> 22.18 or later. Set it up once:</p>
-  <ol>
-    <li>Download the <a href="https://github.com/k-ujihara/ChemFormatter/archive/refs/heads/master.zip">source code</a>, extract it, and run this command in the folder <code>ChemFormatter.GoogleAddOn</code>. On Windows, use Command Prompt.
-      <pre>npm install</pre></li>
-    <li>Turn on the Google Apps Script API at <a href="https://script.google.com/home/usersettings">script.google.com/home/usersettings</a>.</li>
-    <li>In the same folder, run this command and log in to Google in the browser:
-      <pre>npx clasp login</pre></li>
-    <li>Open a document, a spreadsheet, and a presentation, and choose Extensions &gt; Apps Script in each. Copy the script ID from Project Settings. Each of the three has its own ID.</li>
-    <li>In the same folder, create a settings file for each application. The table below shows the names and <code>rootDir</code>. For Google Docs, <code>.clasp-docs.json</code> contains:
-      <pre>{ "scriptId": "&lt;script ID&gt;", "rootDir": "dist-docs" }</pre></li>
-  </ol>
-  <p>After that, this command builds the scripts and sends all three. It needs all three settings files, and stops at the first error.</p>
-  <pre>npm run push</pre>
-  <p>To send only one script, use its command in this table. It needs only the settings file for that application.</p>
-  <table>
-    <tr><th>Application</th><th>Settings file</th><th><code>rootDir</code></th><th>Command for only this one</th></tr>
-    <tr><td>Google Docs</td><td><code>.clasp-docs.json</code></td><td><code>dist-docs</code></td><td><code>npm run push:docs</code></td></tr>
-    <tr><td>Google Sheets</td><td><code>.clasp-sheets.json</code></td><td><code>dist-sheets</code></td><td><code>npm run push:sheets</code></td></tr>
-    <tr><td>Google Slides</td><td><code>.clasp-slides.json</code></td><td><code>dist-slides</code></td><td><code>npm run push:slides</code></td></tr>
-  </table>
-  <p>The first time, run <code>checkRuntime</code> in the Apps Script editor of each script as in <a href="#install">Install</a>. Then reload the document, spreadsheet, or presentation.</p>
-  <p>These commands replace all files of the scripts, so changes made in the Apps Script editor are lost. The login is saved in <code>.clasprc.json</code> in your home folder. Do not share that file.</p>
 </body>
 </html>

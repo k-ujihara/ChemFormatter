@@ -57,6 +57,8 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 テストを実行し、`artifacts` にインストーラーと Google アドオンのアーカイブを作成します。バージョンは `Version.cs` で定義しています。VSTO マニフェストには、最初のビルドで作成する自己署名証明書で署名します。自分の証明書を使うには `-CertificateThumbprint` を指定します。インストーラー自体には署名しません。
 
+新しいバージョンをリリースするには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/release.yml` が `build.ps1` を実行し、できたファイルと変更の一覧を GitHub のリリースとして公開します。説明文は、公開した後でも編集できます。同時に、Web アドインも[公開](ChemFormatter.WebAddIn/README.ja.md#配布)します。
+
 コードの構造は[アーキテクチャーの説明](docs/ARCHITECTURE.ja.md)を、どの部分にどの書式を付けるかを決めるアルゴリズムは[書式の規則](docs/FORMATTING_RULES.ja.md)を参照してください。
 
 Web アドインは別にビルドします。Google アドオンだけをビルドすることもできます。[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) と [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
@@ -100,6 +102,8 @@ VSTO アドインでは、リボンの「設定...」で、N3- のように別�
 13CO2 の 13 のような数字は質量数と解釈し、<sup>13</sup>CO<sub>2</sub> とします。13CO2 を 13 個の CO<sub>2</sub> の意味で書く場合は、同位体を認識しない設定をオンにします。「化学式」と「イオン式」が 13 をそのまま残し、13CO<sub>2</sub> とします。設定は、VSTO アドインではリボンの「設定...」、Web アドインでは作業ウィンドウ、Google アドオンではサイドバーにあります。既定はオフで、「化合物名」の動作は変わりません。
 
 立体化学の D と L は、ʟ-Ala のように、いつも Unicode の小型大文字 ᴅ と ʟ に置き換えます。下付きと上付きは、通常は書式で表します。設定を変えると、CH₃OH、SO₄²⁻ のように Unicode の文字を使います。VSTO アドインではリボンの「設定...」、Web アドインでは作業ウィンドウ、Google ドキュメントと Google スライドではサイドバーで切り替えます。[α]D の下付きの D のように Unicode にない文字は、この設定でも書式で表します。Web アドインの Excel のセルと Google スプレッドシートでは、セル内の一部を下付きにできないので、いつも Unicode の文字を使います。
+
+Google アドオンでは、サイドバーの別の設定で、斜体と太字も 𝑡-BuOH のように Unicode の文字にできます。斜体の数字やピリオドのように Unicode にない文字は、この設定でも書式で表します。NMR のコマンドには使いません。ほかの版や、すでに書式が付いている文字列では、「文字でスタイル」を使ってください。
 
 この設定や「文字でスタイル」で使う Unicode の文字は、周りの文字と書式が異なるように見えることがあります。使用中のフォントにその文字がないと、アプリがほかのフォントで表示するため、字形、大きさ、行の高さなどが変わるからです。
 
@@ -221,6 +225,6 @@ Microsoft Word と Google ドキュメントでのみ使えます。
 
 ## ライセンス
 
-Copyright © 2004-2026 Kazuya Ujihara
+Copyright © 2004-2027 Kazuya Ujihara
 
 [MIT License](LICENSE) で公開しています。

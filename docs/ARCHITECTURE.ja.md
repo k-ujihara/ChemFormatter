@@ -176,6 +176,8 @@ NMR 以外のコマンドは、通常は文字列の長さを変えません。�
 
 Unicode の文字を使う設定がオンのときは、解析と適用の間で `CharacterFormatting` (TypeScript では `src/core/unicode.ts`) がコマンドを変換します。下付き、上付き、小型大文字のコマンドを `CharacterCommand` に置き換えます。このコマンドは、₃ のような文字を入れて、下付きや上付きの書式を外します。下付きの D のように Unicode にない文字では、元のコマンドを残します。解析の規則は、この設定を知りません。「文字でスタイル」と NMR には使いません。
 
+Google アドオンには、太字と斜体にも同じような設定があります。`src/core/unicode.ts` の `withMathCharacters` が、上の変換の外側で、英字などを 𝑡 のような文字に置き換えます。もう一度書式設定できるように、このような文字は普通の文字として読みます。
+
 小型大文字は、この設定によりません。どのアプリでも、ʟ のような文字に置き換えます。もう一度書式設定できるように、`Utility.Normalize` が ᴅ と ʟ を D と L として読みます。
 
 既定は書式です。設定の保存先は、`UserSettings` がレジストリ、Web アドインが `localStorage`、Google アドオンがスクリプトのユーザー プロパティです。Web アドインの Excel のセルと Google スプレッドシートでは、いつも文字を使います。VSTO アドインの Excel では、設定がオンのとき、数式と数値のセルを飛ばします。文字列の一部を置き換えられないためです。
@@ -250,6 +252,7 @@ flowchart TD
 
 - アドインのビルドには、Visual Studio の MSBuild が必要です。VSTO のビルドタスクは .NET SDK に含まれていません。
 - VSTO マニフェストには署名が必要です。証明書を指定しなければ、`Directory.Build.targets` が最初のビルドで自己署名の鍵を作ります。鍵はリポジトリーに含めません。
+- `.github/workflows/release.yml` は、`Version.cs` の新しいバージョンが `master` にマージされると `build.ps1` を実行し、できたファイルをリリースとして公開します。自己署名の鍵はリリースのたびに新しくなります。Program Files にあるアドインは Office が信頼するので、利用者には影響しません。
 - 通常の VSTO のビルドは、アドインを現在のユーザーに登録します。`build.ps1` は `RegisterAddIn=false` を渡して、これを止めます。
 
 セットアップは、次の順に導入します。ランタイムは、ない場合にだけ Microsoft からダウンロードします。
@@ -348,7 +351,7 @@ Apps Script はモジュールを読み込めないので、`scripts/build.mjs` 
 | | Google ドキュメント | Google スプレッドシート | Google スライド |
 |---|---|---|---|
 | 下付き・上付き | 書式 | Unicode の文字 | 書式 |
-| 斜体・太字 | 書式 | 書式 | 書式 |
+| 斜体・太字 | 書式。設定で Unicode の文字 | 書式。設定で Unicode の文字 | 書式。設定で Unicode の文字 |
 | 小型大文字 | Unicode の文字 | Unicode の文字 | Unicode の文字 |
 | 文字でスタイル | 対応 | 非対応 | 対応 |
 | NMR | 対応 | 非対応 | 非対応 |

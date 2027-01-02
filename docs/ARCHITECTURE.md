@@ -176,6 +176,8 @@ Commands other than those for NMR normally keep the length of the text. The exce
 
 If the user turned on the setting for Unicode characters, `CharacterFormatting` (`src/core/unicode.ts` in TypeScript) changes the commands between analysis and application. It replaces the commands for subscripts, superscripts, and small capitals with `CharacterCommand`, which puts in a character such as ₃ and removes the subscript or superscript formatting. When a character does not exist in Unicode, such as the subscript D, the original command stays. The analysis rules do not know about the setting. Style as characters and NMR do not use it.
 
+The Google add-on has the same kind of setting for bold and italic. `withMathCharacters` in `src/core/unicode.ts` goes around the other conversion and replaces letters with characters such as 𝑡. It reads such characters as plain letters, so that the text can be formatted again.
+
 Small capitals do not depend on the setting. Every application replaces the letter with a character such as ʟ. `Utility.Normalize` reads ᴅ and ʟ as D and L, so that the text can be formatted again.
 
 The default is formatting. `UserSettings` keeps the setting in the registry, the web add-in in `localStorage`, and the Google add-on in the user properties of the script. Cells in the web add-in for Excel and in Google Sheets always use characters. In the Excel VSTO add-in, formulas and numbers are skipped when the setting is on, because a part of their text cannot be replaced.
@@ -250,6 +252,7 @@ flowchart TD
 
 - Building the add-ins requires MSBuild from Visual Studio. The .NET SDK does not include the VSTO build tasks.
 - VSTO manifests must be signed. Unless a certificate is specified, `Directory.Build.targets` creates a self-signed key on the first build. The key is not in the repository.
+- `.github/workflows/release.yml` runs `build.ps1` when a new version in `Version.cs` is merged into `master`, and publishes the files as a release. The self-signed key is a new one for each release. This does not matter to users, because Office trusts add-ins in Program Files.
 - Building a VSTO project normally registers the add-in for the current user. `build.ps1` passes `RegisterAddIn=false` to prevent this.
 
 The setup program installs the following in order. It downloads the runtimes from Microsoft only when they are missing.
@@ -348,7 +351,7 @@ flowchart LR
 | | Google Docs | Google Sheets | Google Slides |
 |---|---|---|---|
 | Subscripts and superscripts | Formatting | Unicode characters | Formatting |
-| Italic and bold | Formatting | Formatting | Formatting |
+| Italic and bold | Formatting, or Unicode characters with a setting | Formatting, or Unicode characters with a setting | Formatting, or Unicode characters with a setting |
 | Small capitals | Unicode character | Unicode character | Unicode character |
 | Style as characters | Supported | Not supported | Supported |
 | NMR | Supported | Not supported | Not supported |
