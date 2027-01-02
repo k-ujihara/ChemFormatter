@@ -8,7 +8,7 @@ import type { MessageKey } from "./errors.ts";
 import * as excel from "./hosts/excel.ts";
 import * as powerpoint from "./hosts/powerpoint.ts";
 import * as word from "./hosts/word.ts";
-import { getIgnoreIsotopes, getUseSurrogatePairs, getUseCharacters, getUseSansSerif } from "./settings.ts";
+import { getIgnoreIsotopes, getUseSurrogatePairs, getUseCharacters, getUseMathCharacters, getUseSansSerif } from "./settings.ts";
 
 export type ActionName = FeatureName | "nmr";
 
@@ -33,7 +33,7 @@ async function dispatch(action: ActionName, ambiguous: AmbiguousIon[]): Promise<
       // Formatting in cells is already done with characters, and add-ins cannot read the fonts in a cell.
       if (action === "nmr" || action === "styleAsChar")
         throw new UserMessage("unsupported");
-      return await excel.format(features[action]);
+      return await excel.format(features[action], getUseSansSerif(), getUseMathCharacters());
     case Office.HostType.PowerPoint:
       supports("PowerPointApi", "1.8");
       if (action === "nmr")

@@ -24,6 +24,14 @@ done</pre>
 done</pre>
   <h2>Office on the web and organizations</h2>
   <p>Download <a href="manifest.xml" download>manifest.xml</a>. See <a href="https://github.com/k-ujihara/ChemFormatter/blob/master/ChemFormatter.WebAddIn/README.md#install">how to install</a>.</p>
+  <h2 id="excel">Limitations in Excel</h2>
+  <p>Add-ins cannot format a part of a cell, so formatting in cells becomes Unicode characters, such as CH₃OH and 𝑡-BuOH.</p>
+  <ul>
+    <li>Characters that do not exist in Unicode stay normal, such as the subscript D of [α]D and the italic volume in a citation.</li>
+    <li>A search for normal letters may not find bold and italic characters, and some fonts do not have them.</li>
+    <li>Numbers, dates, and formulas are not changed.</li>
+    <li>Chart titles are not supported.</li>
+  </ul>
   <h2 id="versions">Versions</h2>
   <p>To install a specific version, use its install.cmd on Windows, or its command on a Mac. It replaces the installed version. Then quit Word, Excel, and PowerPoint, and open them again.</p>
   <ul>

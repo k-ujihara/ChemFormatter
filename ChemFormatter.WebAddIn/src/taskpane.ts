@@ -4,7 +4,7 @@ import { NMR_FORMATS, nmrFormatFromLabel } from "./core/nmr.ts";
 import { getNmrFormat, setNmrFormat } from "./hosts/word.ts";
 import { attempt, runAction } from "./run.ts";
 import type { ActionName } from "./run.ts";
-import { getIgnoreIsotopes, getUseSurrogatePairs, getShowDialog, getUseCharacters, getUseSansSerif, setIgnoreIsotopes, setUseSurrogatePairs, setShowDialog, setUseCharacters, setUseSansSerif } from "./settings.ts";
+import { getIgnoreIsotopes, getUseSurrogatePairs, getShowDialog, getUseCharacters, getUseMathCharacters, getUseSansSerif, setIgnoreIsotopes, setUseSurrogatePairs, setShowDialog, setUseCharacters, setUseMathCharacters, setUseSansSerif } from "./settings.ts";
 import { message, shared, version } from "./strings.ts";
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -21,6 +21,7 @@ void Office.onReady(async ({ host }) => {
   status.textContent = message("instruction", locale);
 
   element("settings-label").textContent = message("settings", locale);
+  element("use-math-characters-label").textContent = message("useMathCharacters", locale);
   element("show-dialog-label").textContent = message("showDialog", locale);
   const bind = (id: string, get: () => boolean, set: (value: boolean) => boolean) => {
     const box = element<HTMLInputElement>(id);
@@ -35,14 +36,16 @@ void Office.onReady(async ({ host }) => {
   bind("show-dialog", getShowDialog, setShowDialog);
   bind("use-characters", getUseCharacters, setUseCharacters);
   bind("use-surrogate-pairs", getUseSurrogatePairs, setUseSurrogatePairs);
+  bind("use-math-characters", getUseMathCharacters, setUseMathCharacters);
   bind("use-sans-serif", getUseSansSerif, setUseSansSerif);
   bind("ignore-isotopes", getIgnoreIsotopes, setIgnoreIsotopes);
 
   const isWord = host === Office.HostType.Word;
   element("nmr").hidden = !isWord;
   element("style-as-char").hidden = host === Office.HostType.Excel;
-  // Excel uses characters anyway, and has no Style as char.
+  // Excel always uses characters for subscripts and superscripts. The choice there is about bold and italic in shapes.
   element("characters").hidden = host === Office.HostType.Excel;
+  element("math-characters").hidden = host !== Office.HostType.Excel;
 
   async function run(operation: (ambiguous: AmbiguousIon[]) => ReturnType<typeof runAction>) {
     const ambiguous: AmbiguousIon[] = [];

@@ -8,7 +8,7 @@ export type Command =
   /** Replaces a character with one that has the style in itself, such as ₃. The subscript or superscript formatting is removed.
    * Both can have two code units, so these are the last commands, in order from the end of the text. */
   | { kind: "character"; start: number; length: number; text: string;
-      /** For a bold or italic character such as 𝑡, which only the Google add-on uses: the formatting to remove instead of subscript or superscript. */
+      /** For a bold or italic character such as 𝑡, which the Google add-on and Excel use: the formatting to remove instead of subscript or superscript. */
       math?: { bold: boolean; italic: boolean } }
   /** Subscript, superscript, small capital, bold, or italic formatting of a character to a Unicode character, and back. The number of code units can change. */
   | { kind: "styleByChar"; start: number; length: number; withSurrogatePairs: boolean; sansSerif: boolean }

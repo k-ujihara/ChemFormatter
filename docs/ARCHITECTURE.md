@@ -310,7 +310,7 @@ When you change a rule, add a line to one of these files first, and then change 
 ### Differences in application
 
 - **Word**: Office.js cannot address text by position. `word-text.ts` searches for a character and takes the occurrence with the same number. If the numbers of occurrences do not match, it stops without formatting. Each paragraph is analyzed separately.
-- **Excel**: Office.js cannot format a part of a cell. `src/core/unicode.ts` replaces subscripts, superscripts, and small capitals with Unicode characters. Italic and bold are not applied in cells.
+- **Excel**: Office.js cannot format a part of a cell. `src/core/unicode.ts` replaces subscripts, superscripts, small capitals, italic, and bold with Unicode characters in cells. Text in shapes gets italic and bold formatting, or characters with a setting.
 - **PowerPoint**: `getSubstring` addresses text by position, as in the VSTO add-in.
 - **NMR**: instead of a list of editing commands, `src/core/nmr.ts` returns the converted text and the positions of the parts to copy with their formatting.
 - **Messages**: when a ribbon button cannot format the text, it shows the reason in a dialog only if the user turned this on in the task pane. The default is off. `src/settings.ts` saves the setting in `localStorage`, which the task pane and the page of the ribbon buttons share.
@@ -356,7 +356,7 @@ flowchart LR
 | Style as characters | Supported | Not supported | Supported |
 | NMR | Supported | Not supported | Not supported |
 
-- **Google Sheets**: a script can make a part of a cell italic or bold, but not subscript or superscript. `src/core/unicode.ts` replaces those with characters, as in Excel cells in the web add-in.
+- **Google Sheets**: a script can make a part of a cell italic or bold, but not subscript or superscript. `src/core/unicode.ts` replaces those with characters, as in Excel cells in the web add-in. Italic and bold become characters only with a setting.
 - **Messages**: the sidebar shows the result of each command and the warnings about ions. Commands in the menu show a message only when something could not be formatted.
 
 It is not yet on the Google Workspace Marketplace. Users paste the built files into Apps Script. They are in the archive of each release, which `build.ps1` creates. The workflow of the web add-in also publishes those of `master` on the [web page](https://k-ujihara.github.io/ChemFormatter/google.html). For installation and development, see [ChemFormatter.GoogleAddOn](../ChemFormatter.GoogleAddOn/README.md).

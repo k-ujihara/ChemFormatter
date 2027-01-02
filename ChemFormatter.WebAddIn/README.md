@@ -13,11 +13,26 @@ A version of ChemFormatter built with Office.js. Unlike the VSTO add-ins, it is 
 |---|---|
 | Word | All features. Small capitals are always Unicode characters, such as `ʟ`. "Style as char" converts formatted small capitals only with WordApiDesktop 1.3. |
 | PowerPoint | The same features. Requires PowerPointApi 1.8. |
-| Excel | Subscripts, superscripts, and small capitals become **Unicode characters**, such as `CH₃OH` and `ʟ-Ala`, because Office.js cannot format a part of a cell. Italic and bold are not applied in cells. A [message](#messages) says so. There is no "Style as char" button. |
+| Excel | In cells, all formatting becomes **Unicode characters**, such as `CH₃OH` and `𝑡-BuOH`, which has [limitations](#limitations-in-excel). There is no "Style as char" button. |
 | Excel charts | Chart titles are not supported. |
 | NMR (Word) | A table converted to text continues the paragraph above only when the selection starts in that paragraph. |
 
 Word paragraphs are analyzed one at a time. The NMR format is saved in the same document property as in the VSTO add-in, so both can be used with the same document.
+
+## Limitations in Excel
+
+Office.js cannot format a part of a cell, so subscripts, superscripts, small capitals, italic, and bold become Unicode characters in cells.
+
+- Subscripts and superscripts that do not exist in Unicode, such as the subscript D of [α]D, stay normal. A [message](#messages) says so.
+- Unicode has no italic digits and no bold or italic punctuation, so those stay normal, such as the volume in a citation. There is no message if other text was changed.
+- A search for normal letters may not find bold and italic characters, and some fonts do not have them. Some programs count such a character as two.
+- Numbers, dates, and formulas are not changed.
+- In shapes, subscripts and superscripts become Unicode characters too, because Office.js cannot format them there.
+
+The task pane has these settings for Excel. Both are off by default.
+
+- Italic and bold in shapes are normally formatting. A setting changes them to Unicode characters, as in cells. What does not exist in Unicode, such as italic digits, is still formatted there.
+- Another setting makes bold and italic characters sans-serif, such as `𝘵-BuOH`.
 
 ## Unicode characters instead of formatting
 
