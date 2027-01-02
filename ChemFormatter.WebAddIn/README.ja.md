@@ -108,7 +108,7 @@ PowerShell では、先に `$env:ADDIN_URL = 'https://example.com/chemformatter'
 | `src/hosts` | 各アプリケーションへの適用 |
 | `src/commands.ts`、`src/taskpane.ts`、`src/message.ts` | リボンのボタン、作業ウィンドウ、メッセージのダイアログ |
 | `src/settings.ts` | 利用者の設定 |
-| `site` | ダウンロードのページ |
+| `site` | ダウンロードのページと、Google アドオンのページ |
 | `scripts` | ビルド、公開、開発用サーバー、マニフェスト、アイコン |
 
 バージョンは `Version.cs` から、ボタンの表示名は `ChemFormatter.Lib/Properties/Resources*.resx` から取得します。解析の規則は C# のコードと共有していないので、変更するときは `ChemFormatter.Lib` と `src/core` の両方を直してください。

@@ -12,7 +12,7 @@ ChemFormatter は、化学式や化合物名などの書式を整える、Micros
 | セルの斜体・太字 | 対応 | 非対応 | 対応 |
 | 文字でスタイル | Word、Excel、PowerPoint | Word、PowerPoint | Google ドキュメント、スライド |
 | NMR のコマンド | Word | Word | Google ドキュメント |
-| インストール | [インストーラー](#vsto-アドイン) | [Web ページ](https://k-ujihara.github.io/ChemFormatter/) | [Apps Script](#google-アドオン) |
+| インストール | [インストーラー](#vsto-アドイン) | [Web ページ](https://k-ujihara.github.io/ChemFormatter/) | [Web ページ](https://k-ujihara.github.io/ChemFormatter/google.html) |
 
 Windows の Microsoft Office では、VSTO アドインをお勧めします。
 
@@ -39,7 +39,7 @@ https://k-ujihara.github.io/ChemFormatter/ を開き、お使いの環境の手�
 
 ### Google アドオン
 
-Google Workspace Marketplace ではまだ公開しておらず、リリースにも含まれていません。現在は、Node.js でビルドし、Apps Script としてドキュメント、スプレッドシート、プレゼンテーションに追加します。手順、3 つのアプリケーションでの違い、開発方法は、[ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
+Google Workspace Marketplace ではまだ公開しておらず、リリースにも含まれていません。現在は、Node.js でビルドし、Apps Script としてドキュメント、スプレッドシート、プレゼンテーションに追加します。手順と 3 つのアプリケーションでの違いは、https://k-ujihara.github.io/ChemFormatter/google.html (英語) を参照してください。日本語の手順と開発方法は、[ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
 
 ### 古いバージョン
 

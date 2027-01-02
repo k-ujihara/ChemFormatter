@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChemFormatter Google Add-on</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    table { border-collapse: collapse; }
+    th, td { padding: 4px 10px; border: 1px solid #d1d1d1; text-align: start; }
+    li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <h1>ChemFormatter Google Add-on</h1>
+  <p>ChemFormatter for Google Docs, Google Sheets, and Google Slides. For Microsoft Office, see the <a href="index.html">Office web add-in</a>.</p>
+  <p>The add-on is not yet on the Google Workspace Marketplace. For now, build it and add it to each document, spreadsheet, or presentation as an Apps Script.</p>
+
+  <h2 id="install">Install</h2>
+  <h3>1. Build the scripts</h3>
+  <p>Install <a href="https://nodejs.org/">Node.js</a> 22.18 or later. Download the <a href="https://github.com/k-ujihara/ChemFormatter/archive/refs/heads/master.zip">source code</a>, extract it, and run these commands in the folder <code>ChemFormatter.GoogleAddOn</code>. On Windows, use Command Prompt.</p>
+  <pre>npm install
+npm run build</pre>
+  <p>This creates a folder for each application:</p>
+  <table>
+    <tr><th>Application</th><th>Folder</th></tr>
+    <tr><td>Google Docs</td><td><code>dist-docs</code></td></tr>
+    <tr><td>Google Sheets</td><td><code>dist-sheets</code></td></tr>
+    <tr><td>Google Slides</td><td><code>dist-slides</code></td></tr>
+  </table>
+  <h3>2. Add the script to a file</h3>
+  <ol>
+    <li>Open the document, spreadsheet, or presentation, and choose Extensions &gt; Apps Script.</li>
+    <li>In Project Settings, turn on "Show "appsscript.json" manifest file in editor".</li>
+    <li>In the editor, replace the contents of <code>appsscript.json</code> and <code>Code.gs</code> with those of <code>appsscript.json</code> and <code>Code.js</code> in the folder for the application.</li>
+    <li>Add an HTML file named <code>sidebar</code>, and replace its contents with those of <code>sidebar.html</code>.</li>
+    <li>Save, select the function <code>checkRuntime</code>, and run it. Google asks for permission the first time. The log shows <code>OK</code> if the script works.</li>
+    <li>Reload the document, spreadsheet, or presentation.</li>
+  </ol>
+  <p>To update the add-on, build the new version and replace the contents of the files again. To remove it, delete the contents of <code>Code.gs</code>, save, and reload the document, spreadsheet, or presentation. To send the files with one command instead of pasting them, see the <a href="https://github.com/k-ujihara/ChemFormatter/blob/master/ChemFormatter.GoogleAddOn/README.md#update-with-one-command">README</a>.</p>
+
+  <h2 id="use">Use</h2>
+  <p>Select text or cells, and choose a command in the submenu of the Extensions menu. "Show sidebar" in the same submenu opens a sidebar with a button for each command and the settings. For what each command does, see <a href="https://github.com/k-ujihara/ChemFormatter#how-to-use">How to Use</a>.</p>
+
+  <h2 id="differences">What is different in Google Docs, Sheets, and Slides</h2>
+  <table>
+    <tr><th></th><th>Google Docs</th><th>Google Sheets</th><th>Google Slides</th></tr>
+    <tr><th>Subscripts and superscripts</th><td>Formatting, or Unicode characters with a setting</td><td>Always Unicode characters, such as CH₃OH</td><td>Formatting, or Unicode characters with a setting</td></tr>
+    <tr><th>Italic and bold</th><td>Formatting</td><td>Formatting</td><td>Formatting</td></tr>
+    <tr><th>"Style as char"</th><td>Yes</td><td>No</td><td>Yes</td></tr>
+    <tr><th>NMR commands</th><td>Yes</td><td>No</td><td>No</td></tr>
+  </table>
+  <h3>All three</h3>
+  <ul>
+    <li>The script can access only the file that it is attached to, so it has to be added to each file.</li>
+    <li>When an ion such as N3- can be read in another way, the sidebar says so. The commands in the menu do not.</li>
+    <li>The settings are in the sidebar. They also apply to the commands in the menu. They are saved for each user and each script, so set them again in each file that you add the script to.</li>
+  </ul>
+  <h3>Google Docs</h3>
+  <ul>
+    <li>Text is analyzed separately on each side of an image in a paragraph.</li>
+    <li>NMR data is converted only in paragraphs that contain nothing but text. When a table at the end of a document is converted, an empty paragraph remains.</li>
+    <li>The NMR format is saved in the document for this script only. The Word add-ins do not read it. The sidebar shows which format is selected, but the menu does not.</li>
+  </ul>
+  <h3>Google Sheets</h3>
+  <ul>
+    <li>Google Sheets does not let scripts make a part of a cell subscript or superscript, so Unicode characters are used. Characters that have no such form, such as the subscript D of [α]D, stay as they are, and a message says so.</li>
+    <li>The whole text of each selected cell is formatted. Numbers, dates, and formulas are left alone.</li>
+  </ul>
+  <h3>Google Slides</h3>
+  <ul>
+    <li>Select text, table cells, or shapes. The whole text of selected cells and shapes is formatted, including tables and groups. When only slides are selected, nothing is formatted.</li>
+  </ul>
+</body>
+</html>

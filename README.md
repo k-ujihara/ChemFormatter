@@ -12,7 +12,7 @@ ChemFormatter is a chemical formatter add-in for Microsoft Word, Excel, and Powe
 | Italic and bold in cells | Yes | No | Yes |
 | "Style as char" | Word, Excel, PowerPoint | Word, PowerPoint | Google Docs, Google Slides |
 | NMR commands | Word | Word | Google Docs |
-| Install | [Installer](#vsto-add-in) | [Web page](https://k-ujihara.github.io/ChemFormatter/) | [Apps Script](#google-add-on) |
+| Install | [Installer](#vsto-add-in) | [Web page](https://k-ujihara.github.io/ChemFormatter/) | [Web page](https://k-ujihara.github.io/ChemFormatter/google.html) |
 
 For Microsoft Office on Windows, the VSTO add-in is recommended.
 
@@ -39,7 +39,7 @@ Open https://k-ujihara.github.io/ChemFormatter/ and follow the instructions for 
 
 ### Google add-on
 
-The add-on is not yet on the Google Workspace Marketplace, and is not included in the releases. For now, build it with Node.js and add it to a document, spreadsheet, or presentation as an Apps Script. For the steps, the differences between the three applications, and development, see [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
+The add-on is not yet on the Google Workspace Marketplace, and is not included in the releases. For now, build it with Node.js and add it to a document, spreadsheet, or presentation as an Apps Script. For the steps and the differences between the three applications, see https://k-ujihara.github.io/ChemFormatter/google.html. For development, see [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
 
 ### Older versions
 

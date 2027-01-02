@@ -1,6 +1,7 @@
 // Updates the folder of the public site: node scripts/publish.mjs <folder> [--replace]
 //
 //   index.html, style.css                     the download page, always updated
+//   google.html                               the page about the Google add-on, always updated
 //   manifest.xml, install.cmd, uninstall.cmd  for the latest version
 //   4.0.0/, 4.1.0/, ...                       the files of each version, never changed, and its install.cmd
 //
@@ -48,6 +49,7 @@ export async function publish(site, version = currentVersion, replace = false) {
   await writeFile(join(site, "index.html"), page
     .replaceAll("{{VERSION}}", latest)
     .replace("{{VERSIONS}}", () => versions.map(name => createVersionItem(name, name === latest)).join("\n")));
+  await cp(new URL("site/google.html", root), join(site, "google.html"));
   await cp(new URL("static/style.css", root), join(site, "style.css"));
   return isWritten;
 }

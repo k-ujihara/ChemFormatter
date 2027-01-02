@@ -25,6 +25,9 @@ test("a published version never changes, and the site gives the latest one", asy
   assert.ok((await read("index.html")).includes(version));
   assert.ok(!(await read("index.html")).includes("{{"));
   assert.ok((await read("index.html")).includes(`${version} (latest)`));
+  // The two pages link to each other.
+  assert.ok((await read("index.html")).includes('href="google.html"'));
+  assert.ok((await read("google.html")).includes('href="index.html"'));
 
   await writeFile(join(site, version, "taskpane.js"), "published");
   await writeFile(join(site, "index.html"), "old");
