@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Builds the add-ins, runs the tests and creates the installers in .\artifacts.
+  Builds the add-ins, runs the tests and creates the installers and the archive of the Google add-on in .\artifacts.
 .PARAMETER CertificateThumbprint
   Code-signing certificate (CurrentUser\My) for the VSTO manifests.
   A self-signed certificate is created and used when omitted.
@@ -43,8 +43,30 @@ $version = Invoke-Tool dotnet @('msbuild', 'Installer\ChemFormatter.Setup', '-ge
 $artifacts = New-Item -ItemType Directory -Force artifacts
 $installers = Copy-Item "Installer\ChemFormatter.Setup\bin\x64\Release\ChemFormatterSetup-$version.exe",
                         "Installer\ChemFormatter.Msi\bin\x64\Release\ChemFormatter-$version.msi" $artifacts -Force -PassThru
+
+# The archive of the Google add-on: the files to paste into Apps Script, and how to do that.
+$archive = Join-Path $artifacts "ChemFormatter-GoogleAddOn-$version.zip"
+$staging = Join-Path ([System.IO.Path]::GetTempPath()) "ChemFormatter-$([guid]::NewGuid())"
+Push-Location ChemFormatter.GoogleAddOn
+try {
+    Invoke-Tool npm.cmd @('ci', '--no-fund', '--no-audit')
+    # The tests also build it.
+    Invoke-Tool npm.cmd $(if ($SkipTests) { @('run', 'build') } else { @('test') })
+    Invoke-Tool node @('scripts/export.mjs', $staging)
+    Copy-Item INSTALL.md $staging
+    Copy-Item ..\LICENSE (Join-Path $staging LICENSE.txt)
+    # Not Compress-Archive: in Windows PowerShell, it writes paths with backslashes, which other systems cannot extract.
+    if (Test-Path $archive) { Remove-Item $archive }
+    Invoke-Tool "$env:SystemRoot\System32\tar.exe" @('-a', '-c', '-f', $archive, '-C', $staging, 'docs', 'sheets', 'slides', 'INSTALL.md', 'LICENSE.txt')
+}
+finally {
+    Pop-Location
+    if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
+}
+$files = @($installers) + (Get-Item $archive)
+
 # LF line endings, so that sha256sum -c can read the file.
-$sums = $installers | Get-FileHash -Algorithm SHA256 |
+$sums = $files | Get-FileHash -Algorithm SHA256 |
     ForEach-Object { "{0}  {1}`n" -f $_.Hash.ToLower(), (Split-Path $_.Path -Leaf) }
 [System.IO.File]::WriteAllText((Join-Path $artifacts SHA256SUMS.txt), -join $sums)
-$installers + (Get-Item (Join-Path $artifacts SHA256SUMS.txt))
+$files + (Get-Item (Join-Path $artifacts SHA256SUMS.txt))

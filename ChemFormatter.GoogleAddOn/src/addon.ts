@@ -3,7 +3,7 @@ import { describe, featuresWithWarnings } from "../../ChemFormatter.WebAddIn/src
 import type { AmbiguousIon } from "../../ChemFormatter.WebAddIn/src/core/ambiguity.ts";
 import { FEATURES, FEATURES_WITHOUT_ISOTOPES, featuresWithSurrogatePairs } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
 import type { FeatureName } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
-import { featuresWithCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
+import { featuresWithCharacters, featuresWithMathCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import type { Command } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
 import { textsFor } from "./strings.ts";
 import type { TextKey } from "./strings.ts";
@@ -25,7 +25,7 @@ export interface Host<Name extends TextKey> {
 }
 
 const USE_CHARACTERS_PROPERTY = "Use Characters";
-
+const USE_MATH_CHARACTERS_PROPERTY = "Use Math Characters";
 const USE_SURROGATE_PAIRS_PROPERTY = "Use Surrogate Pairs";
 const USE_SANS_SERIF_PROPERTY = "Use Sans Serif";
 const IGNORE_ISOTOPES_PROPERTY = "Ignore Isotopes";
@@ -34,19 +34,21 @@ const IGNORE_ISOTOPES_PROPERTY = "Ignore Isotopes";
 function getSettings() {
   const properties = PropertiesService.getUserProperties().getProperties();
   const isOn = (name: string) => properties[name] === "true";
-  return { useCharacters: isOn(USE_CHARACTERS_PROPERTY), useSurrogatePairs: isOn(USE_SURROGATE_PAIRS_PROPERTY), useSansSerif: isOn(USE_SANS_SERIF_PROPERTY), ignoreIsotopes: isOn(IGNORE_ISOTOPES_PROPERTY) };
+  return { useCharacters: isOn(USE_CHARACTERS_PROPERTY), useMathCharacters: isOn(USE_MATH_CHARACTERS_PROPERTY), useSurrogatePairs: isOn(USE_SURROGATE_PAIRS_PROPERTY), useSansSerif: isOn(USE_SANS_SERIF_PROPERTY), ignoreIsotopes: isOn(IGNORE_ISOTOPES_PROPERTY) };
 }
 
 /** Adds the ions that the user should check to ambiguous. */
 function featuresWithSettings(canFormatScripts: boolean, ambiguous?: AmbiguousIon[]): typeof FEATURES {
-  const { useCharacters, useSurrogatePairs, useSansSerif, ignoreIsotopes } = getSettings();
+  const { useCharacters, useMathCharacters, useSurrogatePairs, useSansSerif, ignoreIsotopes } = getSettings();
   let features = ignoreIsotopes ? FEATURES_WITHOUT_ISOTOPES : FEATURES;
   if (ambiguous)
     features = featuresWithWarnings(ambiguous, features);
   if (!canFormatScripts)
-    return features;
-  if (useCharacters)
+    features = featuresWithCharacters(features);
+  else if (useCharacters)
     features = featuresWithCharacters(features, useSurrogatePairs);
+  if (useMathCharacters)
+    features = featuresWithMathCharacters(features, useSansSerif);
   return useSurrogatePairs ? featuresWithSurrogatePairs(features, useSansSerif) : features;
 }
 
@@ -55,12 +57,17 @@ export function setUseCharacters(value: boolean): void {
   PropertiesService.getUserProperties().setProperty(USE_CHARACTERS_PROPERTY, String(value));
 }
 
+/** Saves for the user whether to use Unicode characters such as 𝑡 instead of formatting for bold and italic. */
+export function setUseMathCharacters(value: boolean): void {
+  PropertiesService.getUserProperties().setProperty(USE_MATH_CHARACTERS_PROPERTY, String(value));
+}
+
 /** Saves for the user whether to use characters with two UTF-16 code units: bold and italic ones with Style as char, and superscripts such as q. */
 export function setUseSurrogatePairs(value: boolean): void {
   PropertiesService.getUserProperties().setProperty(USE_SURROGATE_PAIRS_PROPERTY, String(value));
 }
 
-/** Saves for the user whether Style as char uses sans-serif characters for bold and italic. */
+/** Saves for the user whether bold and italic characters are sans-serif. */
 export function setUseSansSerif(value: boolean): void {
   PropertiesService.getUserProperties().setProperty(USE_SANS_SERIF_PROPERTY, String(value));
 }
@@ -75,12 +82,15 @@ export const texts = () => textsFor(Session.getActiveUserLocale());
 /** The function that saves the setting, its label, and the current value. */
 function sidebarSettings(canFormatScripts: boolean): [string, string, boolean][] {
   const t = texts();
-  const { useCharacters, useSurrogatePairs, useSansSerif, ignoreIsotopes } = getSettings();
+  const { useCharacters, useMathCharacters, useSurrogatePairs, useSansSerif, ignoreIsotopes } = getSettings();
+  const mathCharacters: [string, string, boolean] = ["setUseMathCharacters", t.useMathCharacters, useMathCharacters];
+  const sansSerif: [string, string, boolean] = ["setUseSansSerif", t.useSansSerif, useSansSerif];
   const isotopes: [string, string, boolean] = ["setIgnoreIsotopes", t.ignoreIsotopes, ignoreIsotopes];
-  return !canFormatScripts ? [isotopes] : [
+  return !canFormatScripts ? [mathCharacters, sansSerif, isotopes] : [
     ["setUseCharacters", t.useCharacters, useCharacters],
+    mathCharacters,
     ["setUseSurrogatePairs", t.useSurrogatePairs, useSurrogatePairs],
-    ["setUseSansSerif", t.useSansSerif, useSansSerif],
+    sansSerif,
     isotopes,
   ];
 }

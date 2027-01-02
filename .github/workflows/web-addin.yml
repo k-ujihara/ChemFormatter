@@ -1,4 +1,4 @@
-# Tests the web add-in, and publishes it to GitHub Pages from master.
+# Tests the web add-in, and publishes it to GitHub Pages from master, together with the built files of the Google add-on.
 #
 # A version is published once, when Version.cs is raised, and never changes after that, unless
 # this workflow is run by hand with "replace". The gh-pages
@@ -11,6 +11,7 @@ on:
     branches: [master]
     paths:
       - ChemFormatter.WebAddIn/**
+      - ChemFormatter.GoogleAddOn/**
       - ChemFormatter.Lib/Properties/Resources*.resx
       - Version.cs
       - .github/workflows/web-addin.yml
@@ -24,6 +25,7 @@ on:
       - ChemFormatter.Lib/*.cs
       - ChemFormatter.LibTests/*.tsv
       - docs/FORMATTING_RULES*.md
+      - ChemFormatter.GoogleAddOn/scripts/export.mjs
   workflow_dispatch:
     inputs:
       replace:
@@ -70,6 +72,10 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      - name: Build and test the Google add-on
+        working-directory: ChemFormatter.GoogleAddOn
+        # The tests also build it.
+        run: npm ci && npm test
       - name: Get the published versions
         # Fails when the branch cannot be read, instead of publishing a site without the old versions.
         run: |

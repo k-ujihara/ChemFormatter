@@ -12,7 +12,7 @@ ChemFormatter is a chemical formatter add-in for Microsoft Word, Excel, and Powe
 | Italic and bold in cells | Yes | No | Yes |
 | "Style as char" | Word, Excel, PowerPoint | Word, PowerPoint | Google Docs, Google Slides |
 | NMR commands | Word | Word | Google Docs |
-| Install | [Installer](#vsto-add-in) | [Web page](https://k-ujihara.github.io/ChemFormatter/) | [Apps Script](#google-add-on) |
+| Install | [Installer](#vsto-add-in) | [Web page](https://k-ujihara.github.io/ChemFormatter/) | [Web page](https://k-ujihara.github.io/ChemFormatter/google.html) |
 
 For Microsoft Office on Windows, the VSTO add-in is recommended.
 
@@ -39,27 +39,29 @@ Open https://k-ujihara.github.io/ChemFormatter/ and follow the instructions for 
 
 ### Google add-on
 
-The add-on is not yet on the Google Workspace Marketplace, and is not included in the releases. For now, build it with Node.js and add it to a document, spreadsheet, or presentation as an Apps Script. For the steps, the differences between the three applications, and development, see [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
+The add-on is not yet on the Google Workspace Marketplace. For now, download `ChemFormatter-GoogleAddOn-<version>.zip` from [Releases](https://github.com/k-ujihara/ChemFormatter/releases), and paste its code into the Apps Script of a document, spreadsheet, or presentation. Version 4.1.0 is the first one with this file. For the steps and the differences between the three applications, see https://k-ujihara.github.io/ChemFormatter/google.html. For development, see [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
 
 ### Older versions
 
 - VSTO add-in: uninstall the installed version in Windows Settings, and then download the installer of the older version from [Releases](https://github.com/k-ujihara/ChemFormatter/releases).
 - Web add-in: choose the version in [Versions](https://k-ujihara.github.io/ChemFormatter/#versions) on the web page. You do not need to remove the installed version first.
-- Google add-on: build the source code of the older version, which is in [Releases](https://github.com/k-ujihara/ChemFormatter/releases), and replace the files of the Apps Script. Version 4.1.0 is the first one with the add-on.
+- Google add-on: download `ChemFormatter-GoogleAddOn-<version>.zip` of the older version from [Releases](https://github.com/k-ujihara/ChemFormatter/releases), and replace the contents of the files in Apps Script.
 
 ## Build
 
-Visual Studio 2022 or later with the "Office/SharePoint development" workload and the .NET SDK are required.
+Visual Studio 2022 or later with the "Office/SharePoint development" workload, the .NET SDK, and Node.js 22.18 or later are required.
 
 ```
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-This runs the tests and creates the installers in `artifacts`. The version is defined in `Version.cs`. The VSTO manifests are signed with a self-signed certificate created on the first build; use `-CertificateThumbprint` to sign them with your own. The installers themselves are not signed.
+This runs the tests and creates the installers and the archive of the Google add-on in `artifacts`. The version is defined in `Version.cs`. The VSTO manifests are signed with a self-signed certificate created on the first build; use `-CertificateThumbprint` to sign them with your own. The installers themselves are not signed.
+
+To release a new version, raise the version in `Version.cs` and merge it into `master`. The pull request to `master` runs `build.ps1` on GitHub without publishing anything, so check that it succeeds before merging. After the merge, `.github/workflows/release.yml` runs it again and publishes the files as a release on GitHub, with the list of changes. The notes can be edited there afterwards. The web add-in is [published](ChemFormatter.WebAddIn/README.md#deployment) at the same time.
 
 For the structure of the code, see [Architecture](docs/ARCHITECTURE.md). For the algorithm that decides which part of a text gets which formatting, see [Formatting rules](docs/FORMATTING_RULES.md).
 
-The web add-in and the Google add-on are built separately. See [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md) and [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
+The web add-in is built separately. The Google add-on can also be built on its own. See [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md) and [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
 
 ## How to Use
 
@@ -100,6 +102,8 @@ In the VSTO add-ins, Settings... on the ribbon can turn on a dialog that lists i
 A number such as 13 in 13CO2 is read as a mass number: <sup>13</sup>CO<sub>2</sub>. If you write 13CO2 for 13 molecules of CO<sub>2</sub>, turn on the setting that does not read isotopes. Chem Formula and Ion Formula then leave the 13 as it is: 13CO<sub>2</sub>. The setting is in Settings... on the ribbon of the VSTO add-ins, in the task pane of the web add-in, and in the sidebar of the Google add-on. It is off by default, and does not change Chem Name.
 
 D and L of stereochemistry always become the Unicode small capitals ᴅ and ʟ, as in ʟ-Ala. Subscripts and superscripts are normally made with formatting. A setting changes them to Unicode characters, as in CH₃OH and SO₄²⁻. Turn it on in Settings... on the ribbon of the VSTO add-ins, in the task pane of the web add-in, or in the sidebar in Google Docs and Google Slides. Characters that do not exist in Unicode, such as the subscript D of [α]D, are still formatted. Cells in the web add-in for Excel and in Google Sheets always use Unicode characters, because a part of a cell cannot be made subscript there.
+
+In the Google add-on, another setting in the sidebar does the same for italic and bold, as in 𝑡-BuOH. What has no such character, such as italic digits and periods, is still formatted. The NMR commands do not use it. In the other versions, and for text that is already formatted, use "Style as char".
 
 Unicode characters, from this setting or from "Style as char", can look different from the text around them. If the current font does not have a character, the application shows it in another font, so its shape, size, or line height can differ.
 
@@ -221,6 +225,6 @@ Many styles of running text in articles can be converted. See the [examples](doc
 
 ## License
 
-Copyright © 2004-2026 Kazuya Ujihara
+Copyright © 2004-2027 Kazuya Ujihara
 
 Released under the [MIT License](LICENSE).

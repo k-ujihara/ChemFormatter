@@ -101,7 +101,12 @@ function apply({ range, start: offset, content }: Part, command: Command): void 
       text.setText(command.text);
       break;
     case "character":
-      setScript(text, "normal");
+      if (!command.math)
+        setScript(text, "normal");
+      if (command.math?.bold)
+        text.getTextStyle().setBold(false);
+      if (command.math?.italic)
+        text.getTextStyle().setItalic(false);
       text.setText(command.text);
       break;
     case "styleByChar": {

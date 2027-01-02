@@ -2,7 +2,7 @@ import type { Analyzer, Command, Script } from "./commands.ts";
 import { nextScript } from "./commands.ts";
 import type { FEATURES } from "./features.ts";
 import { normalize, toHyphenMinus } from "./normalize.ts";
-import { style, toSmallCapitals, unstyle } from "./scripts.ts";
+import { style, toMathCharacter, toSmallCapitals, unstyle } from "./scripts.ts";
 
 /**
  * Uses Unicode characters such as ₃ instead of formatting as subscript, superscript, or small capitals.
@@ -58,6 +58,76 @@ function toPlain(text: string, withSurrogatePairs: boolean): { char: string; scr
       return { char: c, script, start: start - length, length };
     });
   });
+}
+
+/**
+ * Uses Unicode characters such as 𝑡 instead of bold and italic formatting. What has no such character, such as an italic digit or
+ * a period, is still formatted. This goes around withCharacters when both are used.
+ */
+export const withMathCharacters = (analyze: Analyzer, sansSerif = false): Analyzer => text => {
+  // Text that was formatted before is analyzed as if it were plain, so that it can be formatted again.
+  let end = 0;
+  const plain = [...text].flatMap(original => {
+    const { char, math } = unstyle(original);
+    return (math ? [char] : original.split("")).map(c => {
+      const length = math ? original.length : 1;
+      end += length;
+      return { char: c, math, start: end - length, length };
+    });
+  });
+  const startOf = (index: number) => plain[index]?.start ?? text.length;
+  const commands: Command[] = [];
+  const characters: (Command & { kind: "character" })[] = [];
+  const styles = plain.map(() => ({ bold: false, italic: false }));
+  // Characters that are replaced in another way, such as with ₙ.
+  const replaced = new Set<number>();
+
+  for (const found of analyze(plain.map(c => c.char).join(""))) {
+    const { kind, start, length } = found;
+    const command = { ...found, start: startOf(start), length: startOf(start + length) - startOf(start) };
+    if (kind === "bold" || kind === "italic") {
+      styles.slice(start, start + length).forEach(s => { s[kind] = true; });
+    } else if (command.kind === "character" || (command.kind === "replace" && command.length !== length)) {
+      // The number of code units can change, so it has to be done from the end.
+      characters.push({ kind: "character", start: command.start, length: command.length, text: command.text });
+      for (let i = start; i < start + length; i++)
+        replaced.add(i);
+    } else {
+      commands.push(command);
+      if (found.kind === "replace")
+        found.text.split("").forEach((char, i) => { plain[start + i]!.char = char; });
+    }
+  }
+
+  plain.forEach(({ char, math: before, start, length }, i) => {
+    const wanted = styles[i]!;
+    if (replaced.has(i) || !(wanted.bold || wanted.italic))
+      return;
+    const math = toMathCharacter(char, wanted.bold || Boolean(before?.bold), wanted.italic || Boolean(before?.italic), sansSerif);
+    if (!math)
+      return;
+    const { bold, italic } = math;
+    if (math.text !== text.slice(start, start + length))
+      characters.push({ kind: "character", start, length, text: math.text, math: { bold, italic } });
+    wanted.bold &&= !bold;
+    wanted.italic &&= !italic;
+  });
+  for (const kind of ["bold", "italic"] as const) {
+    for (let i = 0; i < plain.length; i++) {
+      const first = i;
+      while (i < plain.length && styles[i]![kind])
+        i++;
+      if (i > first)
+        commands.push({ kind, start: startOf(first), length: startOf(i) - startOf(first) });
+    }
+  }
+  return [...commands, ...characters.sort((a, b) => b.start - a.start)];
+};
+
+/** All features with bold and italic characters, except the one that converts between characters and formatting. */
+export function featuresWithMathCharacters(features: typeof FEATURES, sansSerif = false): typeof FEATURES {
+  const entries = Object.entries(features).map(([name, analyze]) => [name, name === "styleAsChar" ? analyze : withMathCharacters(analyze, sansSerif)]);
+  return Object.fromEntries(entries) as typeof FEATURES;
 }
 
 /** All features with characters, except the one that converts between characters and formatting. */

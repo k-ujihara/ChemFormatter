@@ -12,7 +12,7 @@ ChemFormatter は、化学式や化合物名などの書式を整える、Micros
 | セルの斜体・太字 | 対応 | 非対応 | 対応 |
 | 文字でスタイル | Word、Excel、PowerPoint | Word、PowerPoint | Google ドキュメント、スライド |
 | NMR のコマンド | Word | Word | Google ドキュメント |
-| インストール | [インストーラー](#vsto-アドイン) | [Web ページ](https://k-ujihara.github.io/ChemFormatter/) | [Apps Script](#google-アドオン) |
+| インストール | [インストーラー](#vsto-アドイン) | [Web ページ](https://k-ujihara.github.io/ChemFormatter/) | [Web ページ](https://k-ujihara.github.io/ChemFormatter/google.html) |
 
 Windows の Microsoft Office では、VSTO アドインをお勧めします。
 
@@ -39,27 +39,29 @@ https://k-ujihara.github.io/ChemFormatter/ を開き、お使いの環境の手�
 
 ### Google アドオン
 
-Google Workspace Marketplace ではまだ公開しておらず、リリースにも含まれていません。現在は、Node.js でビルドし、Apps Script としてドキュメント、スプレッドシート、プレゼンテーションに追加します。手順、3 つのアプリケーションでの違い、開発方法は、[ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
+Google Workspace Marketplace ではまだ公開していません。現在は、[Releases](https://github.com/k-ujihara/ChemFormatter/releases) から `ChemFormatter-GoogleAddOn-<version>.zip` をダウンロードし、中のコードを、ドキュメント、スプレッドシート、プレゼンテーションの Apps Script に貼り付けて追加します。このファイルがあるのは 4.1.0 からです。手順と 3 つのアプリケーションでの違いは、https://k-ujihara.github.io/ChemFormatter/google.html (英語) を参照してください。日本語の手順と開発方法は、[ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
 
 ### 古いバージョン
 
 - VSTO アドイン: Windows の「設定」でインストール済みのバージョンをアンインストールしてから、[Releases](https://github.com/k-ujihara/ChemFormatter/releases) で古いバージョンのインストーラーをダウンロードします。
 - Web アドイン: Web ページの [Versions](https://k-ujihara.github.io/ChemFormatter/#versions) でバージョンを選びます。インストール済みのバージョンを先に外す必要はありません。
-- Google アドオン: [Releases](https://github.com/k-ujihara/ChemFormatter/releases) にある古いバージョンのソースコードをビルドし、Apps Script のファイルを置き換えます。アドオンが含まれるのは 4.1.0 からです。
+- Google アドオン: [Releases](https://github.com/k-ujihara/ChemFormatter/releases) で古いバージョンの `ChemFormatter-GoogleAddOn-<version>.zip` をダウンロードし、Apps Script のファイルの内容を置き換えます。
 
 ## ビルド
 
-Visual Studio 2022 以降 (「Office/SharePoint 開発」ワークロードを含む) と .NET SDK が必要です。
+Visual Studio 2022 以降 (「Office/SharePoint 開発」ワークロードを含む)、.NET SDK、Node.js 22.18 以降が必要です。
 
 ```
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-テストを実行し、`artifacts` にインストーラーを作成します。バージョンは `Version.cs` で定義しています。VSTO マニフェストには、最初のビルドで作成する自己署名証明書で署名します。自分の証明書を使うには `-CertificateThumbprint` を指定します。インストーラー自体には署名しません。
+テストを実行し、`artifacts` にインストーラーと Google アドオンのアーカイブを作成します。バージョンは `Version.cs` で定義しています。VSTO マニフェストには、最初のビルドで作成する自己署名証明書で署名します。自分の証明書を使うには `-CertificateThumbprint` を指定します。インストーラー自体には署名しません。
+
+新しいバージョンをリリースするには、`Version.cs` のバージョンを上げて `master` にマージします。`master` へのプルリクエストでは、GitHub 上で `build.ps1` だけを実行し、公開はしません。成功したことを確認してからマージしてください。マージすると、`.github/workflows/release.yml` がもう一度実行し、できたファイルと変更の一覧を GitHub のリリースとして公開します。説明文は、公開した後でも編集できます。同時に、Web アドインも[公開](ChemFormatter.WebAddIn/README.ja.md#配布)します。
 
 コードの構造は[アーキテクチャーの説明](docs/ARCHITECTURE.ja.md)を、どの部分にどの書式を付けるかを決めるアルゴリズムは[書式の規則](docs/FORMATTING_RULES.ja.md)を参照してください。
 
-Web アドインと Google アドオンは、それぞれ別にビルドします。[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) と [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
+Web アドインは別にビルドします。Google アドオンだけをビルドすることもできます。[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) と [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
 
 ## 使い方
 
@@ -100,6 +102,8 @@ VSTO アドインでは、リボンの「設定...」で、N3- のように別�
 13CO2 の 13 のような数字は質量数と解釈し、<sup>13</sup>CO<sub>2</sub> とします。13CO2 を 13 個の CO<sub>2</sub> の意味で書く場合は、同位体を認識しない設定をオンにします。「化学式」と「イオン式」が 13 をそのまま残し、13CO<sub>2</sub> とします。設定は、VSTO アドインではリボンの「設定...」、Web アドインでは作業ウィンドウ、Google アドオンではサイドバーにあります。既定はオフで、「化合物名」の動作は変わりません。
 
 立体化学の D と L は、ʟ-Ala のように、いつも Unicode の小型大文字 ᴅ と ʟ に置き換えます。下付きと上付きは、通常は書式で表します。設定を変えると、CH₃OH、SO₄²⁻ のように Unicode の文字を使います。VSTO アドインではリボンの「設定...」、Web アドインでは作業ウィンドウ、Google ドキュメントと Google スライドではサイドバーで切り替えます。[α]D の下付きの D のように Unicode にない文字は、この設定でも書式で表します。Web アドインの Excel のセルと Google スプレッドシートでは、セル内の一部を下付きにできないので、いつも Unicode の文字を使います。
+
+Google アドオンでは、サイドバーの別の設定で、斜体と太字も 𝑡-BuOH のように Unicode の文字にできます。斜体の数字やピリオドのように Unicode にない文字は、この設定でも書式で表します。NMR のコマンドには使いません。ほかの版や、すでに書式が付いている文字列では、「文字でスタイル」を使ってください。
 
 この設定や「文字でスタイル」で使う Unicode の文字は、周りの文字と書式が異なるように見えることがあります。使用中のフォントにその文字がないと、アプリがほかのフォントで表示するため、字形、大きさ、行の高さなどが変わるからです。
 
@@ -221,6 +225,6 @@ Microsoft Word と Google ドキュメントでのみ使えます。
 
 ## ライセンス
 
-Copyright © 2004-2026 Kazuya Ujihara
+Copyright © 2004-2027 Kazuya Ujihara
 
 [MIT License](LICENSE) で公開しています。

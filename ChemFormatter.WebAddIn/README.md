@@ -80,7 +80,9 @@ To remove the add-in, run `npx office-addin-debugging stop dist/manifest.xml`. F
 
 ## Deployment
 
-To publish a new version, raise the version in `Version.cs` and merge it into `master`. `.github/workflows/web-addin.yml` then adds it to GitHub Pages as `https://k-ujihara.github.io/ChemFormatter/<version>/`. Merging does not change versions that are already published. The download page lists all versions. If the version is not raised, only the download page is updated, and the run shows a warning when the add-in has unpublished changes.
+To publish a new version, raise the version in `Version.cs` and merge it into `master`. `.github/workflows/web-addin.yml` then adds it to GitHub Pages as `https://k-ujihara.github.io/ChemFormatter/<version>/`. Merging does not change versions that are already published. The download page lists all versions. If the version is not raised, only the pages and the Google add-on are updated, and the run shows a warning when the add-in has unpublished changes.
+
+The same workflow publishes the built files of the [Google add-on](../ChemFormatter.GoogleAddOn/README.md) in `google/`. They are replaced at every merge that changes either add-in, also when the version is not raised.
 
 To publish changes with the same version number:
 
@@ -108,7 +110,7 @@ In PowerShell, run `$env:ADDIN_URL = 'https://example.com/chemformatter'` first.
 | `src/hosts` | Applies the results in each application |
 | `src/commands.ts`, `src/taskpane.ts`, `src/message.ts` | Ribbon buttons, task pane, and message dialog |
 | `src/settings.ts` | Settings of the user |
-| `site` | Download page |
+| `site` | Download page, and the page about the Google add-on |
 | `scripts` | Build, publishing, development server, manifest, and icons |
 
 The version comes from `Version.cs`, and the button labels from `ChemFormatter.Lib/Properties/Resources*.resx`. The rules are not shared with the C# code, so change both `ChemFormatter.Lib` and `src/core`.

@@ -176,6 +176,8 @@ NMR 以外のコマンドは、通常は文字列の長さを変えません。�
 
 Unicode の文字を使う設定がオンのときは、解析と適用の間で `CharacterFormatting` (TypeScript では `src/core/unicode.ts`) がコマンドを変換します。下付き、上付き、小型大文字のコマンドを `CharacterCommand` に置き換えます。このコマンドは、₃ のような文字を入れて、下付きや上付きの書式を外します。下付きの D のように Unicode にない文字では、元のコマンドを残します。解析の規則は、この設定を知りません。「文字でスタイル」と NMR には使いません。
 
+Google アドオンには、太字と斜体にも同じような設定があります。`src/core/unicode.ts` の `withMathCharacters` が、上の変換の外側で、英字などを 𝑡 のような文字に置き換えます。もう一度書式設定できるように、このような文字は普通の文字として読みます。
+
 小型大文字は、この設定によりません。どのアプリでも、ʟ のような文字に置き換えます。もう一度書式設定できるように、`Utility.Normalize` が ᴅ と ʟ を D と L として読みます。
 
 既定は書式です。設定の保存先は、`UserSettings` がレジストリ、Web アドインが `localStorage`、Google アドオンがスクリプトのユーザー プロパティです。Web アドインの Excel のセルと Google スプレッドシートでは、いつも文字を使います。VSTO アドインの Excel では、設定がオンのとき、数式と数値のセルを飛ばします。文字列の一部を置き換えられないためです。
@@ -232,7 +234,7 @@ flowchart LR
 
 ## ビルドとインストーラー
 
-`build.ps1` が、ビルドからインストーラーの作成までを行います。
+`build.ps1` が、ビルドから、インストーラーと Google アドオンのアーカイブの作成までを行います。
 
 ```mermaid
 flowchart TD
@@ -243,11 +245,14 @@ flowchart TD
     M --> S["ChemFormatter.Setup<br/>ChemFormatterSetup-バージョン.exe"]
     M --> A["artifacts"]
     S --> A
+    V --> Z
+    Z["npm test、export.mjs<br/>ChemFormatter-GoogleAddOn-バージョン.zip"] --> A
     H["SHA256SUMS.txt"] --> A
 ```
 
 - アドインのビルドには、Visual Studio の MSBuild が必要です。VSTO のビルドタスクは .NET SDK に含まれていません。
 - VSTO マニフェストには署名が必要です。証明書を指定しなければ、`Directory.Build.targets` が最初のビルドで自己署名の鍵を作ります。鍵はリポジトリーに含めません。
+- `.github/workflows/release.yml` は、`Version.cs` の新しいバージョンが `master` にマージされると `build.ps1` を実行し、できたファイルをリリースとして公開します。自己署名の鍵はリリースのたびに新しくなります。Program Files にあるアドインは Office が信頼するので、利用者には影響しません。
 - 通常の VSTO のビルドは、アドインを現在のユーザーに登録します。`build.ps1` は `RegisterAddIn=false` を渡して、これを止めます。
 
 セットアップは、次の順に導入します。ランタイムは、ない場合にだけ Microsoft からダウンロードします。
@@ -317,7 +322,7 @@ flowchart LR
     M["master へのマージ"] --> A["GitHub Actions<br/>型チェック、テスト"]
     A --> Q{"Version.cs の<br/>バージョンは新しいか"}
     Q -->|"はい"| N["ビルドして、バージョンの<br/>フォルダーを追加"]
-    Q -->|"いいえ"| L["ダウンロードの<br/>ページだけを更新"]
+    Q -->|"いいえ"| L["ページと Google アドオン<br/>だけを更新"]
     N --> B["gh-pages ブランチ<br/>全バージョン"]
     L --> B
     B --> G["GitHub Pages"]
@@ -333,7 +338,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    M["「拡張機能」メニュー"] --> E["main.ts, main-sheets.ts,<br/>main-slides.ts"]
+    M["「拡張機能」メニュー"] --> E["main-docs.ts, main-sheets.ts,<br/>main-slides.ts"]
     B["サイドバー"] --> E
     E --> A["addon.ts<br/>メニュー、サイドバー、設定"]
     A --> K["Web アドインの src/core<br/>解析"]
@@ -341,12 +346,12 @@ flowchart LR
     H -->|"Apps Script"| O["文書"]
 ```
 
-Apps Script はモジュールを読み込めないので、`scripts/build.mjs` が、アプリケーションごとに 1 つの `Code.js` にまとめます。Google ドキュメント用は `dist`、ほかは `dist-sheets` と `dist-slides` に作ります。Apps Script が見つけられるのは最上位の関数だけなので、コマンドと設定ごとの関数も加えます。各スクリプトがアクセスを求めるのは、対象の種類のファイルだけです。
+Apps Script はモジュールを読み込めないので、`scripts/build.mjs` が、アプリケーションごとに 1 つの `Code.js` にまとめます。出力先は `dist-docs`、`dist-sheets`、`dist-slides` です。Apps Script が見つけられるのは最上位の関数だけなので、コマンドと設定ごとの関数も加えます。各スクリプトがアクセスを求めるのは、対象の種類のファイルだけです。
 
 | | Google ドキュメント | Google スプレッドシート | Google スライド |
 |---|---|---|---|
 | 下付き・上付き | 書式 | Unicode の文字 | 書式 |
-| 斜体・太字 | 書式 | 書式 | 書式 |
+| 斜体・太字 | 書式。設定で Unicode の文字 | 書式。設定で Unicode の文字 | 書式。設定で Unicode の文字 |
 | 小型大文字 | Unicode の文字 | Unicode の文字 | Unicode の文字 |
 | 文字でスタイル | 対応 | 非対応 | 対応 |
 | NMR | 対応 | 非対応 | 非対応 |
@@ -354,7 +359,7 @@ Apps Script はモジュールを読み込めないので、`scripts/build.mjs` 
 - **Google スプレッドシート**: スクリプトは、セル内の一部を斜体や太字にできますが、下付きや上付きにはできません。Web アドインの Excel のセルと同じように、`src/core/unicode.ts` が文字に置き換えます。
 - **メッセージ**: サイドバーは、各コマンドの結果とイオンの警告を表示します。メニューのコマンドは、書式を設定できなかったものがあるときだけ、メッセージを表示します。
 
-Google Workspace Marketplace では、まだ公開していません。インストールと開発の方法は [ChemFormatter.GoogleAddOn](../ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
+Google Workspace Marketplace では、まだ公開していません。利用者は、ビルド済みのファイルを Apps Script に貼り付けます。ファイルは、`build.ps1` が作る各リリースのアーカイブにあります。Web アドインのワークフローも、`master` のものを [Web ページ](https://k-ujihara.github.io/ChemFormatter/google.html)に公開します。インストールと開発の方法は [ChemFormatter.GoogleAddOn](../ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
 
 ## 機能を追加するとき
 
@@ -365,6 +370,6 @@ Google Workspace Marketplace では、まだ公開していません。インス
 5. `Ribbon.ttinclude` と各 `Ribbon.tt` にボタンを追加し、`Ribbon.cs` を再生成します。
 6. 各 `ThisAddIn.cs` にクリック時の処理を追加し、`Fire` に解析関数を渡します。
 7. Web アドインでは、解析を `src/core/analyzers.ts` に移植して `src/core/features.ts` に登録し、`scripts/manifest.mjs` と `static/taskpane.html` にボタンを追加します。アイコンは `scripts/New-Icons.ps1` に追加して実行します。利用者が新しい機能を使えるのは、`Version.cs` のバージョンを上げて公開し、利用者がアドインを入れ直した後です。
-8. Google アドオンでは、`main.ts`、`main-sheets.ts`、`main-slides.ts` のうち、対応するアプリケーションのものに機能の名前と関数を追加し、関数の名前を `scripts/build.mjs` にも加えます。メニューとサイドバーの表示名は `src/strings.ts` にあります。
+8. Google アドオンでは、`main-docs.ts`、`main-sheets.ts`、`main-slides.ts` のうち、対応するアプリケーションのものに機能の名前と関数を追加し、関数の名前を `scripts/build.mjs` にも加えます。メニューとサイドバーの表示名は `src/strings.ts` にあります。
 
 VSTO アドインの適用クラスとリボンには自動テストがなく、Web アドインと Google アドオンのテストは模擬オブジェクトを使っています。実際の Office と Google のアプリケーションで動作を確認してください。

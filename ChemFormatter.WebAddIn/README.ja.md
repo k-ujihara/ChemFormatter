@@ -80,7 +80,9 @@ npx office-addin-debugging start dist/manifest.xml desktop --app word --no-debug
 
 ## 配布
 
-新しいバージョンを公開するには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/web-addin.yml` が、`https://k-ujihara.github.io/ChemFormatter/<version>/` として GitHub Pages に追加します。マージしても、公開済みのバージョンは変わりません。ダウンロードのページには、すべてのバージョンの一覧が載ります。バージョンを上げなかった場合は、ダウンロードのページだけを更新し、アドインに公開していない変更があれば実行結果に警告を表示します。
+新しいバージョンを公開するには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/web-addin.yml` が、`https://k-ujihara.github.io/ChemFormatter/<version>/` として GitHub Pages に追加します。マージしても、公開済みのバージョンは変わりません。ダウンロードのページには、すべてのバージョンの一覧が載ります。バージョンを上げなかった場合は、ページと Google アドオンだけを更新し、アドインに公開していない変更があれば実行結果に警告を表示します。
+
+同じワークフローが、[Google アドオン](../ChemFormatter.GoogleAddOn/README.ja.md)のビルド済みのファイルを `google/` に公開します。こちらは、どちらかのアドインの変更をマージするたびに、バージョンを上げなくても置き換わります。
 
 同じバージョン番号で変更を公開する手順は、次のとおりです。
 
@@ -108,7 +110,7 @@ PowerShell では、先に `$env:ADDIN_URL = 'https://example.com/chemformatter'
 | `src/hosts` | 各アプリケーションへの適用 |
 | `src/commands.ts`、`src/taskpane.ts`、`src/message.ts` | リボンのボタン、作業ウィンドウ、メッセージのダイアログ |
 | `src/settings.ts` | 利用者の設定 |
-| `site` | ダウンロードのページ |
+| `site` | ダウンロードのページと、Google アドオンのページ |
 | `scripts` | ビルド、公開、開発用サーバー、マニフェスト、アイコン |
 
 バージョンは `Version.cs` から、ボタンの表示名は `ChemFormatter.Lib/Properties/Resources*.resx` から取得します。解析の規則は C# のコードと共有していないので、変更するときは `ChemFormatter.Lib` と `src/core` の両方を直してください。

@@ -176,6 +176,8 @@ Commands other than those for NMR normally keep the length of the text. The exce
 
 If the user turned on the setting for Unicode characters, `CharacterFormatting` (`src/core/unicode.ts` in TypeScript) changes the commands between analysis and application. It replaces the commands for subscripts, superscripts, and small capitals with `CharacterCommand`, which puts in a character such as ₃ and removes the subscript or superscript formatting. When a character does not exist in Unicode, such as the subscript D, the original command stays. The analysis rules do not know about the setting. Style as characters and NMR do not use it.
 
+The Google add-on has the same kind of setting for bold and italic. `withMathCharacters` in `src/core/unicode.ts` goes around the other conversion and replaces letters with characters such as 𝑡. It reads such characters as plain letters, so that the text can be formatted again.
+
 Small capitals do not depend on the setting. Every application replaces the letter with a character such as ʟ. `Utility.Normalize` reads ᴅ and ʟ as D and L, so that the text can be formatted again.
 
 The default is formatting. `UserSettings` keeps the setting in the registry, the web add-in in `localStorage`, and the Google add-on in the user properties of the script. Cells in the web add-in for Excel and in Google Sheets always use characters. In the Excel VSTO add-in, formulas and numbers are skipped when the setting is on, because a part of their text cannot be replaced.
@@ -232,7 +234,7 @@ The displayed texts are in `ChemFormatter.Lib/Properties/Resources*.resx`. Engli
 
 ## Build and installers
 
-`build.ps1` does everything from building to creating the installers.
+`build.ps1` does everything from building to creating the installers and the archive of the Google add-on.
 
 ```mermaid
 flowchart TD
@@ -243,11 +245,14 @@ flowchart TD
     M --> S["ChemFormatter.Setup<br/>ChemFormatterSetup-version.exe"]
     M --> A["artifacts"]
     S --> A
+    V --> Z
+    Z["npm test, export.mjs<br/>ChemFormatter-GoogleAddOn-version.zip"] --> A
     H["SHA256SUMS.txt"] --> A
 ```
 
 - Building the add-ins requires MSBuild from Visual Studio. The .NET SDK does not include the VSTO build tasks.
 - VSTO manifests must be signed. Unless a certificate is specified, `Directory.Build.targets` creates a self-signed key on the first build. The key is not in the repository.
+- `.github/workflows/release.yml` runs `build.ps1` when a new version in `Version.cs` is merged into `master`, and publishes the files as a release. The self-signed key is a new one for each release. This does not matter to users, because Office trusts add-ins in Program Files.
 - Building a VSTO project normally registers the add-in for the current user. `build.ps1` passes `RegisterAddIn=false` to prevent this.
 
 The setup program installs the following in order. It downloads the runtimes from Microsoft only when they are missing.
@@ -317,7 +322,7 @@ flowchart LR
     M["Merge into master"] --> A["GitHub Actions<br/>type check, tests"]
     A --> Q{"Is the version in<br/>Version.cs new?"}
     Q -->|"Yes"| N["Build and add<br/>the folder of the version"]
-    Q -->|"No"| L["Update only<br/>the download page"]
+    Q -->|"No"| L["Update only the pages<br/>and the Google add-on"]
     N --> B["gh-pages branch<br/>all versions"]
     L --> B
     B --> G["GitHub Pages"]
@@ -333,7 +338,7 @@ The `gh-pages` branch keeps the files of all versions. If it is deleted, add-ins
 
 ```mermaid
 flowchart LR
-    M["Extensions menu"] --> E["main.ts, main-sheets.ts,<br/>main-slides.ts"]
+    M["Extensions menu"] --> E["main-docs.ts, main-sheets.ts,<br/>main-slides.ts"]
     B["Sidebar"] --> E
     E --> A["addon.ts<br/>menu, sidebar, settings"]
     A --> K["src/core of the web add-in<br/>analysis"]
@@ -341,12 +346,12 @@ flowchart LR
     H -->|"Apps Script"| O["Document"]
 ```
 
-`scripts/build.mjs` bundles the code into one `Code.js` for each application, because Apps Script does not load modules: `dist` for Google Docs, `dist-sheets`, and `dist-slides`. Apps Script finds only functions at the top level, so the script also adds one for each command and setting. Each script asks only for access to its own kind of file.
+`scripts/build.mjs` bundles the code into one `Code.js` for each application, because Apps Script does not load modules: `dist-docs`, `dist-sheets`, and `dist-slides`. Apps Script finds only functions at the top level, so the script also adds one for each command and setting. Each script asks only for access to its own kind of file.
 
 | | Google Docs | Google Sheets | Google Slides |
 |---|---|---|---|
 | Subscripts and superscripts | Formatting | Unicode characters | Formatting |
-| Italic and bold | Formatting | Formatting | Formatting |
+| Italic and bold | Formatting, or Unicode characters with a setting | Formatting, or Unicode characters with a setting | Formatting, or Unicode characters with a setting |
 | Small capitals | Unicode character | Unicode character | Unicode character |
 | Style as characters | Supported | Not supported | Supported |
 | NMR | Supported | Not supported | Not supported |
@@ -354,7 +359,7 @@ flowchart LR
 - **Google Sheets**: a script can make a part of a cell italic or bold, but not subscript or superscript. `src/core/unicode.ts` replaces those with characters, as in Excel cells in the web add-in.
 - **Messages**: the sidebar shows the result of each command and the warnings about ions. Commands in the menu show a message only when something could not be formatted.
 
-It is not yet on the Google Workspace Marketplace. For installation and development, see [ChemFormatter.GoogleAddOn](../ChemFormatter.GoogleAddOn/README.md).
+It is not yet on the Google Workspace Marketplace. Users paste the built files into Apps Script. They are in the archive of each release, which `build.ps1` creates. The workflow of the web add-in also publishes those of `master` on the [web page](https://k-ujihara.github.io/ChemFormatter/google.html). For installation and development, see [ChemFormatter.GoogleAddOn](../ChemFormatter.GoogleAddOn/README.md).
 
 ## Adding a feature
 
@@ -365,6 +370,6 @@ It is not yet on the Google Workspace Marketplace. For installation and developm
 5. Add the button to `Ribbon.ttinclude` and each `Ribbon.tt`, and regenerate `Ribbon.cs`.
 6. Add a click handler to each `ThisAddIn.cs` that passes the analysis function to `Fire`.
 7. For the web add-in, port the analysis to `src/core/analyzers.ts`, add it to `src/core/features.ts`, and add a button to `scripts/manifest.mjs` and `static/taskpane.html`. Add the icon to `scripts/New-Icons.ps1` and run it. The feature reaches users only after the version in `Version.cs` is raised and they install the add-in again.
-8. For the Google add-on, add the name of the feature and a function to `main.ts`, `main-sheets.ts`, and `main-slides.ts`, whichever should have it, and the name of the function to `scripts/build.mjs`. The labels in the menu and the sidebar are in `src/strings.ts`.
+8. For the Google add-on, add the name of the feature and a function to `main-docs.ts`, `main-sheets.ts`, and `main-slides.ts`, whichever should have it, and the name of the function to `scripts/build.mjs`. The labels in the menu and the sidebar are in `src/strings.ts`.
 
 The applying classes and the ribbon of the VSTO add-ins have no automated tests, and the web add-in and the Google add-on are tested with simulated objects, so check them in the actual Office and Google applications.

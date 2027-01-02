@@ -29,8 +29,8 @@ function load(dir: string): Record<string, (arg?: string | boolean) => unknown> 
 
 // Runs the built file as Apps Script does: as a plain script whose functions are global.
 test("the built script for Google Docs works", () => {
-  assert.deepEqual(scopes("dist"), ["documents.currentonly", "script.container.ui"]);
-  runInThisContext(readFileSync(path("dist/Code.js"), "utf8"));
+  assert.deepEqual(scopes("dist-docs"), ["documents.currentonly", "script.container.ui"]);
+  runInThisContext(readFileSync(path("dist-docs/Code.js"), "utf8"));
   const script = globalThis as unknown as Record<string, (arg?: string | boolean) => unknown>;
 
   script.checkRuntime!();
@@ -60,6 +60,12 @@ test("the built script for Google Docs works", () => {
   assert.equal(script.runFromSidebar!("styleAsChar"), "Done.");
   assert.equal(String(formula), "CH<sub>3</sub>");
   script.setUseCharacters!(false);
+  script.setUseMathCharacters!(true);
+  const alcohol = new FakeText("t-BuOH");
+  install([whole(alcohol)]);
+  script.chemFormula!();
+  assert.equal(String(alcohol), "𝑡-BuOH");
+  script.setUseMathCharacters!(false);
   const italic = new FakeText("t-Bu");
   italic.chars[0]!.italic = true;
   install([whole(italic)]);
@@ -141,8 +147,14 @@ test("the built script for Google Sheets works", () => {
   script.showSidebar!();
   assert.deepEqual(shown, ["page"]);
   assert.deepEqual(template.nmrFormats, []);
-  // Cells always use characters, so the only setting is the one for isotopes.
-  assert.deepEqual((template.settings as unknown[][]).map(([setter, , isOn]) => [setter, isOn]), [["setIgnoreIsotopes", false]]);
+  // Cells always use characters for subscripts and superscripts, so there is no setting for them.
+  assert.deepEqual((template.settings as unknown[][]).map(([setter, , isOn]) => [setter, isOn]), [["setUseMathCharacters", false], ["setUseSansSerif", false], ["setIgnoreIsotopes", false]]);
+  script.setUseMathCharacters!(true);
+  const italic = [[rich("t-BuOH + CH3OH")]];
+  installSheets(italic, [[1, 1, 1, 1]]);
+  script.chemFormula!();
+  assert.equal(String(italic[0]![0]), "𝑡-BuOH + CH₃OH");
+  script.setUseMathCharacters!(false);
   script.setIgnoreIsotopes!(true);
   const molecules = [[rich("13CO2"), rich("23Na+")]];
   installSheets(molecules, [[1, 1, 1, 2]]);
