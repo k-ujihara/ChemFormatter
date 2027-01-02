@@ -8,7 +8,8 @@
 </head>
 <body>
   <h1>ChemFormatter Office Web Add-in</h1>
-  <p>Latest version: 4.0.0. The add-in is not updated automatically. To update it, install it again. To install an older version, see <a href="#versions">Versions</a>.</p>
+  <p>Latest version: 4.1.0. The add-in is not updated automatically. To update it, install it again. To install an older version, see <a href="#versions">Versions</a>.</p>
+  <p>For Google Docs, Google Sheets, and Google Slides, see the <a href="google.html">Google add-on</a>.</p>
   <h2>Windows</h2>
   <p>Download <a href="install.cmd" download>install.cmd</a> and double-click it. If Windows shows a warning, choose "More info" and then "Run anyway". To remove the add-in, use <a href="uninstall.cmd" download>uninstall.cmd</a>.</p>
   <h2>Mac</h2>
@@ -27,7 +28,17 @@ done</pre>
   <p>To install a specific version, use its install.cmd on Windows, or its command on a Mac. It replaces the installed version. Then quit Word, Excel, and PowerPoint, and open them again.</p>
   <ul>
     <li>
-      4.0.0 (latest): <a href="4.0.0/install.cmd" download="install-4.0.0.cmd">install.cmd</a>, <a href="4.0.0/manifest.xml" download="manifest-4.0.0.xml">manifest.xml</a>
+      4.1.0 (latest): <a href="4.1.0/install.cmd" download="install-4.1.0.cmd">install.cmd</a>, <a href="4.1.0/manifest.xml" download="manifest-4.1.0.xml">manifest.xml</a>
+      <details>
+        <summary>Mac command</summary>
+        <pre>for app in Word Excel Powerpoint; do
+  dir="$HOME/Library/Containers/com.microsoft.$app/Data/Documents/wef"
+  mkdir -p "$dir" &amp;&amp; curl -fsSL -o "$dir/chemformatter.xml" https://k-ujihara.github.io/ChemFormatter/4.1.0/manifest.xml
+done</pre>
+      </details>
+    </li>
+    <li>
+      4.0.0: <a href="4.0.0/install.cmd" download="install-4.0.0.cmd">install.cmd</a>, <a href="4.0.0/manifest.xml" download="manifest-4.0.0.xml">manifest.xml</a>
       <details>
         <summary>Mac command</summary>
         <pre>for app in Word Excel Powerpoint; do

@@ -2,15 +2,15 @@
 <!-- Created by scripts/manifest.mjs. -->
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
   <Id>8f0a3c52-6d1e-4b7a-9c35-2e7f41b8d960</Id>
-  <Version>4.0.0.0</Version>
+  <Version>4.1.0.0</Version>
   <ProviderName>Ujihara</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ChemFormatter"/>
   <Description DefaultValue="Formats chemical formulas, compound names, journal references, and NMR data.">
     <Override Locale="ja-JP" Value="化学式、化合物名、文献、NMR データの書式を整えます。"/>
   </Description>
-  <IconUrl DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormatter-32.png"/>
-  <HighResolutionIconUrl DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormatter-64.png"/>
+  <IconUrl DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/ChemFormatter-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/ChemFormatter-64.png"/>
   <SupportUrl DefaultValue="https://github.com/k-ujihara/ChemFormatter/issues"/>
   <Hosts>
     <Host Name="Document"/>
@@ -18,7 +18,7 @@
     <Host Name="Presentation"/>
   </Hosts>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/taskpane.html"/>
+    <SourceLocation DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/taskpane.html"/>
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -239,37 +239,37 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="ChemFormatter.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormatter-16.png"/>
-        <bt:Image id="ChemFormatter.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormatter-32.png"/>
-        <bt:Image id="ChemFormatter.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormatter-80.png"/>
-        <bt:Image id="RDigitChanger.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/RDigitChanger-16.png"/>
-        <bt:Image id="RDigitChanger.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/RDigitChanger-32.png"/>
-        <bt:Image id="RDigitChanger.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/RDigitChanger-80.png"/>
-        <bt:Image id="ChemFormula.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormula-16.png"/>
-        <bt:Image id="ChemFormula.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormula-32.png"/>
-        <bt:Image id="ChemFormula.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemFormula-80.png"/>
-        <bt:Image id="IonFormula.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/IonFormula-16.png"/>
-        <bt:Image id="IonFormula.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/IonFormula-32.png"/>
-        <bt:Image id="IonFormula.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/IonFormula-80.png"/>
-        <bt:Image id="ChemName.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemName-16.png"/>
-        <bt:Image id="ChemName.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemName-32.png"/>
-        <bt:Image id="ChemName.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/ChemName-80.png"/>
-        <bt:Image id="Journal.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/Journal-16.png"/>
-        <bt:Image id="Journal.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/Journal-32.png"/>
-        <bt:Image id="Journal.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/Journal-80.png"/>
-        <bt:Image id="alphaD.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/alphaD-16.png"/>
-        <bt:Image id="alphaD.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/alphaD-32.png"/>
-        <bt:Image id="alphaD.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/alphaD-80.png"/>
-        <bt:Image id="StyleAsChar.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/StyleAsChar-16.png"/>
-        <bt:Image id="StyleAsChar.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/StyleAsChar-32.png"/>
-        <bt:Image id="StyleAsChar.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/StyleAsChar-80.png"/>
-        <bt:Image id="NMRSpectrum.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/NMRSpectrum-16.png"/>
-        <bt:Image id="NMRSpectrum.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/NMRSpectrum-32.png"/>
-        <bt:Image id="NMRSpectrum.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/icons/NMRSpectrum-80.png"/>
+        <bt:Image id="ChemFormatter.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/ChemFormatter-16.png"/>
+        <bt:Image id="ChemFormatter.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/ChemFormatter-32.png"/>
+        <bt:Image id="ChemFormatter.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/ChemFormatter-80.png"/>
+        <bt:Image id="RDigitChanger.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/RDigitChanger-16.png"/>
+        <bt:Image id="RDigitChanger.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/RDigitChanger-32.png"/>
+        <bt:Image id="RDigitChanger.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/RDigitChanger-80.png"/>
+        <bt:Image id="ChemFormula.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/ChemFormula-16.png"/>
+        <bt:Image id="ChemFormula.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/ChemFormula-32.png"/>
+        <bt:Image id="ChemFormula.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/ChemFormula-80.png"/>
+        <bt:Image id="IonFormula.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/IonFormula-16.png"/>
+        <bt:Image id="IonFormula.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/IonFormula-32.png"/>
+        <bt:Image id="IonFormula.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/IonFormula-80.png"/>
+        <bt:Image id="ChemName.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/ChemName-16.png"/>
+        <bt:Image id="ChemName.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/ChemName-32.png"/>
+        <bt:Image id="ChemName.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/ChemName-80.png"/>
+        <bt:Image id="Journal.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/Journal-16.png"/>
+        <bt:Image id="Journal.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/Journal-32.png"/>
+        <bt:Image id="Journal.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/Journal-80.png"/>
+        <bt:Image id="alphaD.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/alphaD-16.png"/>
+        <bt:Image id="alphaD.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/alphaD-32.png"/>
+        <bt:Image id="alphaD.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/alphaD-80.png"/>
+        <bt:Image id="StyleAsChar.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/StyleAsChar-16.png"/>
+        <bt:Image id="StyleAsChar.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/StyleAsChar-32.png"/>
+        <bt:Image id="StyleAsChar.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/StyleAsChar-80.png"/>
+        <bt:Image id="NMRSpectrum.16" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/NMRSpectrum-16.png"/>
+        <bt:Image id="NMRSpectrum.32" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/NMRSpectrum-32.png"/>
+        <bt:Image id="NMRSpectrum.80" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/icons/NMRSpectrum-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Commands.Url" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/commands.html"/>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.0.0/taskpane.html"/>
+        <bt:Url id="Commands.Url" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/commands.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://k-ujihara.github.io/ChemFormatter/4.1.0/taskpane.html"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="App.Name" DefaultValue="ChemFormatter"/>

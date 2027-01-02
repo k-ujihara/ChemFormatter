@@ -1,0 +1,1247 @@
+"use strict";
+var ChemFormatter = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/main-slides.ts
+  var main_slides_exports = {};
+  __export(main_slides_exports, {
+    checkRuntime: () => checkRuntime,
+    chemFormula: () => chemFormula,
+    chemName: () => chemName,
+    citation: () => citation,
+    ionFormula: () => ionFormula,
+    onInstall: () => onInstall,
+    onOpen: () => onOpen,
+    opticalRotation: () => opticalRotation,
+    runFromSidebar: () => runFromSidebar,
+    setIgnoreIsotopes: () => setIgnoreIsotopes,
+    setUseCharacters: () => setUseCharacters,
+    setUseMathCharacters: () => setUseMathCharacters,
+    setUseSansSerif: () => setUseSansSerif,
+    setUseSurrogatePairs: () => setUseSurrogatePairs,
+    showSidebar: () => showSidebar,
+    styleAsChar: () => styleAsChar,
+    subDigits: () => subDigits
+  });
+
+  // ../ChemFormatter.WebAddIn/src/core/ions.ts
+  var ANIONS = "N3 Br3 I3 I5 I7 Cl3 O3";
+  var CATIONS = "N2 H3 N5 O2 Cl2 Br2 I2 Cl3 Br3 I3";
+  var NONMETALS_AND_GROUPS = "H D B C N O F Si P S Cl Ge As Se Br Sb Te I At Xe Kr X R Me Et Pr Bu Ph Ar Cy Cp Bn Bz Ac Tf Ts Ms Tol Mes Boc Cbz Fmoc nBu iBu sBu tBu nPr iPr";
+  var METALS = "Li Be Na Mg Al K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Cs Ba La Ce Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Th Pa U Np Pu Am Cm Bk Cf Es Fr Ra Po";
+  var SIX_COORDINATE = "Ti V Cr Mn Fe Co Ni Mo Tc Ru Rh W Re Os Ir Pt";
+  var LIGANDS = "en py bpy phen acac";
+  var HIGHEST = "B3 Si4 Ge4 P5 As5 S6 Se6 Te6 Li1 Na1 K1 Rb1 Cs1 Fr1 Be2 Mg2 Ca2 Sr2 Ba2 Ra2 Al3 Ga3 In3 Tl3 Sn4 Pb4 Bi5 Po6 Sc3 Y3 La3 Ce4 Nd4 Pm3 Sm3 Eu3 Gd3 Tb4 Dy4 Ho3 Er3 Tm3 Yb3 Lu3 Ti4 Zr4 Hf4 V5 Nb5 Ta5 Cr6 Mo6 W6 Mn7 Tc7 Re7 Fe6 Ru8 Os8 Co4 Rh6 Ir9 Ni4 Pd4 Pt6 Cu3 Ag3 Au5 Zn2 Cd2 Hg2 Th4 Pa5 U6 Np7 Pu7 Am6 Cm4 Bk4 Cf4 Es3";
+  var OXO_DICATIONS = "VO2 FeO2 RuO2 OsO2";
+  var VALENCE_ELECTRONS = "Ti:4 V:5 Cr:6 Mn:7 Fe:8 Co:9 Ni:10 Cu:11 Zn:12 Zr:4 Nb:5 Mo:6 Tc:7 Ru:8 Rh:9 Pd:10 Ag:11 Cd:12 Hf:4 Ta:5 W:6 Re:7 Os:8 Ir:9 Pt:10 Au:11 Hg:12";
+  var SOFT_LIGANDS = "(CO):2 (CS):2 (PH3):2 (PF3):2 (PMe3):2 (PEt3):2 (PBu3):2 (PtBu3):2 (PiPr3):2 (PCy3):2 (PPh3):2 (PMe2Ph):2 (PMePh2):2 (P(OMe)3):2 (P(OEt)3):2 (P(OPh)3):2 (AsPh3):2 (C2H4):2 (CNMe):2 (MeNC):2 (CNtBu):2 (tBuNC):2 (CNPh):2 (IMes):2 (IPr):2 (dppm):4 (dppe):4 (dppp):4 (dppb):4 (dppf):4 (dmpe):4 (depe):4 (dcpe):4 (cod):4 (COD):4 (nbd):4 (C6H6):6 (C6Me6):6 (triphos):6 (CO2):2 (PR3):2 (PTol3):2 (C3H6):2 (C8H14):2 (coe):2 (C4H6):4 (C8H12):4 (dmpm):4 (C6H5Me):6 (C6H5CH3):6 (C6H3Me3):6 (C10H14):6 (cymene):6 (np3):8";
+  var HARD_LIGANDS = "(NH3):2 (H2O):2 (OH2):2 (py):2 (MeCN):2 (NCMe):2 (CH3CN):2 (NCCH3):2 (PhCN):2 (thf):2 (THF):2 (dmso):2 (DMSO):2 (dmf):2 (DMF):2 (Et2O):2 (MeOH):2 (NMe3):2 (NEt3):2 (en):4 (pn):4 (bpy):4 (bipy):4 (phen):4 (dmbpy):4 (tmeda):4 (TMEDA):4 (dme):4 (dien):6 (terpy):6 (tpy):6 (tacn):6 (trien):8 (tren):8 (cyclam):8 (cyclen):8 (pz):2 (pyz):2 (C5H5N):2 (NC5H5):2 (trpy):6 (TACN):6 (Me3tacn):6 (Me3TACN):6 (TMC):8 (tepa):10 (tetren):10 (Me7-tetren):10 (TPMA):8 (tpma):8 (TPA):8 (tpa):8 (TMPA):8 (6-Me3-TPA):8 (BPQA):8 (BPMEN):8 (mep):8 (N4Py):10 (N4PyMe2):10 (N4Py-OMe2):10 (N4Py-Cl2):10 (N4Py-NO2):10 (N4Py-NMe2):10 (N3Py-Qn):10 (N3PyQ):10 (N3PyI):10 (N3PyBzim):10 (N2Py2Qn):10 (N2Py2B):10 (N2Py2I):10 (N2Py2Bzim):10 (N2Py2Pz):10 (2PyN2Q):10 (Bn-TPEN):10 (Me-TPEN):10 (Me-TPPN):10 (TPEN):12 (MePy2TACN):10 (PY5):10 (PY5Me2):10 (PaPy3H):10 (PaPy2QH):10 (H-dpaq):10";
+  var ANIONIC_LIGANDS = "(CN):1 (NC):1 (NCS):1 (SCN):1 (NCO):1 (OCN):1 (N3):1 (OH):1 (NO2):1 (ONO):1 (NO3):1 (OAc):1 (OTf):1 (CH3):1 (C6H5):1 (NO):3 (acac):3 (hfac):3 (ppy):3 (pic):3 (C3H5):3 (allyl):3 (C2H5):1 (CH2Ph):1 Cl:1 Br:1 Me:1 Et:1 Pr:1 Bu:1 Ph:1 Ar:1 Bn:1 Cy:1 Tol:1 Mes:1 (Ph):1 (Ar):1 F:1 I:1 H:1 R:1 (CH3COO):1 (CH3CO2):1 (O2CMe):1 (CF3SO3):1 (ONO2):1 (gly):3 (dmgH):3 (Hdmg):3 (dbm):3 (tfac):3 (Tp):5 Tp:5 (C7H7):7 (PaPy3):9 (PaPy2Q):9 (dpaq):9";
+  var DIANIONIC_LIGANDS = "(O):2 (S):2 (SO3):2 (SO4):2 (CO3):2 (ox):2 (C2O4):2 (mnt):2 (bdt):2 (cat):2 (ida):4 (IDA):4 (salen):6 (por):6 (TPP):6 (tpp):6 (OEP):6 (oep):6 (Pc):6 (pc):6";
+  var ONE_PLACE = "(NO) (O) (S) (SO3) (SO4)";
+  var ELEMENTS = "H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|U|Np|Pu|Am|Cm|Bk|Cf|Es|Fm|Md|No|Lr";
+  var ELEMENTS_WITH_NUMERALS = "Ti Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te La Ce Pr Nd Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Ln Hf Ta Re Os Ir Pt Au Hg Tl Pb Bi Th Np Pu Am";
+  var OXIDATION_STATE = String.raw`(?:(?:(?<=(?:ELEMENTS|(?<![A-Za-z])[WUM]))(?:VIII|VII|VI|IV|III|II)|(?<=(?<![A-Za-z])V)(?:IV|(?:III|II)(?=[(=\u2261#]))|(?<=(?<![A-Za-z])P)III|(?<=(?<![A-Za-z])S)(?:IV|VI)|(?<=(?:ELEMENTS|(?<![A-Za-z])[VW]))V(?=[(=\u2261#]))(?![IVnr])(?:\/(?:VIII|VII|VI|IV|V|III|II|I)(?![A-Za-z]))?|(?<=(?:ANY|Ln|(?<![A-Za-z])M))[\u2160-\u2167](?:\/[\u2160-\u2167])?)`.replaceAll("ANY", ELEMENTS).replaceAll("ELEMENTS", ELEMENTS_WITH_NUMERALS.replaceAll(" ", "|"));
+  var HYPHEN_IN_LIGAND = HARD_LIGANDS.split(" ").map((item) => item.slice(1, item.indexOf(")"))).flatMap((name) => [...name.matchAll(/-/g)].map(({ index }) => [name.slice(0, index), name.slice(index + 1)].map((part) => part.replaceAll("-", String.raw`[\-\u2010]`)))).map(([before, after]) => String.raw`(?<=(?<![A-Za-z0-9)\]}])${before})[\-\u2010](?=${after}(?![A-Za-z]))`).join("|");
+  var setOf = (list) => new Set(list.split(" "));
+  var ANION_SET = setOf(ANIONS);
+  var OXO_DICATION_SET = setOf(OXO_DICATIONS);
+  var CATION_SET = setOf(CATIONS);
+  var NONMETAL_SET = setOf(NONMETALS_AND_GROUPS);
+  var KNOWN_SET = setOf([NONMETALS_AND_GROUPS, METALS, LIGANDS].join(" "));
+  var METAL_SET = setOf(METALS);
+  var HIGHEST_STATE = new Map(HIGHEST.split(" ").map((s) => [s.slice(0, -1), Number(s.slice(-1))]));
+  var LIGAND_STATE = /* @__PURE__ */ new Map([["O", -2], ["F", -1], ["Cl", -1], ["Br", -1], ["I", -1], ["H", 1]]);
+  var LAST_LIGAND_STATE = /* @__PURE__ */ new Map([["S", -2], ["Se", -2], ["N", -3]]);
+  var RE_TOKEN = /(?:(?<unit>Tol|Mes|Boc|Cbz|Fmoc|[nist](?:Bu|Pr)|(?<=\()(?:en|py|bpy|phen|acac)(?=\))|N(?=i(?:Bu|Pr))|D(?=[0-9O)])|(?!D(?![a-z]))[A-Z][a-z]?)|(?<bracket>[()]))(?<n>[0-9]*)/y;
+  var RE_HALIDE_OR_HYDROXIDE = new RegExp(String.raw`^(?:Pr|${METALS.replaceAll(" ", "|")})(?:F|Cl|Br|I|\(OH\))[23]$`);
+  var isHalideOrHydroxide = (text) => RE_HALIDE_OR_HYDROXIDE.test(text);
+  var RE_SIX_LIGANDS = new RegExp(String.raw`^(?:${SIX_COORDINATE.replaceAll(" ", "|")})(?<ligands>(?:(?:F|Cl|Br|I|\([^()]+\))[2-5]?)+)(?:NO|F|Cl|Br|I|\([^()]+\))[2-4]$`);
+  function isOxoCation(text) {
+    var _a, _b, _c;
+    const { metal = "", n } = (_b = (_a = /^(?<metal>[A-Z][a-z]?)O(?<n>[23])$/.exec(text)) == null ? void 0 : _a.groups) != null ? _b : {};
+    return !OXO_DICATION_SET.has(text) && METAL_SET.has(metal) && 2 * Number(n) + 1 <= ((_c = HIGHEST_STATE.get(metal)) != null ? _c : 0);
+  }
+  function isPolyfluoroAnion(text) {
+    var _a, _b;
+    const { n, f } = (_b = (_a = /^(?:P|As|Sb|Bi|Nb|Ta)(?<n>[0-9]{0,2})F(?<f>[0-9]{1,3})$/.exec(text)) == null ? void 0 : _a.groups) != null ? _b : {};
+    return f !== void 0 && Number(f) === 5 * Number(n || 1) + 1;
+  }
+  function isChargedWithSixLigands(text) {
+    var _a, _b;
+    const ligands = (_b = (_a = RE_SIX_LIGANDS.exec(text)) == null ? void 0 : _a.groups.ligands) != null ? _b : "";
+    return [...ligands.matchAll(/(?:F|Cl|Br|I|\([^()]+\))([2-5]?)/g)].reduce((sum, [, n]) => sum + Number(n || 1), 0) === 5;
+  }
+  var electronsOf = (list) => new Map(list.replaceAll("-", "").split(" ").map((s) => s.split(":")).map(([unit, n]) => [unit, Number(n)]));
+  var METAL_ELECTRONS = electronsOf(VALENCE_ELECTRONS);
+  var SOFT = electronsOf(SOFT_LIGANDS);
+  var HARD = electronsOf(HARD_LIGANDS);
+  var ANIONIC = electronsOf(ANIONIC_LIGANDS);
+  var DIANIONIC = electronsOf(DIANIONIC_LIGANDS);
+  var ONE_PLACE_SET = setOf(ONE_PLACE);
+  var SIX_COORDINATE_SET = setOf(SIX_COORDINATE);
+  var alternatives = (...maps) => maps.flatMap((map) => [...map.keys()]).sort((a, b) => b.length - a.length).map((s) => s.replace(/[()]/g, "\\$&")).join("|");
+  var SUBSTITUENT = String.raw`(?:SiMe3|CO2Me|CO2Et|CO2H|COOH|COMe|CHO|CF3|CH3|C2H5|PPh2|NH2|NMe2|[nist](?:Pr|Bu)|Me|Et|Pr|Bu|Ph|Ar|Bn|Cl|Br|F|I|R|H|\([^()]+\))`;
+  var CYCLOPENTADIENYL = String.raw`(?:Me|Et)?Cp|Ind|\((?:(?:Me|Et|[nist]Pr|[nist]Bu)?Cp|Ind|Flu|C9H7|C13H9|C5(?:${SUBSTITUENT}[2-5]?)+)\)`;
+  var RE_CYCLOPENTADIENYL = new RegExp(`^(?:${CYCLOPENTADIENYL})$`);
+  var RE_SUBSTITUENT = new RegExp(`${SUBSTITUENT}(?<n>[2-5]?)`, "g");
+  var MONOVALENT = String.raw`(?:${CYCLOPENTADIENYL}|F|Cl|Br|I|H|[nist]?(?:Pr|Bu)|Me|Et|Ph|Ar|Bn|Cy|Tol|Mes|R|\((?:OH|CH3|C2H5|C3H7|C4H9|C6H5|[nist]?(?:Pr|Bu)|Me|Et|Ph|Ar|Bn|Cy|Tol|Mes|R)\))`;
+  var RE_METAL_WITH_MONOVALENT = new RegExp(`^(?:${MONOVALENT}[2-9]?)*(?:Pr|${METALS.replaceAll(" ", "|")})(?:${MONOVALENT}[2-9]?)*${MONOVALENT}[23]$`);
+  var LIGAND = `(?:${CYCLOPENTADIENYL}|${alternatives(SOFT, HARD, ANIONIC, DIANIONIC)})[2-9]?`;
+  var RE_COMPLEX = new RegExp(`^(?<before>(?:${LIGAND})*)(?<metal>${alternatives(METAL_ELECTRONS)})(?<oxo>O[23]?(?=\\())?(?<after>(?:${LIGAND})+)$`);
+  var RE_LIGAND = new RegExp(`(?<ligand>${CYCLOPENTADIENYL}|${alternatives(SOFT, HARD, ANIONIC, DIANIONIC)})(?<n>[2-9]?)`, "g");
+  function readComplex(text) {
+    var _a, _b, _c, _d;
+    const groups = (_a = RE_COMPLEX.exec(text)) == null ? void 0 : _a.groups;
+    if (!groups)
+      return void 0;
+    const ligands = [groups.before, groups.after].flatMap((part) => [...part.matchAll(RE_LIGAND)]).map((m) => ({ ligand: m.groups.ligand, count: Number(m.groups.n || 1) }));
+    if (ligands.every(({ ligand }) => ligand === "(O)"))
+      return void 0;
+    if (groups.oxo)
+      ligands.push({ ligand: "(O)", count: Number(groups.oxo.slice(1) || 1) });
+    const complex = { metal: groups.metal, electrons: METAL_ELECTRONS.get(groups.metal), charges: 0, places: 0, hasSoft: false, hasHard: false, hasOxo: false, hasDianionic: false, hasCyclopentadienyl: false };
+    for (const { ligand, count } of ligands) {
+      const isCyclopentadienyl = RE_CYCLOPENTADIENYL.test(ligand);
+      if (isCyclopentadienyl && ligand.startsWith("(C5") && [...ligand.slice(3, -1).matchAll(RE_SUBSTITUENT)].reduce((sum, r) => sum + Number(r.groups.n || 1), 0) !== 5)
+        return void 0;
+      const donated = isCyclopentadienyl ? 5 : (_d = (_c = (_b = ANIONIC.get(ligand)) != null ? _b : DIANIONIC.get(ligand)) != null ? _c : SOFT.get(ligand)) != null ? _d : HARD.get(ligand);
+      const charge = isCyclopentadienyl || ANIONIC.has(ligand) ? 1 : DIANIONIC.has(ligand) ? 2 : 0;
+      complex.hasSoft || (complex.hasSoft = SOFT.has(ligand));
+      complex.hasHard || (complex.hasHard = HARD.has(ligand));
+      complex.hasOxo || (complex.hasOxo = ligand === "(O)");
+      complex.hasDianionic || (complex.hasDianionic = charge === 2);
+      complex.hasCyclopentadienyl || (complex.hasCyclopentadienyl = isCyclopentadienyl);
+      complex.electrons += donated * count;
+      complex.charges += charge * count;
+      complex.places += (ONE_PLACE_SET.has(ligand) ? 1 : (donated + charge) / 2) * count;
+    }
+    return complex;
+  }
+  function isComplexWithAtoms(text) {
+    const complex = readComplex(text);
+    if (!complex)
+      return void 0;
+    const group2 = METAL_ELECTRONS.get(complex.metal);
+    const state = complex.charges + 1;
+    if (group2 === 12)
+      return state === 2;
+    return complex.electrons - 1 <= 18 && !(complex.hasHard && complex.places > 6) && (state > 1 || complex.hasSoft || group2 === 11) && !(complex.hasDianionic && state > HIGHEST_STATE.get(complex.metal)) && !(complex.hasOxo && state < 4);
+  }
+  function isAnionWithoutPlace(complex, digit) {
+    return digit <= 4 && complex.places > 6 && !complex.hasCyclopentadienyl && SIX_COORDINATE_SET.has(complex.metal);
+  }
+  function parseFormula(text) {
+    var _a, _b;
+    const stack = [/* @__PURE__ */ new Map()];
+    let first;
+    let last;
+    let index = 0;
+    while (index < text.length) {
+      RE_TOKEN.lastIndex = index;
+      const match = RE_TOKEN.exec(text);
+      if (!match)
+        return void 0;
+      index += match[0].length;
+      const { unit, bracket, n } = match.groups;
+      const count = n ? Number(n) : 1;
+      if (bracket === "(") {
+        if (n)
+          return void 0;
+        stack.push(/* @__PURE__ */ new Map());
+      } else if (bracket) {
+        const inner = stack.pop();
+        const outer = stack.at(-1);
+        if (!outer)
+          return void 0;
+        for (const [key, value] of inner)
+          outer.set(key, ((_a = outer.get(key)) != null ? _a : 0) + value * count);
+        last = void 0;
+      } else {
+        if (!KNOWN_SET.has(unit))
+          return void 0;
+        const top = stack.at(-1);
+        top.set(unit, ((_b = top.get(unit)) != null ? _b : 0) + count);
+        first != null ? first : first = unit;
+        last = unit;
+      }
+    }
+    return stack.length === 1 && first !== void 0 ? { counts: stack[0], hasPraseodymium: /^Pr(?!N|S|P(?![hr])|C(?!l)|B(?![ru])|OH)/.test(text), first, last } : void 0;
+  }
+  var isMetal = ({ hasPraseodymium }, unit) => METAL_SET.has(unit) || unit === "Pr" && hasPraseodymium || !NONMETAL_SET.has(unit);
+  function needsCharge(formula, digit) {
+    var _a, _b, _c;
+    const { counts, first, last } = formula;
+    const centers = [...counts.keys()].filter((unit) => !LIGAND_STATE.has(unit) && unit !== last);
+    const highest = HIGHEST_STATE.get((_a = centers[0]) != null ? _a : "");
+    const lastState = (_b = LIGAND_STATE.get(last != null ? last : "")) != null ? _b : last !== first && (last !== "N" || isMetal(formula, first)) ? LAST_LIGAND_STATE.get(last != null ? last : "") : void 0;
+    if (centers.length !== 1 || highest === void 0 || lastState === void 0)
+      return false;
+    let total = 0;
+    for (const [unit, count] of counts)
+      total += count * (unit === last ? lastState : (_c = LIGAND_STATE.get(unit)) != null ? _c : highest);
+    return total < -1 && total - lastState * (digit - 1) === -digit;
+  }
+  function endsWithAtoms(text, isAnion) {
+    var _a;
+    const run = /[A-Za-z0-9()]*$/.exec(text.slice(-100).replace(/[\u03b7\u03ba\u03bc\u00b5][0-9]*[\-\u2010]/g, "").replace(/(?<=C[0-9]*H[0-9]+)[\-\u2010][0-9][0-9,]*[\-\u2010](?=[A-Z(])/g, "").replace(/Cp[*'\u2032\u2033]+/g, "Cp").replace(new RegExp(OXIDATION_STATE, "g"), "").replace(new RegExp(HYPHEN_IN_LIGAND, "g"), "").replace(/(?<=\((?:N3Py|2PyN2)Q)['\u2019\u2032](?=\))/g, ""))[0];
+    const fluorines = (_a = /B(?:Ar|AR)F([0-9]{2})$/.exec(run)) == null ? void 0 : _a[1];
+    if (isAnion && fluorines && Number(fluorines) % 4 === 0)
+      return true;
+    for (let start = 0; start < run.length; start++) {
+      const before = run.slice(0, start);
+      if (start > 0 && !(/[A-Z]/.test(run[start]) && !/[A-Z]$/.test(before)) && !(run[start] === "(" && /^[0-9]+$/.test(before)))
+        continue;
+      const text2 = run.slice(start);
+      if (!isAnion && /(?<![0-9])[2-9]$/.test(text2) && /^[0-9]*$/.test(before)) {
+        if (RE_METAL_WITH_MONOVALENT.test(text2))
+          return true;
+        const isAtoms = isComplexWithAtoms(text2);
+        if (isAtoms !== void 0)
+          return isAtoms || text2.slice(-1) >= "4" || CATION_SET.has(text2);
+      }
+      const formula = parseFormula(text2);
+      if (isAnion && /(?<![0-9])[2-9]$/.test(text2) && /^[0-9]*$/.test(before)) {
+        const complex = readComplex(text2);
+        if (complex && isAnionWithoutPlace(complex, Number(text2.slice(-1))))
+          return false;
+        if (complex && !formula)
+          return complex.charges - 1 <= HIGHEST_STATE.get(complex.metal);
+      }
+      if (!formula)
+        continue;
+      if ((isAnion ? ANION_SET : CATION_SET).has(text2) || isAnion && isPolyfluoroAnion(text2))
+        return true;
+      const digit = /(?<![0-9])[2-9]$/.test(text2) ? Number(text2.slice(-1)) : 0;
+      if (!digit || formula.counts.size < 2 || formula.last !== void 0 && isMetal(formula, formula.last))
+        return false;
+      if (isAnion)
+        return !isChargedWithSixLigands(text2) && !needsCharge(formula, digit);
+      return digit >= 4 || !before.includes(")") && ![...formula.counts.keys()].some((unit) => isMetal(formula, unit)) || /^[0-9]*$/.test(before) && isOxoCation(text2);
+    }
+    return false;
+  }
+
+  // ../ChemFormatter.WebAddIn/src/core/normalize.ts
+  var SMALL_FORMS = ",、.・;:?!-(){}[]#&*+-<>=あ\\$%@ああああ";
+  var SINGLE = {
+    // The hyphen (U+2010), the en dash (U+2013), and the minus sign (U+2212) have different meanings, so they stay as they are.
+    8209: "‐",
+    8217: "'",
+    12288: " ",
+    // ACS journals use these private use characters for the em dash and the double bond.
+    58872: "—",
+    58875: "=",
+    // Small capitals made by an earlier run, as in ᴅ-glucose, are read as D and L.
+    7429: "D",
+    671: "L",
+    65504: "¢",
+    65505: "£",
+    65506: "¬",
+    65507: "¯",
+    65508: "¦",
+    65509: "¥",
+    65512: "|"
+  };
+  var HYPHEN = String.raw`[\-\u2010]`;
+  var RANGE = String.raw`[\-\u2010\u2013]`;
+  var MINUS = String.raw`[\-\u2212]`;
+  var toHyphenMinus = (text) => text.replace(/[\u2010\u2013\u2212]/g, "-");
+  function normalize(text) {
+    let result = "";
+    for (let i = 0; i < text.length; i++)
+      result += normalizeChar(text[i]);
+    return result;
+  }
+  function normalizeChar(char) {
+    const code = char.charCodeAt(0);
+    const single = SINGLE[code];
+    if (single !== void 0)
+      return single;
+    if (code >= 65104 && code <= 65135) {
+      const small = SMALL_FORMS[code - 65104];
+      if (small !== void 0 && small !== "あ")
+        return small;
+    }
+    if (code >= 65280 && code <= 65375)
+      return String.fromCharCode(code - 65280 + 32);
+    if (code >= 65513 && code <= 65516)
+      return String.fromCharCode(code - 65513 + 8592);
+    return char;
+  }
+
+  // ../ChemFormatter.WebAddIn/src/core/regex.ts
+  var W = String.raw`[\p{L}\p{Mn}\p{Nd}\p{Pc}]`;
+  var B = `(?:(?<=${W})(?!${W})|(?<!${W})(?=${W}))`;
+  function group(match, name) {
+    var _a, _b;
+    const range = (_b = (_a = match.indices) == null ? void 0 : _a.groups) == null ? void 0 : _b[name];
+    return range && { start: range[0], length: range[1] - range[0], text: match.groups[name] };
+  }
+
+  // ../ChemFormatter.WebAddIn/src/core/scripts.ts
+  var SUB = ["aehijklmnoprstuvwxyzβγρφχ0123456789+−-=()", "ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥ₝ₓ₞₟ᵦᵧᵨᵩᵪ₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎"];
+  var SUP = [
+    "ABCDEFGHIJKLMNOPQRSTUVWabcdefghijklmnopqrstuvwxyzβγδθφχψω0123456789+−-=()",
+    "ᴬᴮꟲᴰᴱꟳᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾꟴᴿ꟱ᵀᵁⱽᵂᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖ𐞥ʳˢᵗᵘᵛʷˣʸᶻᵝᵞᵟᶿᵠᵡ𝿳𝿴⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾"
+  ];
+  var SMALL_CAPITALS = ["ABCDEFGHIJKLMNOPQRSTUVWYZΓΛΠΡΨΩ", "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡʏᴢᴦᴧᴨᴩᴪꭥ"];
+  var zip = (from, to) => new Map([...from].map((c, i) => [c, [...to][i]]));
+  var TO_SUBSCRIPT = zip(SUB[0], SUB[1]);
+  var TO_SUPERSCRIPT = zip(SUP[0], SUP[1]);
+  var FROM_SUBSCRIPT = zip(SUB[1], SUB[0]);
+  var FROM_SUPERSCRIPT = zip(SUP[1], SUP[0]);
+  var TO_SMALL_CAPITAL = zip(SMALL_CAPITALS[0], SMALL_CAPITALS[1]);
+  var FROM_SMALL_CAPITAL = zip(SMALL_CAPITALS[1], SMALL_CAPITALS[0]);
+  var MATH = [
+    { bold: true, italic: false, ranges: [["A", 26, 119808], ["a", 26, 119834], ["Α", 25, 120488], ["α", 25, 120514], ["0", 10, 120782]] },
+    { bold: false, italic: true, ranges: [["A", 26, 119860], ["a", 26, 119886], ["Α", 25, 120546], ["α", 25, 120572]] },
+    { bold: true, italic: true, ranges: [["A", 26, 119912], ["a", 26, 119938], ["Α", 25, 120604], ["α", 25, 120630]] },
+    { bold: true, italic: false, sansSerif: true, ranges: [["A", 26, 120276], ["a", 26, 120302], ["Α", 25, 120662], ["α", 25, 120688], ["0", 10, 120812]] },
+    { bold: false, italic: true, sansSerif: true, ranges: [["A", 26, 120328], ["a", 26, 120354]] },
+    { bold: true, italic: true, sansSerif: true, ranges: [["A", 26, 120380], ["a", 26, 120406], ["Α", 25, 120720], ["α", 25, 120746]] }
+  ];
+  var MATH_CHARACTERS = MATH.flatMap(({ bold, italic, sansSerif = false, ranges }) => ranges.flatMap(([first, count, start]) => Array.from({ length: count }, (_, i) => {
+    const char = String.fromCodePoint(first.codePointAt(0) + i);
+    const text = char === "h" && !bold && !sansSerif ? "ℎ" : String.fromCodePoint(start + i);
+    return { char, text, bold, italic, sansSerif };
+  }))).filter(({ char }) => /[\p{L}\d]/u.test(char));
+  var mathKey = (char, bold, italic, sansSerif) => `${char}${bold}${italic}${sansSerif}`;
+  var TO_MATH = new Map(MATH_CHARACTERS.map((c) => [mathKey(c.char, c.bold, c.italic, c.sansSerif), c]));
+  var FROM_MATH = new Map(MATH_CHARACTERS.map((c) => [c.text, c]));
+  var MATH_SOURCES = new Set(MATH_CHARACTERS.map((c) => c.char));
+  var hasMathCharacter = (char) => MATH_SOURCES.has(char);
+  function toMathCharacter(char, bold, italic, sansSerif = false) {
+    var _a;
+    return (_a = TO_MATH.get(mathKey(char, bold, italic, sansSerif))) != null ? _a : bold ? TO_MATH.get(mathKey(char, true, false, sansSerif)) : TO_MATH.get(mathKey(char, bold, italic, false));
+  }
+  var toSmallCapitals = (text) => [...text].map((c) => {
+    var _a;
+    return (_a = TO_SMALL_CAPITAL.get(c.toUpperCase())) != null ? _a : c;
+  }).join("");
+  function unstyle(char) {
+    const math = FROM_MATH.get(char);
+    if (math !== void 0)
+      return { char: math.char, script: "normal", math };
+    const capital = FROM_SMALL_CAPITAL.get(char);
+    if (capital !== void 0)
+      return { char: capital, script: "normal" };
+    const sub = FROM_SUBSCRIPT.get(char);
+    if (sub !== void 0)
+      return { char: sub, script: "subscript" };
+    const sup = FROM_SUPERSCRIPT.get(char);
+    if (sup !== void 0)
+      return { char: sup, script: "superscript" };
+    return { char, script: "normal" };
+  }
+  function style(char, script, withSurrogatePairs) {
+    const styled = findStyled(char, script);
+    return styled && (withSurrogatePairs || styled.length === 1) ? styled : void 0;
+  }
+  function findStyled(char, script) {
+    switch (script) {
+      case "normal":
+        return char;
+      case "subscript":
+        return TO_SUBSCRIPT.get(char);
+      case "superscript":
+        return TO_SUPERSCRIPT.get(char);
+    }
+  }
+
+  // ../ChemFormatter.WebAddIn/src/core/analyzers.ts
+  var ITALIC_PREFIXES = "syn|anti|meso|racemi|cis|trans|rel|l|d|dl|i|endo|exo|sec|tert|n|s|t|o|m|p|vic|gem|cisoid|transoid|r|t|c|ent|gauche|erythro|threo|rac|ambo|allo|myo|scyllo|chiro|sn|aci|sym|ortho|para|peri|ipso|fac|nido|closo|arachno|catena";
+  var ITALIC_PREFIXES_IN_CONTEXT = `(?<=${HYPHEN})co|epi(?!${HYPHEN}(?:fluoresc|illumin|detect|genetic|scop))|(?<!${HYPHEN})mer|meta(?!${HYPHEN}(?:analy|regress|hybrid|inflamm))|(?<=${B}\\d*(?:D|L|DL)${HYPHEN})(?:gluco|manno|galacto|gulo|altro|ido|talo|ribo|arabino|xylo|lyxo|glycero)`;
+  var RE_R_DIGIT = new RegExp(String.raw`[A-Za-z](?<x>\d+(${RANGE}\d+)?)`, "dgu");
+  var DECORATED_CP = String.raw`Cp[*'\u2032\u2033]+`;
+  var DECIMAL = String.raw`(?:0\.[0-9]+|[0-9]+\.[0-9]+(?!\(?(?:[HD](?![a-z])|C[0-9]*H|CF3|Me|Et|NH3|THF|thf|DMF|dmf|DMSO|dmso|TFA|py)))(?![0-9]|\.[0-9])`;
+  var RE_SUBSCRIPT = new RegExp(String.raw`(?:[)}\]A-Za-z\u2160-\u2167]|${DECORATED_CP})(?<x>(?:${DECIMAL}|\d+)((?<!C\d*H\d+)${RANGE}(?:${DECIMAL}|\d+))?)`, "dgu");
+  var VARIABLE_PARTS = [
+    String.raw`(?<=[)\]}A-Za-z])(?:(?:0\.[0-9]+|[0-9]+\.[0-9]+(?!\(?(?:[HD](?![a-z])|C[0-9]*H|CF3|Me|Et|NH3|THF|thf|DMF|dmf|DMSO|dmso|TFA|py)))(?![0-9]|\.[0-9])|[0-9]+)(?:(?:\+|[\-\u2010\u2013\u2212])(?:[0-9](?:\.[0-9]+)?)?[xyz\u03b4](?![a-z]))+(?:/[0-9])?`,
+    String.raw`(?<=(?<![A-Za-z])C)[0-9]?[nm](?=[HF][0-9]?[nm])|(?<=(?<![A-Za-z])C[0-9]?[nm][HF])[0-9]?[nm](?:(?:\+|[\-\u2010\u2013\u2212])[0-9]+)?(?![a-z])`,
+    String.raw`(?<=[A-Za-z][0-9]*(?:[)\]}][0-9]*)*[)\]}])[0-9]?[nm](?:(?:\+|[\-\u2010\u2013\u2212])[0-9]+)?(?![a-z0-9]|/z|[ML](?![A-Za-z])|\+|[\-\u2010\u2013\u2212](?![A-Z(\[]))`,
+    String.raw`(?<=[A-Za-z0-9)\]](?:@E@)|[)\]]|[0-9)\]]T)x(?![a-z0-9])|(?<=(?<![A-Za-z])(?:@E@))x(?=[A-Z(\[])`.replaceAll("@E@", ELEMENTS)
+  ];
+  var RE_VARIABLE = new RegExp(`(?<x>${VARIABLE_PARTS.join("|")})`, "dgu");
+  var RE_OTHER_VARIABLE = new RegExp(String.raw`(?<x>(?<=[A-Za-z0-9)\]](?:@E@)|[)\]])(?:(?<!D)y|(?<!H)z)(?![a-z0-9]))`.replaceAll("@E@", ELEMENTS), "dgu");
+  var RE_OXIDATION_STATE = new RegExp(`(?<x>${OXIDATION_STATE})`, "dgu");
+  var NAMES_WITH_NUMBERS = "N4Py N3Py N3PyQ N3PyI N3PyBzim N2Py2Qn N2Py2B N2Py2I N2Py2Bzim N2Py2Pz 2PyN2Q PY5 ED3A";
+  var RE_NAME_WITH_NUMBERS = new RegExp(String.raw`(?<![A-Za-z0-9)\]}])(?:H[2-9]?)?(?<x>${NAMES_WITH_NUMBERS.replaceAll(" ", "|")})(?=Me2(?![A-Za-z])|(?![A-Za-z]|[0-9](?!\+|${MINUS})))`, "dgu");
+  var SIGN_IN_BRACKETS = String.raw`(?:\+|${MINUS})[A-Za-z0-9][^\[\]]*\]`;
+  var MOLECULAR_ION = String.raw`(?<![A-Za-z0-9)\]}])C\d*H\d*(?:[A-Z][a-z]?\d*)*(?<=(?:[HBCNOFPSI]|Si|Cl|Br|Se)(?:[2-9]|1\d|[2-9][4-7]))(?=\+|${MINUS})`;
+  var CHARGE = String.raw`(?:(?<![0-9]\.[0-9]*)(?:(?<=\])(?:1\d?|[2-9])|(?<=O\d{2})8(?=${MINUS})|(?<!(?<!\d)1)[2-7]))?`;
+  var NOT_AFTER_PREFIX = String.raw`(?<!(?<![A-Za-z])(?:[Cc]is|[Tt]rans|[Ff]ac|[Mm]er|[Rr]ac|[Mm]eso|[Ss]yn|[Aa]nti|[Cc]loso|[Nn]ido|[Aa]rachno)(?=${MINUS}[A-Z\[(]))(?<![\u03b7\u03ba\u03bc\u00b5][0-9]{0,2}(?=${MINUS}))`;
+  var NOT_AROUND_POSITION = String.raw`(?<![0-9]\.[0-9]+(?=${MINUS}[0-9]))(?<!C[0-9]*H[0-9]+(?=${MINUS}[0-9]))(?<!(?:,|H[0-9]+${MINUS})[0-9]{1,2}(?=${MINUS}[A-Z(]))`;
+  var RE_ION = new RegExp(String.raw`(?:${MOLECULAR_ION}|${DECORATED_CP}|[)}\]A-Za-z0-9])${NOT_AFTER_PREFIX}(?<x>(?!${CHARGE}${SIGN_IN_BRACKETS})${CHARGE}${NOT_AROUND_POSITION}(?!${HYPHEN_IN_LIGAND})(?:\+|${MINUS}))`, "dgu");
+  var RE_HYDROCARBON_ION = new RegExp(String.raw`(?<![A-Za-z0-9)\]}])C(?<c>\d*)H(?<h>[2-9][23])(?=\+|${MINUS})`, "gu");
+  var PAIRS = [["cis", "trans"], ["trans", "cis"], ["syn", "anti"], ["anti", "syn"], ["endo", "exo"], ["exo", "endo"]].map(([a, b]) => `${a}(?=${RANGE}${b}${B})|(?<=${B}${a}${RANGE})${b}${B}`).join("|");
+  var RE_ITALIC_PREFIX = new RegExp(`${B}(?<x>(?:${ITALIC_PREFIXES}|${ITALIC_PREFIXES_IN_CONTEXT})(?=${HYPHEN})|${PAIRS})`, "dgu");
+  var DESCRIPTOR_WITHOUT_POSITION = [
+    String.raw`(?<=[(\[](?:(?:[0-9]+[a-z]?[0-9]*['\u2032\u2019]* ?)?(?:[EZMP\u0394\u039b]|[RS](?:ax|a|p|[A-Z][a-z]?)?|[rs])\*?[,/] ?)*(?:[0-9]+[a-z]?[0-9]*['\u2032\u2019]* ?)?)(?:RS|SR|[RS])(?=\*?(?:[,/] ?(?:[0-9]+[a-z]?[0-9]*['\u2032\u2019]* ?)?(?:[EZMP\u0394\u039b]|[RS](?:ax|a|p|[A-Z][a-z]?)?|[rs])\*?)*[)\]])`,
+    String.raw`(?<=(?<![A-Za-z])[(\[](?:(?:[0-9]+[a-z]?[0-9]*['\u2032\u2019]* ?)?(?:[EZMP\u0394\u039b]|[RS](?:ax|a|p|[A-Z][a-z]?)?|[rs])\*?[,/] ?)*(?:[0-9]+[a-z]?[0-9]*['\u2032\u2019]* ?)?)(?:EZ|ZE|[EZ])(?=(?:[,/] ?(?:[0-9]+[a-z]?[0-9]*['\u2032\u2019]* ?)?(?:[EZMP\u0394\u039b]|[RS](?:ax|a|p|[A-Z][a-z]?)?|[rs])\*?)*[)\]])`,
+    String.raw`(?:RS|SR|[RS])(?=\*?(?:[,/](?:RS|SR|[RS])\*?)*[ \-\u2010](?:(?:stereo)?isomer|enantiomer|diastereo(?:iso)?mer|epimer|configur))`,
+    String.raw`(?:EZ|ZE|[EZ])(?=(?:[,/](?:EZ|ZE|[EZ]))*[ \-\u2010](?:(?:stereo)?isomer|diastereo(?:iso)?mer|configur|geomet|alkene|olefin|double|enol|oxime|imine|hydrazone))`,
+    String.raw`(?<=(?:(?:stereo)?isomer|enantiomer|diastereo(?:iso)?mer|epimer|configur)[a-z]* (?:(?:is|was|as|of|to be) )?(?:(?:EZ|ZE|RS|SR|[EZRS])[,/])*)(?:EZ|ZE|RS|SR|[EZRS])`,
+    String.raw`(?<=(?:assigned|determined|established) (?:as|to be) )(?:EZ|ZE|RS|SR|[EZRS])`,
+    String.raw`(?:RS|SR|[RS])(?=(?: ?[/\u2192\u2194\u21c4] ?| and | or )(?:RS|SR|[RS])(?![A-Za-z0-9]))`,
+    String.raw`(?<=(?<![A-Za-z0-9])(?:RS|SR|[RS])(?: ?[/\u2192\u2194\u21c4] ?| and | or ))(?:RS|SR|[RS])`,
+    String.raw`(?:EZ|ZE|[EZ])(?=(?: ?[/\u2192\u2194\u21c4\-\u2010\u2013] ?| and | or )(?:EZ|ZE|[EZ])(?![A-Za-z0-9]))`,
+    String.raw`(?<=(?<![A-Za-z0-9])(?:EZ|ZE|[EZ])(?: ?[/\u2192\u2194\u21c4\-\u2010\u2013] ?| and | or ))(?:EZ|ZE|[EZ])`,
+    String.raw`(?<=pro[\-\u2010])[RS]`,
+    String.raw`(?<![A-Z0-9)\]][\-\u2010])(?:RS|SR|[RS])(?=(?:,(?:RS|SR|[RS]))*[\-\u2010](?!(?:(?:[HBCNOFPSXR]|Si|Cl|Br|Me|Et|Ph)(?![A-Za-z0-9])|(?:OH|NH|CN|SH|PH|CO|NO|CH|CF|SO|PO|B|O|N|S)(?:[0-9(]|(?![A-Za-z0-9]))|COOH|CHO(?![A-Za-z0-9])|group|substitu|factor)))`,
+    String.raw`(?<![A-Z0-9)\]][\-\u2010])(?:EZ|ZE|[EZ])(?=(?:,(?:EZ|ZE|[EZ]))*[\-\u2010](?:[0-9(]|(?!protect|group|score|stack|value|ring|factor|(?:iso|nor|homo)?(?:alanin|arginin|asparagin|aspart|cystein|glutam|glycin|histidin|leucin|lysin|methionin|phenylalanin|prolin|serin|threonin|tryptophan|tyrosin|valin|amino))[a-z\u03b1-\u03c9]))`
+  ].join("|");
+  var RE_STEREO = new RegExp(String.raw`${B}(?:[0-9]+[a-z]?[0-9]*['\u2032\u2019]*(?<x>EZ|ZE|RS|SR|[EZRS])${B}|(?<n>${DESCRIPTOR_WITHOUT_POSITION})${B})`, "dgu");
+  var RE_SMALL_CAPS = new RegExp(`${B}\\d*(?<x>D|L|DL)(?=(?:,(?:D|L|DL))*${HYPHEN})`, "dgu");
+  var GROUP_AFTER_O = String.raw`${HYPHEN}(?:(?:iso|(?:sec|tert|[nst])${HYPHEN})?(?:[Mm]ethyl|[Ee]thyl|[Pp]ropyl|[Bb]utyl|[Pp]entyl|[Hh]exyl|[Aa]llyl|[Bb]enzyl|[Bb]enzoyl|[Aa]cetyl|[Pp]ivaloyl|[Pp]henyl|[Tt]osyl|[Tt]rityl|[Ss]ilyl|[Aa]lkyl|[Aa]ryl|[Aa]cyl)|(?:Me|Et|Bn|Bz|Ac|Ph|Piv|Ts)(?![a-z]))`;
+  var NUMBERED_N = String.raw`N(?![0-9]{1,2}['\u2032]*${HYPHEN}(?:atom|label|enrich|(?:${ELEMENTS})[0-9]+${B}|[HBCNOFPSI]${B}))(?!2${HYPHEN}(?:adsor|atm|fill|fix|flow|flush|free|gas|purg|saturat|sparg))(?=\d{1,2}['\u2032]*(?:,N\d|${HYPHEN}[A-Za-z0-9(\[]))|O(?=[46]['\u2032]*${HYPHEN}(?!coordinat|donor)[a-z(\[]|[2346]['\u2032]*${GROUP_AFTER_O})`;
+  var ATOM = `(?:H|B|C|N|O|Si|P|S|Ge|As(?!${HYPHEN}(?:cast|deposit|fabricat|grown|isolat|made|obtain|prepar|purchas|receiv|spun|synth))|Se|Sb|Te|(?<![0-9]['′’]*${HYPHEN})Bi(?!${HYPHEN}[0-9]))`;
+  var MORE_POSITIONS = String.raw`(?:\(sp[23]?\))?['\u00b4\u2032-\u2034\u2019]*(?:,(?:${ATOM}?(?:\(sp[23]?\)|[0-9]*[a-z]?)|[0-9]+[a-z]?['\u00b4\u2032-\u2034\u2019]*[NO]|[\u03b1-\u03c9])['\u00b4\u2032-\u2034\u2019]*|, [NOPS]['\u00b4\u2032-\u2034\u2019]*)*`;
+  var POSITION = String.raw`${ATOM}${B}(?=${MORE_POSITIONS}${HYPHEN}(?!(?:H|B|C|N|O|F|Si|P|S|Cl|Br|I)${B}))|(?<=[a-z]${HYPHEN}(?:${ATOM}['\u00b4\u2032-\u2034\u2019]*,)*)${ATOM}${B}(?=${MORE_POSITIONS}\))|(?<=\()${ATOM}(?=(?:,${ATOM})+\)${HYPHEN})|(?<=\((?:${ATOM},)+)${ATOM}(?=(?:,${ATOM})*\)${HYPHEN})`;
+  var RE_ELEMENT = new RegExp(String.raw`${B}(?:[0-9]+[a-z]?[0-9]*['\u00b4\u2032-\u2034\u2019]*(?<x>H${B}|[NO]${B}(?=${MORE_POSITIONS}${HYPHEN}(?!contain|coordinat|donor|dop|enrich|label)[a-z(\[]))|(?<n>${POSITION}|${NUMBERED_N}))`, "dgu");
+  var FUSION = String.raw`(?:(?:[0-9]+['′″]*,)*[0-9]+['′″]*${HYPHEN})?[a-z]+['′″]*`;
+  var RE_FUSION = new RegExp(String.raw`\[${FUSION}(?:[,:;]${FUSION})*\](?! ?(?:[0-9]{2}(?:\.[0-9])? ?)?D)`, "gu");
+  var RE_FLUORINATED_ARYL = new RegExp("(?<=(?:BAr|\\(Ar))(?<x>F)(?=(?<=BArF)[2-4](?![0-9])|(?<=\\(ArF)\\))", "dgu");
+  var RE_HAPTICITY = new RegExp(String.raw`[\u03b7\u03ba](?<x>[1-9][0-9]?)(?=${HYPHEN})`, "dgu");
+  var RE_MASS_NUMBER = new RegExp("(?<=Br|Cl)(?<x>(?:79|81)(?=Br)|(?:35|37)(?=Cl))", "dgu");
+  var ISOTOPES = "B 10 11,C 11 13 14,N 14 15,O 17 18,F 18 19,Na 23,Al 27,Si 29 30,P 31 32 33,S 32 33 34 35,Cl 35 37,Fe 54 56 57,Co 57 59 60,Ni 58 60 61,Cu 63 64 65,Zn 64 66 67 68,Ga 67 68 69 71,Ge 70 72 73 74 76,As 75,Se 74 75 76 77 78 80 82,Br 79 81,Rb 85 87,Y 89 90,Zr 89 90,Mo 92 94 95 96 97 98 100,Tc 99 99m,Ru 96 98 99 100 101 102 104,Rh 103,Pd 102 104 105 106 108 110,Ag 107 109,Cd 110 111 112 113 114 116,In 111 113 115,Sn 112 114 115 116 117 118 119 120 122 124,Sb 121 123,Te 120 122 123 124 125 126 128 130,I 123 124 125 127 131,Xe 129 131,Cs 133 137,Lu 177,W 180 182 183 184 186,Re 185 186 187 188,Os 186 187 188 189 190 192,Ir 191 192 193,Pt 192 194 195 196 198,Au 197 198,Hg 196 198 199 200 201 202 204,Tl 203 205,Pb 204 206 207 208,Bi 209 213,At 211,Ra 223 226,Ac 225,Th 227 232,U 233 235 238,Pu 238 239 240";
+  var COUNTED_BEFORE_MASS = "H D N O F P S Si B Cl Br I Se Li Na K Me Et Pr Bu Ph Ar Cy ) ]";
+  var MASS_NUMBERS = new Map(ISOTOPES.split(",").map((item) => [item.split(" ")[0], item.split(" ").slice(1)]));
+  var RE_FIRST_MASS_NUMBER = new RegExp("(?<![A-Za-z0-9)\\]}]|[0-9][.,])(?<x>[1-9][0-9]{1,2}m?)(?=(?<element>[A-Z][a-z]?))", "dgu");
+  var RE_BEFORE_COEFFICIENT = /[+\u2192\u21cc] ?$/u;
+  var RE_AFTER_COEFFICIENT = /^[A-Za-z0-9()[\]]* [+\u2192\u21cc]/u;
+  var RE_NMR_MASS_NUMBER = new RegExp("(?<![A-Za-z0-9.])(?<x>[123](?=H)|[67](?=Li))(?=[A-Z][a-z]?(?:\\}|(?:[- ,/\\u2010\\u2013]|, | and )(?:NMR|[0-9]{2}[CNPF](?![A-Za-z0-9]))))", "dgu");
+  var RE_LATER_MASS_NUMBER = /(?<atom>[A-Z][a-z]?|[)\]])(?<digits>[1-9][0-9]{1,5})(?=(?<element>[A-Z][a-z]?))/gu;
+  var RE_CARBON_BEFORE = /(?<![A-Za-z])C(?<c>[0-9]*)(?:[A-Z][a-z]?[0-9]*)*$/u;
+  function find(text, regex, kind) {
+    return [...text.matchAll(regex)].map((match) => {
+      var _a;
+      const { start, length } = (_a = group(match, "x")) != null ? _a : group(match, "n");
+      return { kind, start, length };
+    });
+  }
+  var findPrefixes = (text) => [
+    ...find(text, RE_ITALIC_PREFIX, "italic"),
+    ...find(text, RE_STEREO, "italic"),
+    ...find(text, RE_SMALL_CAPS, "smallCaps")
+  ];
+  function findVariables(text) {
+    const parts = find(text, RE_VARIABLE, "subscript");
+    return parts.some(({ start, length }) => text.slice(start, start + length).includes("x")) ? [...parts, ...find(text, RE_OTHER_VARIABLE, "subscript")] : parts;
+  }
+  var findSubscripts = (text) => {
+    const variables = findVariables(text);
+    const names = [...text.matchAll(RE_NAME_WITH_NUMBERS)].map((match) => group(match, "x"));
+    const isIn = (parts, index) => parts.some((part) => part.start <= index && index < part.start + part.length);
+    return [
+      ...find(text, RE_SUBSCRIPT, "subscript").filter(({ start }) => !isIn(names, start) && !isIn(variables, start)),
+      ...variables,
+      ...find(text, new RegExp("(?<x>[xyznm\\u03b4])", "dgu"), "italic").filter(({ start }) => isIn(variables, start))
+    ];
+  };
+  var findTripleBonds = (text) => [...text.matchAll(/#/g)].map((match) => ({ kind: "replace", start: match.index, length: 1, text: "≡" }));
+  var findMassNumbers = (text) => {
+    var _a, _b;
+    const commands = [...find(text, RE_MASS_NUMBER, "superscript"), ...find(text, RE_NMR_MASS_NUMBER, "superscript")];
+    const isLabeled = (index) => commands.some(({ start, length }) => start + length === index);
+    for (const match of text.matchAll(RE_FIRST_MASS_NUMBER)) {
+      const { start, length, text: mass } = group(match, "x");
+      if (((_a = MASS_NUMBERS.get(match.groups["element"])) == null ? void 0 : _a.includes(mass)) && !RE_BEFORE_COEFFICIENT.test(text.slice(0, start)) && !RE_AFTER_COEFFICIENT.test(text.slice(start)))
+        commands.push({ kind: "superscript", start, length });
+    }
+    for (const match of text.matchAll(RE_LATER_MASS_NUMBER)) {
+      const atom = match.groups["atom"];
+      const digits = match.groups["digits"];
+      const mass = (_b = MASS_NUMBERS.get(match.groups["element"])) == null ? void 0 : _b.find((mass2) => digits.endsWith(mass2) && digits.length <= mass2.length + 3);
+      const end = match.index + match[0].length;
+      if (mass && (digits === mass && isLabeled(match.index) || atom !== "C" && !isNumberOfAtoms(atom, digits, digits.length > mass.length, text.slice(Math.max(0, match.index - 100), match.index + atom.length))))
+        commands.push({ kind: "superscript", start: end - mass.length, length: mass.length });
+    }
+    return commands;
+  };
+  function isNumberOfAtoms(atom, digits, hasCount, before) {
+    var _a;
+    const c = (_a = RE_CARBON_BEFORE.exec(before)) == null ? void 0 : _a.groups["c"];
+    if (!hasCount)
+      return c === void 0 || atom === "H" || Number(digits) <= 3 * Number(c || 1) + 3;
+    return c === void 0 ? !COUNTED_BEFORE_MASS.split(" ").includes(atom) : Number(digits) <= (atom === "H" ? 3 : 1) * Number(c || 1) + 3;
+  }
+  var isRun = (letters) => [...letters].every((c, i) => i === 0 || c.charCodeAt(0) === letters.charCodeAt(i - 1) + 1);
+  var findFusionLetters = (text) => [...text.matchAll(RE_FUSION)].flatMap((match) => {
+    const letters = [...match[0].matchAll(/[a-z]+/g)];
+    return letters.every(([run]) => isRun(run)) ? letters.map(({ 0: run, index }) => ({ kind: "italic", start: match.index + index, length: run.length })) : [];
+  });
+  var findHydrocarbonIons = (text) => [...text.matchAll(RE_HYDROCARBON_ION)].filter(({ groups }) => Number(groups["h"]) <= 2 * Number(groups["c"] || 1) + 3);
+  function findCharges(text) {
+    const signs = new Set(findHydrocarbonIons(text).map((match) => match.index + match[0].length));
+    const variables = findVariables(text);
+    const isInVariable = ({ start, length }) => variables.some((part) => part.start < start + length && start + length <= part.start + part.length);
+    return find(text, RE_ION, "superscript").filter((command) => !isInVariable(command)).map((command) => {
+      const sign = command.start + command.length - 1;
+      return command.length > 1 && (signs.has(sign) || endsWithAtoms(text.slice(Math.max(0, sign - 100), sign), text[sign] !== "+")) ? { ...command, start: sign, length: 1 } : command;
+    });
+  }
+  var analyzeSubDigits = (text) => find(text, RE_R_DIGIT, "changeScript");
+  var RE_NOT_STEREO = new RegExp(String.raw`(?<=[A-Za-z0-9)\]]\()(?<x>[RS])(?=\)(?!${HYPHEN}))|(?<=[=\u2261#]|(?:(?:${ELEMENTS})[0-9]*|[)\]])${RANGE})(?<n>[RS])(?![A-Za-z0-9])|(?<![A-Za-z0-9])(?:[RS])(?=[=\u2261#]|${RANGE}(?:${ELEMENTS})(?![A-Za-z0-9]))`, "gu");
+  var findPrefixesInFormula = (text) => {
+    const atoms = new Set([...text.matchAll(RE_NOT_STEREO)].map((match) => match.index));
+    return findPrefixes(text).filter(({ kind, start, length }) => !(kind === "italic" && length === 1 && atoms.has(start)));
+  };
+  var analyzeChemFormula = (ignoreIsotopes) => (text) => [
+    ...findPrefixesInFormula(text),
+    ...findSubscripts(text),
+    ...find(text, RE_OXIDATION_STATE, "superscript"),
+    ...ignoreIsotopes ? [] : findMassNumbers(text),
+    ...find(text, RE_HAPTICITY, "superscript"),
+    ...find(text, RE_FLUORINATED_ARYL, "superscript"),
+    ...findTripleBonds(text)
+  ];
+  var analyzeIonFormula = (ignoreIsotopes) => (text) => [
+    ...findSubscripts(text),
+    ...find(text, RE_OXIDATION_STATE, "superscript"),
+    ...ignoreIsotopes ? [] : findMassNumbers(text),
+    ...find(text, RE_HAPTICITY, "superscript"),
+    ...find(text, RE_FLUORINATED_ARYL, "superscript"),
+    ...findCharges(text),
+    ...findTripleBonds(text)
+  ];
+  var RE_HYDROGEN_MASS = new RegExp(String.raw`(?<x>(?<=(?<!['\u2032][\-\u2010])\[(?:[^\[\]]*(?:[\-\u2010]|[A-Z][a-z]?[0-9]*,))?)[23](?=H[0-9]{0,2}(?:\]|,(?![0-9]+[a-z]?H(?![0-9]))))|(?<=\((?:[0-9]+['\u2032]?,)*[0-9]+['\u2032]?[\-\u2010])[23](?=H[0-9]{0,2}\))|(?<=\()[23](?=H[2-9][0-9]?\))|(?<![A-Za-z0-9.])[23](?=H[\-\u2010](?:label|enrich)))`, "dgu");
+  var STEREO_SUBSCRIPT = "ax|a|p|Fe|Ru|Rh|Ir|Co|Re|Mn|Mo|Si";
+  var STEREO_SUBSCRIPT_IN_LIST = "C|P|Os";
+  var LOCANT_OF_STEREO = "(?:[0-9]+[a-z]?[0-9]*)?";
+  var STEREO_ITEM = `${LOCANT_OF_STEREO}(?:[EZ]|[RS](?:${STEREO_SUBSCRIPT}|${STEREO_SUBSCRIPT_IN_LIST})?)`;
+  var STEREO_ITEM_WITH_SUBSCRIPT = `${LOCANT_OF_STEREO}[RS](?:${STEREO_SUBSCRIPT})`;
+  var RES_WITH_SUBSCRIPT = [
+    String.raw`(?<=(?:[a-z]{3}|[A-Z]{2}|[0-9)\]])[\-\u2010])(?<d>d)(?<n>[1-9][0-9]?)(?![A-Za-z0-9])`,
+    String.raw`(?<![A-Za-z0-9\-\u2010])(?<d>d)(?<n>[1-9][0-9]?)(?=[\-\u2010](?:DMSO|DMF|THF|MeOH|EtOH|MeCN|acetone|acetonitrile|benzene|chloroform|dichloromethane|ethanol|methanol|pyridine|toluene))`,
+    String.raw`\[D(?<n>[1-9][0-9]?)\]`,
+    String.raw`(?<![A-Za-z0-9])(?<d>[RS])(?<n>ax|a|p)(?=[ \-\u2010](?:(?:stereo)?isomer|enantiomer|diastereo(?:iso)?mer|epimer|configur))`,
+    String.raw`(?<=[(\[,](?:[0-9]+[a-z]?[0-9]*)?)(?<d>[RS])(?<n>${STEREO_SUBSCRIPT})(?=[,)\]])`,
+    String.raw`(?<=[(\[](?:${STEREO_ITEM}, ?)*${STEREO_ITEM}, ${LOCANT_OF_STEREO})(?<d>[RS])(?<n>${STEREO_SUBSCRIPT})(?=[,)\]])`,
+    String.raw`(?<=[(\[](?:${STEREO_ITEM}, ?)*${STEREO_ITEM_WITH_SUBSCRIPT}, ?(?:${STEREO_ITEM}, ?)*${LOCANT_OF_STEREO})(?<d>[RS])(?<n>${STEREO_SUBSCRIPT_IN_LIST})(?=(?:, ?${STEREO_ITEM})*[)\]])`,
+    String.raw`(?<=[(\[](?:${STEREO_ITEM}, ?)*${LOCANT_OF_STEREO})(?<d>[RS])(?<n>${STEREO_SUBSCRIPT_IN_LIST})(?=(?:, ?${STEREO_ITEM})*, ?${STEREO_ITEM_WITH_SUBSCRIPT}(?:, ?${STEREO_ITEM})*[)\]])`,
+    String.raw`(?<=[(\[](?:${STEREO_ITEM}, ?)*${LOCANT_OF_STEREO})(?<d>[RS])(?<n>${STEREO_SUBSCRIPT_IN_LIST})(?=(?:, ?${STEREO_ITEM})*[)\]]${HYPHEN})`
+  ].map((pattern) => new RegExp(pattern, "dgu"));
+  var RE_ONE_DEUTERIUM = new RegExp(String.raw`(?<x>(?<=(?:[a-z][\-\u2010](?:[0-9]+,)*[0-9]+|chloroform|[a-z]{2}ol)[\-\u2010])d(?![A-Za-z0-9\-\u2010\u2019\u2032']))`, "dgu");
+  var RE_OTHER_STEREO = new RegExp(String.raw`(?<x>(?<=[(,][ap])[RS](?=[,)])|(?<=\((?:(?:(?:[0-9]+[a-z]?[0-9]*)?(?:[EZMP]|[RS](?:ax|a|p|Fe)?)|[0-9]+[a-z]?[0-9]*[rs])\*?,)*(?:(?:[0-9]+[a-z]?[0-9]*)?(?=[MP])|[0-9]+[a-z]?[0-9]*(?=[rs])))[MPrs](?=\*?(?:,(?:(?:[0-9]+[a-z]?[0-9]*)?(?:[EZMP]|[RS](?:ax|a|p|Fe)?)|[0-9]+[a-z]?[0-9]*[rs])\*?)*\)[\-\u2010]))`, "dgu");
+  var RE_BONDING_NUMBER = new RegExp(String.raw`(?<x>(?<=\u03bb)[2-8](?=[\-\u2010][A-Za-z(\[]|,[0-9]+[a-z]?\u03bb))`, "dgu");
+  var RE_COPOLYMER = new RegExp(String.raw`(?<x>(?<=[\-\u2010])(?:block|graft|alt|ran|stat|b|g)(?=[\-\u2010](?:P[A-Z(]|[Pp]oly(?!mer)))|(?<=(?<![A-Za-z])(?:P|[Pp]oly)[(\[](?:[^()]|\([^()]*\))*[\-\u2010])(?:block|graft|alt|ran|stat|b|g)(?=[\-\u2010](?!(?:D|L|DL)[\-\u2010])))`, "dgu");
+  var findIsotopesInName = (text) => {
+    var _a;
+    const isStereo = ({ start, length }) => /^S(?![a-z])/u.test(text.slice(start + length)) && !/\[(?:[0-9,]+[\-\u2010])?$/u.test(text.slice(0, start));
+    const masses = [...findMassNumbers(text).filter((command) => !isStereo(command)), ...find(text, RE_HYDROGEN_MASS, "superscript")];
+    for (const { start, length } of masses) {
+      const end = start + length;
+      const match = /^[A-Z][a-z]?(?:[0-9]{1,2})?,(?<mass>[1-9][0-9]{1,2}m?)(?<element>[A-Z][a-z]?)/u.exec(text.slice(end));
+      if (!match || !((_a = MASS_NUMBERS.get(match.groups["element"])) == null ? void 0 : _a.includes(match.groups["mass"])))
+        continue;
+      const next = end + match[0].indexOf(",") + 1;
+      if (!masses.some((mass) => mass.start === next) && (match.groups["element"] !== "S" || /\[[^\[\]]*$/u.test(text.slice(0, next))))
+        masses.push({ kind: "superscript", start: next, length: match.groups["mass"].length });
+    }
+    return masses.flatMap((command) => {
+      const end = command.start + command.length;
+      const match = /^(?<element>[A-Z][a-z]?)(?<count>[0-9]{1,2})(?![0-9])/u.exec(text.slice(end));
+      return match ? [command, { kind: "subscript", start: end + match.groups["element"].length, length: match.groups["count"].length }] : [command];
+    });
+  };
+  var analyzeChemName = (text) => {
+    const isotopes = findIsotopesInName(text);
+    const withSubscripts = RES_WITH_SUBSCRIPT.flatMap((re) => [...text.matchAll(re)]).flatMap((match) => {
+      const letter = group(match, "d");
+      const { start, length } = group(match, "n");
+      return [...letter ? [{ kind: "italic", start: letter.start, length: letter.length }] : [], { kind: "subscript", start, length }];
+    });
+    const isIsotope = (index) => isotopes.some(({ kind, start, length }) => kind === "superscript" && start + length === index);
+    const isSubscript = (index) => withSubscripts.some(({ kind, start, length }) => kind === "subscript" && start <= index && index < start + length);
+    const elements = find(text, RE_ELEMENT, "italic");
+    const numbers = elements.flatMap(({ start, length }) => {
+      const digits = /^[0-9]+/u.exec(text.slice(start + length));
+      return digits ? [{ kind: "superscript", start: start + length, length: digits[0].length }] : [];
+    });
+    return [
+      ...[...findPrefixes(text), ...elements].filter(({ start, length }) => !isIsotope(start) && !isSubscript(start + length - 1)),
+      ...numbers,
+      ...findFusionLetters(text),
+      ...find(text, RE_OTHER_STEREO, "italic"),
+      ...find(text, RE_COPOLYMER, "italic"),
+      ...find(text, RE_ONE_DEUTERIUM, "italic"),
+      ...find(text, RE_BONDING_NUMBER, "superscript"),
+      ...isotopes,
+      ...withSubscripts
+    ];
+  };
+  var TEMPERATURE = String.raw`[0-9]{2}(?:\.[0-9])?(?: ?°C)?`;
+  var SIGN = String.raw`[+\-\u2010\u2212\u2013±]`;
+  var BEFORE_VALUE = String.raw`[=:~\u223c\u2248]`;
+  var RE_ALPHA_D = new RegExp(
+    String.raw`\[(?<a>a|α)\] ?(?:(?<t1>${TEMPERATURE}) ?(?<d1>D)|(?<d2>D)(?:(?<t2>${TEMPERATURE})| (?<t3>${TEMPERATURE})(?= ?(?:${BEFORE_VALUE}|${SIGN})))?)(?!${W})` + String.raw`(?:(?: ?(?:${BEFORE_VALUE}|was |of )){0,2} ?(?:[\u2014${SIGN.slice(1)} ?)?[0-9]+(?:\.[0-9]+)?(?: ?± ?[0-9]+(?:\.[0-9]+)?)? ?°?)?` + String.raw`(?: ?\((?<conditions>[^()\[\]\r\n]*)\)|,? (?<open>c(?:\.? ?= ?|\. ?| )[0-9]+(?:\.[0-9]+)?(?:, (?:in )?[A-Za-z0-9/]+)?))?`,
+    "dgu"
+  );
+  var RE_CONCENTRATION = new RegExp("(?<=^|[,;] )(?<x>c)(?=\\.? ?=? ?[0-9])", "dgu");
+  var SOLVENTS_WITH_DIGITS = "CHCl3 CDCl3 CH2Cl2 CCl4 CH3OH CD3OD C2H5OH CF3CH2OH CH3CN CD3CN H2O D2O C6H6 C5H5N CS2 CH3NO2";
+  var SOLVENT = `(?:${SOLVENTS_WITH_DIGITS.replaceAll(" ", "|")}|[A-Za-z]+)`;
+  var RE_SOLVENTS = new RegExp(`^(?:in )?${SOLVENT}(?:[/:,\\-‐– ]+${SOLVENT})*$`, "u");
+  var RE_SOLVENT_DIGITS = new RegExp("(?<=[A-Za-z)])(?<!(?:^|[,;] )c)(?<x>[0-9]+)", "dgu");
+  var analyzeOpticalRotation = (text) => {
+    var _a;
+    const commands = [];
+    for (const match of text.matchAll(RE_ALPHA_D)) {
+      const add = (name, kind) => {
+        const g = group(match, name);
+        if (g)
+          commands.push({ kind, start: g.start, length: g.length });
+      };
+      const a = group(match, "a");
+      if (a.text !== "α")
+        commands.push({ kind: "replace", start: a.start, length: a.length, text: "α" });
+      add("d1", "subscript");
+      add("d2", "subscript");
+      add("t1", "superscript");
+      add("t2", "superscript");
+      add("t3", "superscript");
+      const conditions = (_a = group(match, "conditions")) != null ? _a : group(match, "open");
+      const concentration = conditions ? find(conditions.text, RE_CONCENTRATION, "italic") : [];
+      if (conditions && (concentration.length > 0 || RE_SOLVENTS.test(conditions.text)))
+        for (const command of [...concentration, ...find(conditions.text, RE_SOLVENT_DIGITS, "subscript")])
+          commands.push({ ...command, start: command.start + conditions.start });
+    }
+    return commands;
+  };
+  var AFTER_COMMA = String.raw`Int\.? Ed\b|Part |Sect\b|Ser\b|Sci\.? (?:Ser|Ed)\b|Gen\.? Subj\b|Div\b|Perkin |Dalton |Faraday |Chem\.? Commun\b|Trends |[A-Z] [0-9]|[A-E]:|Funct\b|Genet\b|Cryst\.? Eng\b|Sulfur\b|(?:and )?Silicon\b|Surfactants\b|Deterg|Seifen?\b|Anstrichm|Nucleotides\b|Nanotubes\b|Carbon Nanostruct`;
+  var COLON = String.raw`(?:(?<=[A-Za-z]{3}\.|(?:Sect\.?|Part|Ser\.?|,) [A-Z]|[a-z]{3}\. [A-E]): ?(?=[A-Z])|(?<=Sect\.? [A-Z]): ?(?=[a-z])|: (?=Proc\b|Struct\b)|(?<=Drug Targets): (?=[A-Z])|(?<=Tetrahedron): (?=Asymmetry\b))`;
+  var AFTER_DASH = String.raw`[Ee]ur\.? J\b|A European |Asian J\b|An Asian |(?:Lung|Cell|Heart|Renal|Endocrinol|Gastrointest|Regul)\b`;
+  var WORD = String.raw`${W}+(?:(?:\.?${HYPHEN}|'|\.?/|\.(?=[A-Z]\.))${W}+)*\.?`;
+  var PLACE = String.raw`\([A-Z][A-Za-z]*(?:,? [A-Z][A-Za-z]*)*\)`;
+  var NAME = String.raw`(?<name>${WORD}(?: (?:& )?${WORD}| ?[\-\u2010\u2013\u2014] ?(?=${AFTER_DASH})${WORD}|(?<=\(BBA\)) ?[\-\u2010\u2013\u2014] ?${WORD}|, (?=${AFTER_COMMA})${WORD}|(?<=Biophys\.? Acta), (?=[A-Z])${WORD}|${COLON}${WORD}| ${PLACE})*)`;
+  var YEAR = String.raw`(?<year>\d\d\d\d)`;
+  var MONTH = "(January|February|March|April|May|June|July|August|September|October|November|December|Jan.|Feb.|Mar.|Apr.|May.|Jun.|Jul.|Aug.|Sept.|Oct.|Nov.|Dec.)";
+  var VOLUME = String.raw`(?<volume>(ED${HYPHEN})?[A-Z]?\d+(${RANGE}\d+)?)`;
+  var NO = String.raw`\d+`;
+  var PAGES = String.raw`(Unit \d+(\.\d+)*|[A-Z]{3,}\.\d+${HYPHEN}\d+\.\d{4}|[A-Za-z]{2,8}${HYPHEN}\d{4}${HYPHEN}\d{4}|[A-Za-z]{0,4}\d+([A-Za-z]{1,2}\d+|[A-Z](?!\w))?(${RANGE}[A-Za-z]{0,4}\d+([A-Z](?!\w))?)?([ .]e\d+)?)`;
+  var JOURNAL_STYLES = [
+    {
+      // ACS: J. Am. Chem. Soc. 2001, 123, 4567-4569.
+      pattern: String.raw`${NAME} ${YEAR}, ${VOLUME}(\(${NO}\))?, ${PAGES}`,
+      format: [["name", "italic"], ["year", "bold"], ["volume", "italic"]]
+    },
+    {
+      // Nature: J. Am. Chem. Soc. 123, 4567-4569 (2001).
+      pattern: String.raw`${NAME} ${VOLUME}(\(${NO}\))?, ${PAGES} \(${YEAR}\)`,
+      format: [["name", "italic"], ["volume", "bold"]]
+    },
+    {
+      // IEEE Transactions on Image Processing, vol. 19, no. 9, pp. 2265-77, 2010.
+      pattern: String.raw`${NAME}, ([Vv]ol\. ${VOLUME}, ([Nn]o\. ${NO}, )?pp\. ${PAGES}, (${MONTH} )?${YEAR}|to be published)`,
+      format: [["name", "italic"]]
+    }
+  ];
+  var JOURNAL_REGEXES = JOURNAL_STYLES.map(({ pattern, format: format2 }) => ({
+    whole: new RegExp(String.raw`^${pattern}\.?\s*$`, "du"),
+    part: new RegExp(String.raw`${B}${pattern}\.`, "dgu"),
+    format: format2
+  }));
+  var analyzeJournalReference = (text) => {
+    const toCommands = (match, format2) => format2.map(([name, kind]) => {
+      const { start, length } = group(match, name);
+      return { kind, start, length };
+    });
+    for (const { whole, format: format2 } of JOURNAL_REGEXES) {
+      const match = whole.exec(text);
+      if (match)
+        return toCommands(match, format2);
+    }
+    return JOURNAL_REGEXES.flatMap(({ part, format: format2 }) => [...text.matchAll(part)].flatMap((match) => toCommands(match, format2)));
+  };
+  var analyzeStyleByChar = (withSurrogatePairs, sansSerif = false) => (text) => {
+    let end = 0;
+    const chars = [...text].map((char) => ({ char, start: end, length: (end += char.length, char.length) }));
+    const isStyled = (c) => FROM_SUBSCRIPT.has(c) || FROM_SUPERSCRIPT.has(c) && (withSurrogatePairs || c.length === 1) || withSurrogatePairs && FROM_MATH.has(c);
+    const isStylable = (c) => TO_SUBSCRIPT.has(c) || style(c, "superscript", withSurrogatePairs) !== void 0 || TO_SMALL_CAPITAL.has(c.toUpperCase()) || withSurrogatePairs && hasMathCharacter(c);
+    const unstyle2 = chars.some(({ char }) => isStyled(char));
+    const target = unstyle2 ? isStyled : isStylable;
+    return chars.filter(({ char }) => target(char)).reverse().map(({ start, length }) => unstyle2 ? { kind: "unstyleByChar", start, length } : { kind: "styleByChar", start, length, withSurrogatePairs, sansSerif });
+  };
+
+  // ../ChemFormatter.WebAddIn/src/core/features.ts
+  var normalized = (analyze) => (text) => analyze(normalize(text));
+  var FEATURES = {
+    subDigits: normalized(analyzeSubDigits),
+    chemFormula: normalized(analyzeChemFormula(false)),
+    ionFormula: normalized(analyzeIonFormula(false)),
+    chemName: normalized(analyzeChemName),
+    citation: normalized(analyzeJournalReference),
+    opticalRotation: normalized(analyzeOpticalRotation),
+    styleAsChar: analyzeStyleByChar(false)
+  };
+  var FEATURES_WITHOUT_ISOTOPES = {
+    ...FEATURES,
+    chemFormula: normalized(analyzeChemFormula(true)),
+    ionFormula: normalized(analyzeIonFormula(true))
+  };
+  var featuresWithSurrogatePairs = (features, sansSerif = false) => ({ ...features, styleAsChar: analyzeStyleByChar(true, sansSerif) });
+
+  // ../ChemFormatter.WebAddIn/src/core/commands.ts
+  function nextScript(script) {
+    switch (script) {
+      case "normal":
+        return "subscript";
+      case "subscript":
+        return "superscript";
+      case "superscript":
+        return "normal";
+    }
+  }
+
+  // ../ChemFormatter.WebAddIn/src/core/unicode.ts
+  var withCharacters = (analyze, withSurrogatePairs = false) => (text) => {
+    const plain = toPlain(text, withSurrogatePairs);
+    const startOf = (index) => {
+      var _a, _b;
+      return (_b = (_a = plain[index]) == null ? void 0 : _a.start) != null ? _b : text.length;
+    };
+    const commands = [];
+    const chars = /* @__PURE__ */ new Map();
+    for (const found of analyze(plain.map((c) => c.char).join(""))) {
+      const { kind, start, length } = found;
+      const command = { ...found, start: startOf(start), length: startOf(start + length) - startOf(start) };
+      let convert2;
+      if (kind === "smallCaps") {
+        convert2 = toSmallCapitals;
+      } else if (kind === "subscript" || kind === "superscript" || kind === "changeScript") {
+        const script = kind === "changeScript" ? nextScript(plain[start].script) : kind;
+        convert2 = (char) => style(toHyphenMinus(normalize(char)), script, withSurrogatePairs);
+      } else {
+        commands.push(command);
+        continue;
+      }
+      const converted = plain.slice(start, start + length).map((c) => convert2(c.char));
+      const isMissing = converted.includes(void 0);
+      if (isMissing)
+        commands.push(command);
+      converted.forEach((char, i) => isMissing ? chars.delete(start + i) : chars.set(start + i, char));
+    }
+    for (const [index, char] of [...chars].sort(([a], [b]) => b - a)) {
+      const { start, length } = plain[index];
+      if (char !== text.slice(start, start + length))
+        commands.push({ kind: "character", start, length, text: char });
+    }
+    return commands;
+  };
+  function toPlain(text, withSurrogatePairs) {
+    let start = 0;
+    return [...text].flatMap((original) => {
+      const { char, script, math } = unstyle(original);
+      const isStyled = !math && char !== original && (withSurrogatePairs || original.length === 1);
+      return (isStyled ? [char] : original.split("")).map((c) => {
+        const length = isStyled ? original.length : 1;
+        start += length;
+        return { char: c, script, start: start - length, length };
+      });
+    });
+  }
+  var withMathCharacters = (analyze, sansSerif = false) => (text) => {
+    let end = 0;
+    const plain = [...text].flatMap((original) => {
+      const { char, math } = unstyle(original);
+      return (math ? [char] : original.split("")).map((c) => {
+        const length = math ? original.length : 1;
+        end += length;
+        return { char: c, math, start: end - length, length };
+      });
+    });
+    const startOf = (index) => {
+      var _a, _b;
+      return (_b = (_a = plain[index]) == null ? void 0 : _a.start) != null ? _b : text.length;
+    };
+    const commands = [];
+    const characters = [];
+    const styles = plain.map(() => ({ bold: false, italic: false }));
+    const replaced = /* @__PURE__ */ new Set();
+    for (const found of analyze(plain.map((c) => c.char).join(""))) {
+      const { kind, start, length } = found;
+      const command = { ...found, start: startOf(start), length: startOf(start + length) - startOf(start) };
+      if (kind === "bold" || kind === "italic") {
+        styles.slice(start, start + length).forEach((s) => {
+          s[kind] = true;
+        });
+      } else if (command.kind === "character" || command.kind === "replace" && command.length !== length) {
+        characters.push({ kind: "character", start: command.start, length: command.length, text: command.text });
+        for (let i = start; i < start + length; i++)
+          replaced.add(i);
+      } else {
+        commands.push(command);
+        if (found.kind === "replace")
+          found.text.split("").forEach((char, i) => {
+            plain[start + i].char = char;
+          });
+      }
+    }
+    plain.forEach(({ char, math: before, start, length }, i) => {
+      const wanted = styles[i];
+      if (replaced.has(i) || !(wanted.bold || wanted.italic))
+        return;
+      const math = toMathCharacter(char, wanted.bold || Boolean(before == null ? void 0 : before.bold), wanted.italic || Boolean(before == null ? void 0 : before.italic), sansSerif);
+      if (!math)
+        return;
+      const { bold, italic } = math;
+      if (math.text !== text.slice(start, start + length))
+        characters.push({ kind: "character", start, length, text: math.text, math: { bold, italic } });
+      wanted.bold && (wanted.bold = !bold);
+      wanted.italic && (wanted.italic = !italic);
+    });
+    for (const kind of ["bold", "italic"]) {
+      for (let i = 0; i < plain.length; i++) {
+        const first = i;
+        while (i < plain.length && styles[i][kind])
+          i++;
+        if (i > first)
+          commands.push({ kind, start: startOf(first), length: startOf(i) - startOf(first) });
+      }
+    }
+    return [...commands, ...characters.sort((a, b) => b.start - a.start)];
+  };
+  function featuresWithMathCharacters(features, sansSerif = false) {
+    const entries = Object.entries(features).map(([name, analyze]) => [name, name === "styleAsChar" ? analyze : withMathCharacters(analyze, sansSerif)]);
+    return Object.fromEntries(entries);
+  }
+  function featuresWithCharacters(features, withSurrogatePairs = false) {
+    const entries = Object.entries(features).map(([name, analyze]) => [name, name === "styleAsChar" ? analyze : withCharacters(analyze, withSurrogatePairs)]);
+    return Object.fromEntries(entries);
+  }
+  function formatWithUnicode(original, analyze) {
+    const chars = original.split("");
+    const rest = [];
+    for (const command of withCharacters(analyze)(original)) {
+      if (command.kind === "replace" || command.kind === "character")
+        chars.splice(command.start, command.length, ...command.text.split(""));
+      else
+        rest.push(command);
+    }
+    return { text: chars.join(""), rest };
+  }
+
+  // ../ChemFormatter.WebAddIn/src/core/ambiguity.ts
+  var NONMETAL = "(?:Si|Cl|Br|Se|[HBCNOFPSI])";
+  var PART = String.raw`[A-Z][a-z]?\d*`;
+  var RE_ONE_DIGIT = new RegExp(
+    String.raw`(?<![A-Za-z0-9)\]}]|${DECORATED_CP})(?:${PART}|\((?:${PART}|\((?:${PART})+\)\d*)+\)\d*)*(?<=(?:${NONMETAL}|Me|Et|Bu|Ph|Cp|\))[2-7])(?:\+|${MINUS})(?![A-Za-z0-9(])`,
+    "gu"
+  );
+  var RE_DASH = new RegExp(
+    String.raw`(?:(?<![A-Za-z0-9)\]}]|${DECORATED_CP})(?:${PART}|\((?:${PART})+\)\d*)+|\[[^\[\]\s]+(?: [+\-\u2212\u2010\u2013] [^\[\]\s]+)*\]\d?)[\u2010\u2013](?=[\s,.;:)\]]|$)`,
+    "gu"
+  );
+  var RE_COMMON = /^(?:S|Se|P|C|B|Si)\d[+\-]$/;
+  var convert = (text, map) => text.split("").map((c) => {
+    var _a;
+    return (_a = map.get(c)) != null ? _a : c;
+  }).join("");
+  var show = (ion, chargeLength) => ion.slice(0, -chargeLength).replace(/\d+/g, (n) => convert(n, TO_SUBSCRIPT)) + convert(ion.slice(-chargeLength), TO_SUPERSCRIPT);
+  var withAtoms = (ion) => show(ion, 1);
+  var withCharge = (ion) => show(ion, 2);
+  function findAmbiguousIons(original, { ionFormula: ionFormula2 } = FEATURES) {
+    const text = normalize(original);
+    const hydrocarbons = findHydrocarbonIons(text).map(({ 0: match, index }) => ({ index, formula: text.slice(index, index + match.length + 1), end: index + match.length + 1 })).filter(({ end }) => !/^[A-Za-z0-9(]/.test(text.slice(end))).map(({ index, formula }) => ({ index, formula, isHydrocarbon: true }));
+    const dashes = [...text.matchAll(RE_DASH)].map(({ 0: match, index }) => {
+      const formula = original.slice(index, index + match.length);
+      const ion = `${formula.slice(0, -1)}-`;
+      const show2 = (s) => formatWithUnicode(s, ionFormula2).text;
+      return { formula, read: show2(formula), other: show2(ion), dash: formula.slice(-1) };
+    });
+    const oneDigit = [...text.matchAll(RE_ONE_DIGIT)].map(({ 0: formula, index }) => ({ index, formula, isHydrocarbon: false }));
+    const digits = [...oneDigit, ...hydrocarbons].sort((a, b) => a.index - b.index).map((ion) => ({ ...ion, formula: toHyphenMinus(ion.formula) })).filter(({ formula }) => !RE_COMMON.test(formula)).flatMap(({ formula, isHydrocarbon }) => {
+      const read = formatWithUnicode(formula, ionFormula2).text;
+      const atoms = withAtoms(formula);
+      const other = read !== atoms ? atoms : isHydrocarbon || formula === "N3-" || formula.endsWith("+") && isHalideOrHydroxide(formula.slice(0, -1)) ? withCharge(formula) : void 0;
+      return other ? [{ formula, read, other }] : [];
+    });
+    return [...dashes, ...digits];
+  }
+  function featuresWithWarnings(found, features = FEATURES) {
+    const ionFormula2 = (text) => {
+      found.push(...findAmbiguousIons(text, features));
+      return features.ionFormula(text);
+    };
+    return { ...features, ionFormula: ionFormula2 };
+  }
+  var MAX_WARNINGS = 5;
+  function describe(ions, locale) {
+    const ja = locale.toLowerCase().startsWith("ja");
+    const different = [...new Map(ions.map((ion) => [ion.formula, ion])).values()];
+    const lines = different.slice(0, MAX_WARNINGS).map(({ formula, read, other, dash }) => dash && ja ? `${formula} の「${dash}」はダッシュかハイフンなので、電荷にしませんでした。電荷なら、マイナス (−) か半角の - に直してください。` : dash ? `The "${dash}" in ${formula} is a dash or a hyphen, so it was not read as a charge. If it is a charge, change it to a minus sign (−) or -.` : ja ? `${formula} を ${read} としました。${other} の可能性もあります。` : `${formula} was read as ${read}. It could also be ${other}.`);
+    const more = different.length - MAX_WARNINGS;
+    if (more > 0)
+      lines.push(ja ? `ほかに ${more} 種類のイオンがあいまいです。` : `Ambiguous ions not shown: ${more}.`);
+    return lines;
+  }
+
+  // src/strings.ts
+  var EN = {
+    subDigits: "Sub. Digit Change",
+    chemFormula: "Chem Formula",
+    ionFormula: "Ion Formula",
+    chemName: "Chem Name",
+    citation: "Citation",
+    opticalRotation: "Optical Rotation",
+    styleAsChar: "Style as char",
+    nmr: "NMR Spec",
+    nmrFormat: "NMR Format",
+    useCharacters: "Use Unicode characters for subscripts and superscripts, such as CH₃OH",
+    useMathCharacters: "Use Unicode characters for bold and italic, such as 𝑡-BuOH",
+    useSurrogatePairs: "Also use Unicode characters that take two UTF-16 code units, such as bold and italic 𝑡𝑒𝑟𝑡 and 𝟏𝐚 (only with Style as char) and superscript q",
+    useSansSerif: "Use sans-serif characters for bold and italic, such as 𝘵𝘦𝘳𝘵 and 𝟭𝗮",
+    ignoreIsotopes: "Do not read isotopes in formulas: 13CO2 is 13 molecules of CO₂, not ¹³CO₂",
+    sidebar: "Show sidebar",
+    instruction: "Select text and click a button.",
+    instructionCells: "Select cells and click a button.",
+    working: "Formatting...",
+    done: "Done.",
+    noSelection: "Select the text to format.",
+    noCells: "Select cells that contain text. Numbers, dates, and formulas are not formatted.",
+    missingCharacters: "Some characters were not formatted, because they have no subscript or superscript form.",
+    nothingFound: "There was nothing to format in the selection.",
+    nmrNotRecognized: "The selection could not be read as NMR data."
+  };
+  var JA = {
+    subDigits: "添字の上下",
+    chemFormula: "化学式",
+    ionFormula: "イオン式",
+    chemName: "化合物名",
+    citation: "文献引用",
+    opticalRotation: "比旋光度",
+    styleAsChar: "文字でスタイル",
+    nmr: "NMR書式設定",
+    nmrFormat: "NMR書式",
+    useCharacters: "下付きと上付きに、書式の代わりに Unicode の文字を使う (CH₃OH など)",
+    useMathCharacters: "太字と斜体に、書式の代わりに Unicode の文字を使う (𝑡-BuOH など)",
+    useSurrogatePairs: "UTF-16 で 2 文字分になる Unicode の文字も使う (「文字でスタイル」での太字と斜体の 𝑡𝑒𝑟𝑡、𝟏𝐚 や、上付きの q など)",
+    useSansSerif: "太字と斜体にサンセリフ体の文字を使う (𝘵𝘦𝘳𝘵、𝟭𝗮 など)",
+    ignoreIsotopes: "化学式とイオン式で同位体を認識しない (13CO2 は、¹³CO₂ ではなく 13 個の CO₂)",
+    sidebar: "サイドバーを表示",
+    instruction: "文字列を選択し、ボタンをクリックしてください。",
+    instructionCells: "セルを選択し、ボタンをクリックしてください。",
+    working: "書式を設定しています...",
+    done: "完了しました。",
+    noSelection: "書式を整える文字列を選択してください。",
+    noCells: "文字列の入ったセルを選択してください。数値、日付、数式は対象外です。",
+    missingCharacters: "下付きや上付きの形がない文字があったため、一部の書式は設定していません。",
+    nothingFound: "選択範囲に、書式を整える対象がありませんでした。",
+    nmrNotRecognized: "選択範囲を NMR のデータとして読み取れませんでした。"
+  };
+  var textsFor = (locale) => locale.toLowerCase().startsWith("ja") ? JA : EN;
+
+  // src/addon.ts
+  var USE_CHARACTERS_PROPERTY = "Use Characters";
+  var USE_MATH_CHARACTERS_PROPERTY = "Use Math Characters";
+  var USE_SURROGATE_PAIRS_PROPERTY = "Use Surrogate Pairs";
+  var USE_SANS_SERIF_PROPERTY = "Use Sans Serif";
+  var IGNORE_ISOTOPES_PROPERTY = "Ignore Isotopes";
+  function getSettings() {
+    const properties = PropertiesService.getUserProperties().getProperties();
+    const isOn = (name) => properties[name] === "true";
+    return { useCharacters: isOn(USE_CHARACTERS_PROPERTY), useMathCharacters: isOn(USE_MATH_CHARACTERS_PROPERTY), useSurrogatePairs: isOn(USE_SURROGATE_PAIRS_PROPERTY), useSansSerif: isOn(USE_SANS_SERIF_PROPERTY), ignoreIsotopes: isOn(IGNORE_ISOTOPES_PROPERTY) };
+  }
+  function featuresWithSettings(canFormatScripts, ambiguous) {
+    const { useCharacters, useMathCharacters, useSurrogatePairs, useSansSerif, ignoreIsotopes } = getSettings();
+    let features = ignoreIsotopes ? FEATURES_WITHOUT_ISOTOPES : FEATURES;
+    if (ambiguous)
+      features = featuresWithWarnings(ambiguous, features);
+    if (!canFormatScripts)
+      features = featuresWithCharacters(features);
+    else if (useCharacters)
+      features = featuresWithCharacters(features, useSurrogatePairs);
+    if (useMathCharacters)
+      features = featuresWithMathCharacters(features, useSansSerif);
+    return useSurrogatePairs ? featuresWithSurrogatePairs(features, useSansSerif) : features;
+  }
+  function setUseCharacters(value) {
+    PropertiesService.getUserProperties().setProperty(USE_CHARACTERS_PROPERTY, String(value));
+  }
+  function setUseMathCharacters(value) {
+    PropertiesService.getUserProperties().setProperty(USE_MATH_CHARACTERS_PROPERTY, String(value));
+  }
+  function setUseSurrogatePairs(value) {
+    PropertiesService.getUserProperties().setProperty(USE_SURROGATE_PAIRS_PROPERTY, String(value));
+  }
+  function setUseSansSerif(value) {
+    PropertiesService.getUserProperties().setProperty(USE_SANS_SERIF_PROPERTY, String(value));
+  }
+  function setIgnoreIsotopes(value) {
+    PropertiesService.getUserProperties().setProperty(IGNORE_ISOTOPES_PROPERTY, String(value));
+  }
+  var texts = () => textsFor(Session.getActiveUserLocale());
+  function sidebarSettings(canFormatScripts) {
+    const t = texts();
+    const { useCharacters, useMathCharacters, useSurrogatePairs, useSansSerif, ignoreIsotopes } = getSettings();
+    const mathCharacters = ["setUseMathCharacters", t.useMathCharacters, useMathCharacters];
+    const sansSerif = ["setUseSansSerif", t.useSansSerif, useSansSerif];
+    const isotopes = ["setIgnoreIsotopes", t.ignoreIsotopes, ignoreIsotopes];
+    return !canFormatScripts ? [mathCharacters, sansSerif, isotopes] : [
+      ["setUseCharacters", t.useCharacters, useCharacters],
+      mathCharacters,
+      ["setUseSurrogatePairs", t.useSurrogatePairs, useSurrogatePairs],
+      sansSerif,
+      isotopes
+    ];
+  }
+  function createAddOn(host) {
+    function run(name, ambiguous) {
+      const start = Date.now();
+      const result = host.run(name, featuresWithSettings(host.canFormatScripts, ambiguous));
+      console.log(`${name}: ${result}, ${Date.now() - start} ms`);
+      return result;
+    }
+    return {
+      onOpen() {
+        var _a;
+        const t = texts();
+        const menu = host.getUi().createAddonMenu();
+        for (const name of host.names)
+          menu.addItem(t[name], name);
+        (_a = host.extendMenu) == null ? void 0 : _a.call(host, menu);
+        menu.addSeparator().addItem(t.sidebar, "showSidebar").addToUi();
+      },
+      runFromMenu(name) {
+        const result = run(name);
+        if (result !== "done")
+          host.notify(texts()[result]);
+      },
+      /** Returns what to tell the user. */
+      runFromSidebar(name) {
+        const known = host.names.find((n) => n === name);
+        if (!known)
+          throw new Error(`Unknown feature: ${name}`);
+        const ambiguous = [];
+        const result = run(known, ambiguous);
+        return [texts()[result], ...describe(ambiguous, Session.getActiveUserLocale())].join("\n");
+      },
+      showSidebar() {
+        var _a, _b, _c;
+        const t = texts();
+        const formats = (_a = host.nmrFormats) == null ? void 0 : _a.call(host);
+        const template = HtmlService.createTemplateFromFile("sidebar");
+        Object.assign(template, {
+          instruction: t[host.instruction],
+          working: t.working,
+          buttons: host.names.map((name) => [name, t[name]]),
+          nmrFormat: t.nmrFormat,
+          nmrFormats: (_b = formats == null ? void 0 : formats.labels) != null ? _b : [],
+          currentNmrFormat: (_c = formats == null ? void 0 : formats.current) != null ? _c : "",
+          settings: sidebarSettings(host.canFormatScripts)
+        });
+        host.getUi().showSidebar(template.evaluate().setTitle("ChemFormatter"));
+      }
+    };
+  }
+  var CHECKS = [
+    ["chemFormula", "HC#CCH2OH", "subscript 6+1, replace 2+1"],
+    ["ionFormula", "SO42-", "subscript 2+2, superscript 3+2"],
+    ["chemName", "(2E,4Z)-hexa-2,4-diene", "italic 2+1, italic 5+1"],
+    ["citation", "J. Am. Chem. Soc. 2017, 123, 1-10.", "italic 0+17, bold 18+4, italic 24+3"],
+    ["opticalRotation", "[a]D20 +25.5 (c 1.5)", "replace 1+1, subscript 3+1, superscript 4+2, italic 14+1"],
+    // Letters of any language are word characters, so nothing is found.
+    ["chemName", "化合物t-ブチル", ""]
+  ];
+  function checkRuntime() {
+    const show2 = (c) => `${c.kind} ${c.start}+${c.length}`;
+    for (const [name, text, expected] of CHECKS) {
+      const actual = FEATURES[name](text).map(show2).join(", ");
+      if (actual !== expected)
+        throw new Error(`${name} "${text}": expected "${expected}", but got "${actual}"`);
+    }
+    const start = Date.now();
+    FEATURES.chemName("(2E,4Z)-hexa-2,4-diene, ".repeat(1e3));
+    console.log(`OK. Analysis of 24,000 characters: ${Date.now() - start} ms`);
+  }
+
+  // src/slides.ts
+  function format(analyze) {
+    const parts = selectedRanges().flatMap(paragraphsIn);
+    if (parts.every((part) => part.content.trim() === ""))
+      return "noSelection";
+    const work = parts.map((part) => ({ part, commands: analyze(part.content) }));
+    if (work.every(({ commands }) => commands.length === 0))
+      return "nothingFound";
+    for (const { part, commands } of work.reverse())
+      for (const command of commands)
+        apply(part, command);
+    return "done";
+  }
+  function selectedRanges() {
+    const selection = SlidesApp.getActivePresentation().getSelection();
+    switch (selection == null ? void 0 : selection.getSelectionType()) {
+      case SlidesApp.SelectionType.TEXT:
+        return [selection.getTextRange()];
+      case SlidesApp.SelectionType.TABLE_CELL:
+        return selection.getTableCellRange().getTableCells().flatMap(textOf);
+      case SlidesApp.SelectionType.PAGE_ELEMENT:
+        return selection.getPageElementRange().getPageElements().flatMap(textsIn);
+      default:
+        return [];
+    }
+  }
+  function textsIn(element) {
+    switch (element.getPageElementType()) {
+      case SlidesApp.PageElementType.SHAPE:
+        return [element.asShape().getText()];
+      case SlidesApp.PageElementType.GROUP:
+        return element.asGroup().getChildren().flatMap(textsIn);
+      case SlidesApp.PageElementType.TABLE: {
+        const table = element.asTable();
+        const ranges = [];
+        for (let row = 0; row < table.getNumRows(); row++)
+          for (let column = 0; column < table.getNumColumns(); column++)
+            ranges.push(...textOf(table.getCell(row, column)));
+        return ranges;
+      }
+      default:
+        return [];
+    }
+  }
+  function textOf(cell) {
+    const range = cell.getText();
+    return range ? [range] : [];
+  }
+  function paragraphsIn(range) {
+    let start = 0;
+    return range.asString().split("\n").map((content) => {
+      const part = { range, start, content };
+      start += content.length + 1;
+      return part;
+    });
+  }
+  function apply({ range, start: offset, content }, command) {
+    var _a, _b, _c, _d;
+    const start = offset + command.start;
+    const text = range.getRange(start, start + command.length);
+    switch (command.kind) {
+      case "italic":
+        text.getTextStyle().setItalic(true);
+        break;
+      case "bold":
+        text.getTextStyle().setBold(true);
+        break;
+      case "smallCaps":
+        text.setText(toSmallCapitals(content.slice(command.start, command.start + command.length)));
+        break;
+      case "subscript":
+      case "superscript":
+        setScript(text, command.kind);
+        break;
+      case "changeScript":
+        setScript(text, nextScript(scriptOf(range.getRange(start, start + 1))));
+        break;
+      case "replace":
+        text.setText(command.text);
+        break;
+      case "character":
+        if (!command.math)
+          setScript(text, "normal");
+        if ((_a = command.math) == null ? void 0 : _a.bold)
+          text.getTextStyle().setBold(false);
+        if ((_b = command.math) == null ? void 0 : _b.italic)
+          text.getTextStyle().setItalic(false);
+        text.setText(command.text);
+        break;
+      case "styleByChar": {
+        const script = scriptOf(text);
+        const plain = content[command.start];
+        const char = script === "normal" ? void 0 : style(plain, script, command.withSurrogatePairs);
+        if (char !== void 0) {
+          setScript(text, "normal");
+          text.setText(char);
+        } else if (script === "normal" && command.withSurrogatePairs) {
+          const textStyle = text.getTextStyle();
+          const math = toMathCharacter(plain, Boolean(textStyle.isBold()), Boolean(textStyle.isItalic()), command.sansSerif);
+          if (!math)
+            break;
+          if (math.bold)
+            textStyle.setBold(false);
+          if (math.italic)
+            textStyle.setItalic(false);
+          text.setText(math.text);
+        }
+        break;
+      }
+      case "unstyleByChar": {
+        const plain = unstyle(content.slice(command.start, command.start + command.length));
+        if (!plain.math)
+          setScript(text, plain.script);
+        if ((_c = plain.math) == null ? void 0 : _c.bold)
+          text.getTextStyle().setBold(true);
+        if ((_d = plain.math) == null ? void 0 : _d.italic)
+          text.getTextStyle().setItalic(true);
+        text.setText(plain.char);
+        break;
+      }
+    }
+  }
+  function scriptOf(text) {
+    switch (text.getTextStyle().getBaselineOffset()) {
+      case SlidesApp.TextBaselineOffset.SUBSCRIPT:
+        return "subscript";
+      case SlidesApp.TextBaselineOffset.SUPERSCRIPT:
+        return "superscript";
+      default:
+        return "normal";
+    }
+  }
+  function setScript(text, script) {
+    const { NONE, SUBSCRIPT, SUPERSCRIPT } = SlidesApp.TextBaselineOffset;
+    text.getTextStyle().setBaselineOffset({ normal: NONE, subscript: SUBSCRIPT, superscript: SUPERSCRIPT }[script]);
+  }
+
+  // src/main-slides.ts
+  var addOn = createAddOn({
+    names: ["subDigits", "chemFormula", "ionFormula", "chemName", "citation", "opticalRotation", "styleAsChar"],
+    getUi: () => SlidesApp.getUi(),
+    run: (name, features) => format(features[name]),
+    notify: (text) => SlidesApp.getUi().alert(text),
+    instruction: "instruction",
+    canFormatScripts: true
+  });
+  var { onOpen, showSidebar, runFromSidebar } = addOn;
+  var onInstall = onOpen;
+  var subDigits = () => addOn.runFromMenu("subDigits");
+  var chemFormula = () => addOn.runFromMenu("chemFormula");
+  var ionFormula = () => addOn.runFromMenu("ionFormula");
+  var chemName = () => addOn.runFromMenu("chemName");
+  var citation = () => addOn.runFromMenu("citation");
+  var opticalRotation = () => addOn.runFromMenu("opticalRotation");
+  var styleAsChar = () => addOn.runFromMenu("styleAsChar");
+  return __toCommonJS(main_slides_exports);
+})();
+function onOpen() { return ChemFormatter.onOpen(); }
+function onInstall() { return ChemFormatter.onInstall(); }
+function subDigits() { return ChemFormatter.subDigits(); }
+function chemFormula() { return ChemFormatter.chemFormula(); }
+function ionFormula() { return ChemFormatter.ionFormula(); }
+function chemName() { return ChemFormatter.chemName(); }
+function citation() { return ChemFormatter.citation(); }
+function opticalRotation() { return ChemFormatter.opticalRotation(); }
+function showSidebar() { return ChemFormatter.showSidebar(); }
+function runFromSidebar(name) { return ChemFormatter.runFromSidebar(name); }
+function setIgnoreIsotopes(value) { return ChemFormatter.setIgnoreIsotopes(value); }
+function setUseMathCharacters(value) { return ChemFormatter.setUseMathCharacters(value); }
+function setUseSansSerif(value) { return ChemFormatter.setUseSansSerif(value); }
+function checkRuntime() { return ChemFormatter.checkRuntime(); }
+function styleAsChar() { return ChemFormatter.styleAsChar(); }
+function setUseCharacters(value) { return ChemFormatter.setUseCharacters(value); }
+function setUseSurrogatePairs(value) { return ChemFormatter.setUseSurrogatePairs(value); }
