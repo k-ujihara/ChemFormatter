@@ -29,8 +29,8 @@ function load(dir: string): Record<string, (arg?: string | boolean) => unknown> 
 
 // Runs the built file as Apps Script does: as a plain script whose functions are global.
 test("the built script for Google Docs works", () => {
-  assert.deepEqual(scopes("dist"), ["documents.currentonly", "script.container.ui"]);
-  runInThisContext(readFileSync(path("dist/Code.js"), "utf8"));
+  assert.deepEqual(scopes("dist-docs"), ["documents.currentonly", "script.container.ui"]);
+  runInThisContext(readFileSync(path("dist-docs/Code.js"), "utf8"));
   const script = globalThis as unknown as Record<string, (arg?: string | boolean) => unknown>;
 
   script.checkRuntime!();

@@ -18,8 +18,8 @@ npm run build
 
 1. Google ドキュメントでテスト用の文書を作り、「拡張機能」>「Apps Script」を開きます。
 2. 「プロジェクトの設定」で、マニフェスト ファイル `appsscript.json` をエディタに表示する設定をオンにします。
-3. `appsscript.json` と `コード.gs` (英語表示では `Code.gs`) の内容を、それぞれ `dist/appsscript.json` と `dist/Code.js` の内容に置き換えます。
-4. `sidebar` という名前の HTML ファイルを追加し、内容を `dist/sidebar.html` の内容に置き換えます。
+3. `appsscript.json` と `コード.gs` (英語表示では `Code.gs`) の内容を、それぞれ `dist-docs/appsscript.json` と `dist-docs/Code.js` の内容に置き換えます。
+4. `sidebar` という名前の HTML ファイルを追加し、内容を `dist-docs/sidebar.html` の内容に置き換えます。
 5. 保存し、関数 `checkRuntime` を選んで実行します。初回は Google が許可を求めます。正規表現が動けば、ログに `OK` と表示されます。
 6. 文書を再読み込みします。コマンドは「拡張機能」メニューのサブメニューにあります。
 
@@ -30,20 +30,20 @@ npm run build
 [clasp](https://github.com/google/clasp) でファイルを送れば、貼り付けは不要です。初回だけ、次の設定をします。
 
 1. https://script.google.com/home/usersettings で Google Apps Script API をオンにします。
-2. 次のコマンドを実行します。スクリプト ID は、Apps Script エディタの「プロジェクトの設定」にあります。
+2. `npx clasp login` を実行します。
+3. 次の内容の `.clasp-docs.json` をこのフォルダーに作ります。スクリプト ID は、Apps Script エディタの「プロジェクトの設定」にあります。
 
 ```
-npx clasp login
-npx clasp clone-script <スクリプト ID> --rootDir dist
+{ "scriptId": "<スクリプト ID>", "rootDir": "dist-docs" }
 ```
 
 以後は、次のコマンドでビルドと送信ができます。文書を再読み込みすると反映されます。
 
 ```
-npm run push
+npm run push:docs
 ```
 
-スクリプトのファイルをすべて置き換えるので、Apps Script エディタで直接変更した内容は失われます。スクリプト ID を含む `.clasp.json` は、コミットの対象外です。ログイン情報は、ホームフォルダーの `.clasprc.json` に保存されます。このファイルは共有しないでください。
+スクリプトのファイルをすべて置き換えるので、Apps Script エディタで直接変更した内容は失われます。スクリプト ID を含む `.clasp-docs.json` は、コミットの対象外です。ログイン情報は、ホームフォルダーの `.clasprc.json` に保存されます。このファイルは共有しないでください。
 
 ### ほかの文書で試す
 
@@ -128,8 +128,8 @@ clasp で送る場合は、スプレッドシートと同じ方法で、`rootDir
 | `src/nmr.ts` | Google ドキュメントの NMR データを変換する |
 | `src/sheets.ts` | Google スプレッドシートの選択したセルを読み取り、コマンドを適用する |
 | `src/slides.ts` | Google スライドの選択範囲を読み取り、コマンドを適用する |
-| `src/main.ts`、`src/main-sheets.ts`、`src/main-slides.ts` | Google ドキュメント、スプレッドシート、スライドが呼び出す関数。追加するときは `scripts/build.mjs` にも追加します。 |
+| `src/main-docs.ts`、`src/main-sheets.ts`、`src/main-slides.ts` | Google ドキュメント、スプレッドシート、スライドが呼び出す関数。追加するときは `scripts/build.mjs` にも追加します。 |
 | `src/addon.ts` | すべてに共通のメニュー、サイドバー、`checkRuntime` |
 | `static` | マニフェストとサイドバー |
 
-変更したら、`npm test` と `npm run typecheck` を実行してください。`npm test` は `dist`、`dist-sheets`、`dist-slides` のビルドも行います。
+変更したら、`npm test` と `npm run typecheck` を実行してください。`npm test` は `dist-docs`、`dist-sheets`、`dist-slides` のビルドも行います。

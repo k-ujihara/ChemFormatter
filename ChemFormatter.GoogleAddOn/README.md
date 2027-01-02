@@ -18,8 +18,8 @@ npm run build
 
 1. Create a test document in Google Docs, and open Extensions > Apps Script.
 2. In Project Settings, turn on "Show "appsscript.json" manifest file in editor".
-3. Replace the contents of `appsscript.json` and `Code.gs` with those of `dist/appsscript.json` and `dist/Code.js`.
-4. Add an HTML file named `sidebar`, and replace its contents with those of `dist/sidebar.html`.
+3. Replace the contents of `appsscript.json` and `Code.gs` with those of `dist-docs/appsscript.json` and `dist-docs/Code.js`.
+4. Add an HTML file named `sidebar`, and replace its contents with those of `dist-docs/sidebar.html`.
 5. Save, select the function `checkRuntime`, and run it. Google asks for permission the first time. The log shows `OK` if the regular expressions work.
 6. Reload the document. The commands are in a submenu of the Extensions menu.
 
@@ -30,20 +30,20 @@ The script can access only the document that it is attached to. The time that ea
 [clasp](https://github.com/google/clasp) sends the files, so that they do not have to be pasted. Set it up once:
 
 1. Turn on the Google Apps Script API at https://script.google.com/home/usersettings.
-2. Run these commands. The script ID is in Project Settings in the Apps Script editor.
+2. Run `npx clasp login`.
+3. Create `.clasp-docs.json` in this folder with the following contents. The script ID is in Project Settings in the Apps Script editor.
 
 ```
-npx clasp login
-npx clasp clone-script <script ID> --rootDir dist
+{ "scriptId": "<script ID>", "rootDir": "dist-docs" }
 ```
 
 After that, this builds the script and sends it. Reload the document to use it.
 
 ```
-npm run push
+npm run push:docs
 ```
 
-This replaces all files of the script, so changes made in the Apps Script editor are lost. `.clasp.json`, which contains the script ID, is not committed. The login is saved in `.clasprc.json` in your home folder. Do not share that file.
+This replaces all files of the script, so changes made in the Apps Script editor are lost. `.clasp-docs.json`, which contains the script ID, is not committed. The login is saved in `.clasprc.json` in your home folder. Do not share that file.
 
 ### Try it in other documents
 
@@ -128,8 +128,8 @@ What to check in the actual Google Slides:
 | `src/nmr.ts` | Converts NMR data in Google Docs |
 | `src/sheets.ts` | Reads the selected cells and applies the commands in Google Sheets |
 | `src/slides.ts` | Reads the selection and applies the commands in Google Slides |
-| `src/main.ts`, `src/main-sheets.ts`, `src/main-slides.ts` | Functions that Google Docs, Google Sheets, and Google Slides call. Add new ones to `scripts/build.mjs` too. |
+| `src/main-docs.ts`, `src/main-sheets.ts`, `src/main-slides.ts` | Functions that Google Docs, Google Sheets, and Google Slides call. Add new ones to `scripts/build.mjs` too. |
 | `src/addon.ts` | Menu, sidebar, and `checkRuntime`, shared by all |
 | `static` | Manifest and sidebar |
 
-Run `npm test` and `npm run typecheck` after changes. `npm test` also builds `dist`, `dist-sheets`, and `dist-slides`.
+Run `npm test` and `npm run typecheck` after changes. `npm test` also builds `dist-docs`, `dist-sheets`, and `dist-slides`.

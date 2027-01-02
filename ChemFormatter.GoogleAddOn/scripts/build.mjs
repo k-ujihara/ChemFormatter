@@ -1,4 +1,4 @@
-// Creates dist for Google Docs, dist-sheets for Google Sheets, and dist-slides for Google Slides. Each contains the files of an Apps Script project.
+// Creates dist-docs for Google Docs, dist-sheets for Google Sheets, and dist-slides for Google Slides. Each contains the files of an Apps Script project.
 import { build } from "esbuild";
 import { cp, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,7 @@ const SHARED = {
 const WITH_FORMATTING = { ...SHARED, styleAsChar: "", setUseCharacters: "value", setUseSurrogatePairs: "value", setUseSansSerif: "value" };
 const PROJECTS = [
   {
-    outdir: "dist", entry: "src/main.ts", scope: "documents.currentonly",
+    outdir: "dist-docs", entry: "src/main-docs.ts", scope: "documents.currentonly",
     functions: {
       ...WITH_FORMATTING, nmr: "",
       nmrFormatIPJC: "", nmrFormatPJIC: "", nmrFormatPlainIPJC: "", nmrFormatPlainPJIC: "", setNmrFormat: "label",
@@ -47,4 +47,4 @@ await Promise.all(PROJECTS.map(async ({ outdir, entry, scope, functions }) => {
     footer: { js: Object.entries(functions).map(([name, args]) => `function ${name}(${args}) { return ChemFormatter.${name}(${args}); }`).join("\n") },
   });
 }));
-console.log("Built dist, dist-sheets, and dist-slides");
+console.log("Built dist-docs, dist-sheets, and dist-slides");

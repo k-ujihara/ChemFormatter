@@ -333,7 +333,7 @@ The `gh-pages` branch keeps the files of all versions. If it is deleted, add-ins
 
 ```mermaid
 flowchart LR
-    M["Extensions menu"] --> E["main.ts, main-sheets.ts,<br/>main-slides.ts"]
+    M["Extensions menu"] --> E["main-docs.ts, main-sheets.ts,<br/>main-slides.ts"]
     B["Sidebar"] --> E
     E --> A["addon.ts<br/>menu, sidebar, settings"]
     A --> K["src/core of the web add-in<br/>analysis"]
@@ -341,7 +341,7 @@ flowchart LR
     H -->|"Apps Script"| O["Document"]
 ```
 
-`scripts/build.mjs` bundles the code into one `Code.js` for each application, because Apps Script does not load modules: `dist` for Google Docs, `dist-sheets`, and `dist-slides`. Apps Script finds only functions at the top level, so the script also adds one for each command and setting. Each script asks only for access to its own kind of file.
+`scripts/build.mjs` bundles the code into one `Code.js` for each application, because Apps Script does not load modules: `dist-docs`, `dist-sheets`, and `dist-slides`. Apps Script finds only functions at the top level, so the script also adds one for each command and setting. Each script asks only for access to its own kind of file.
 
 | | Google Docs | Google Sheets | Google Slides |
 |---|---|---|---|
@@ -365,6 +365,6 @@ It is not yet on the Google Workspace Marketplace. For installation and developm
 5. Add the button to `Ribbon.ttinclude` and each `Ribbon.tt`, and regenerate `Ribbon.cs`.
 6. Add a click handler to each `ThisAddIn.cs` that passes the analysis function to `Fire`.
 7. For the web add-in, port the analysis to `src/core/analyzers.ts`, add it to `src/core/features.ts`, and add a button to `scripts/manifest.mjs` and `static/taskpane.html`. Add the icon to `scripts/New-Icons.ps1` and run it. The feature reaches users only after the version in `Version.cs` is raised and they install the add-in again.
-8. For the Google add-on, add the name of the feature and a function to `main.ts`, `main-sheets.ts`, and `main-slides.ts`, whichever should have it, and the name of the function to `scripts/build.mjs`. The labels in the menu and the sidebar are in `src/strings.ts`.
+8. For the Google add-on, add the name of the feature and a function to `main-docs.ts`, `main-sheets.ts`, and `main-slides.ts`, whichever should have it, and the name of the function to `scripts/build.mjs`. The labels in the menu and the sidebar are in `src/strings.ts`.
 
 The applying classes and the ribbon of the VSTO add-ins have no automated tests, and the web add-in and the Google add-on are tested with simulated objects, so check them in the actual Office and Google applications.

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "push": "npm run build && clasp push --force",
+    "push:docs": "npm run build && clasp --project .clasp-docs.json push --force",
     "push:sheets": "npm run build && clasp --project .clasp-sheets.json push --force",
     "push:slides": "npm run build && clasp --project .clasp-slides.json push --force",
     "typecheck": "tsc --noEmit",

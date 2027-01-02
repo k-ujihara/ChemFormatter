@@ -333,7 +333,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    M["「拡張機能」メニュー"] --> E["main.ts, main-sheets.ts,<br/>main-slides.ts"]
+    M["「拡張機能」メニュー"] --> E["main-docs.ts, main-sheets.ts,<br/>main-slides.ts"]
     B["サイドバー"] --> E
     E --> A["addon.ts<br/>メニュー、サイドバー、設定"]
     A --> K["Web アドインの src/core<br/>解析"]
@@ -341,7 +341,7 @@ flowchart LR
     H -->|"Apps Script"| O["文書"]
 ```
 
-Apps Script はモジュールを読み込めないので、`scripts/build.mjs` が、アプリケーションごとに 1 つの `Code.js` にまとめます。Google ドキュメント用は `dist`、ほかは `dist-sheets` と `dist-slides` に作ります。Apps Script が見つけられるのは最上位の関数だけなので、コマンドと設定ごとの関数も加えます。各スクリプトがアクセスを求めるのは、対象の種類のファイルだけです。
+Apps Script はモジュールを読み込めないので、`scripts/build.mjs` が、アプリケーションごとに 1 つの `Code.js` にまとめます。出力先は `dist-docs`、`dist-sheets`、`dist-slides` です。Apps Script が見つけられるのは最上位の関数だけなので、コマンドと設定ごとの関数も加えます。各スクリプトがアクセスを求めるのは、対象の種類のファイルだけです。
 
 | | Google ドキュメント | Google スプレッドシート | Google スライド |
 |---|---|---|---|
@@ -365,6 +365,6 @@ Google Workspace Marketplace では、まだ公開していません。インス
 5. `Ribbon.ttinclude` と各 `Ribbon.tt` にボタンを追加し、`Ribbon.cs` を再生成します。
 6. 各 `ThisAddIn.cs` にクリック時の処理を追加し、`Fire` に解析関数を渡します。
 7. Web アドインでは、解析を `src/core/analyzers.ts` に移植して `src/core/features.ts` に登録し、`scripts/manifest.mjs` と `static/taskpane.html` にボタンを追加します。アイコンは `scripts/New-Icons.ps1` に追加して実行します。利用者が新しい機能を使えるのは、`Version.cs` のバージョンを上げて公開し、利用者がアドインを入れ直した後です。
-8. Google アドオンでは、`main.ts`、`main-sheets.ts`、`main-slides.ts` のうち、対応するアプリケーションのものに機能の名前と関数を追加し、関数の名前を `scripts/build.mjs` にも加えます。メニューとサイドバーの表示名は `src/strings.ts` にあります。
+8. Google アドオンでは、`main-docs.ts`、`main-sheets.ts`、`main-slides.ts` のうち、対応するアプリケーションのものに機能の名前と関数を追加し、関数の名前を `scripts/build.mjs` にも加えます。メニューとサイドバーの表示名は `src/strings.ts` にあります。
 
 VSTO アドインの適用クラスとリボンには自動テストがなく、Web アドインと Google アドオンのテストは模擬オブジェクトを使っています。実際の Office と Google のアプリケーションで動作を確認してください。
