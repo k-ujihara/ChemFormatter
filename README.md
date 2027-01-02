@@ -57,7 +57,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 This runs the tests and creates the installers and the archive of the Google add-on in `artifacts`. The version is defined in `Version.cs`. The VSTO manifests are signed with a self-signed certificate created on the first build; use `-CertificateThumbprint` to sign them with your own. The installers themselves are not signed.
 
-To release a new version, raise the version in `Version.cs` and merge it into `master`. `.github/workflows/release.yml` then runs `build.ps1` and publishes the files as a release on GitHub, with the list of changes. The notes can be edited there afterwards. The web add-in is [published](ChemFormatter.WebAddIn/README.md#deployment) at the same time.
+To release a new version, raise the version in `Version.cs` and merge it into `master`. The pull request to `master` runs `build.ps1` on GitHub without publishing anything, so check that it succeeds before merging. After the merge, `.github/workflows/release.yml` runs it again and publishes the files as a release on GitHub, with the list of changes. The notes can be edited there afterwards. The web add-in is [published](ChemFormatter.WebAddIn/README.md#deployment) at the same time.
 
 For the structure of the code, see [Architecture](docs/ARCHITECTURE.md). For the algorithm that decides which part of a text gets which formatting, see [Formatting rules](docs/FORMATTING_RULES.md).
 

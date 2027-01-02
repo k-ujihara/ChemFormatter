@@ -57,7 +57,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 テストを実行し、`artifacts` にインストーラーと Google アドオンのアーカイブを作成します。バージョンは `Version.cs` で定義しています。VSTO マニフェストには、最初のビルドで作成する自己署名証明書で署名します。自分の証明書を使うには `-CertificateThumbprint` を指定します。インストーラー自体には署名しません。
 
-新しいバージョンをリリースするには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/release.yml` が `build.ps1` を実行し、できたファイルと変更の一覧を GitHub のリリースとして公開します。説明文は、公開した後でも編集できます。同時に、Web アドインも[公開](ChemFormatter.WebAddIn/README.ja.md#配布)します。
+新しいバージョンをリリースするには、`Version.cs` のバージョンを上げて `master` にマージします。`master` へのプルリクエストでは、GitHub 上で `build.ps1` だけを実行し、公開はしません。成功したことを確認してからマージしてください。マージすると、`.github/workflows/release.yml` がもう一度実行し、できたファイルと変更の一覧を GitHub のリリースとして公開します。説明文は、公開した後でも編集できます。同時に、Web アドインも[公開](ChemFormatter.WebAddIn/README.ja.md#配布)します。
 
 コードの構造は[アーキテクチャーの説明](docs/ARCHITECTURE.ja.md)を、どの部分にどの書式を付けるかを決めるアルゴリズムは[書式の規則](docs/FORMATTING_RULES.ja.md)を参照してください。
 

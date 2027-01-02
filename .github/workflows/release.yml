@@ -1,21 +1,14 @@
 # Builds the installers and the archive of the Google add-on, and publishes them as a release on GitHub from master.
 #
 # A version is released once, when Version.cs is raised. The release creates the tag, such as v4.1.0.
-# Pull requests that change the build, and runs by hand, only build. Their files are in the artifacts of the run.
+# Pull requests to master, and runs by hand, only build. Their files are in the artifacts of the run.
 name: Release
 
 on:
   push:
     branches: [master]
   pull_request:
-    paths:
-      - .github/workflows/release.yml
-      - .github/release-notes.md
-      - build.ps1
-      - Directory.Build.targets
-      - scripts/**
-      - Installer/**
-      - Version.cs
+    branches: [master]
   workflow_dispatch:
 
 permissions:
