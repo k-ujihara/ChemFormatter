@@ -1,6 +1,6 @@
 import type { Analyzer, Script } from "../core/commands.ts";
 import { nextScript } from "../core/commands.ts";
-import { style, unstyle } from "../core/scripts.ts";
+import { style, toMathCharacter, toSmallCapitals, unstyle } from "../core/scripts.ts";
 import { UserMessage } from "../errors.ts";
 
 export async function format(analyze: Analyzer): Promise<void> {
@@ -16,12 +16,12 @@ export async function format(analyze: Analyzer): Promise<void> {
       throw new UserMessage("nothingFound");
     const ranges = commands.map(({ start, length }) => {
       const range = selected.getSubstring(start, length);
-      range.load("text,font/subscript,font/superscript,font/size");
+      range.load("text,font/subscript,font/superscript,font/bold,font/italic");
       return range;
     });
     await context.sync();
 
-    // Replacements keep the length, so the other ranges stay valid.
+    // Replacements that change the length come last and from the end, so the other ranges stay valid.
     commands.forEach((command, i) => {
       const range = ranges[i]!;
       const { font, text } = range;
@@ -34,9 +34,8 @@ export async function format(analyze: Analyzer): Promise<void> {
           font.bold = true;
           break;
         case "smallCaps":
-          // The same as the VSTO add-in.
-          if (font.size)
-            font.size *= 0.8;
+          // Always a character such as ʟ, not formatting.
+          range.text = toSmallCapitals(text);
           break;
         case "subscript":
         case "superscript":
@@ -48,17 +47,37 @@ export async function format(analyze: Analyzer): Promise<void> {
         case "replace":
           range.text = command.text;
           break;
+        case "character":
+          setScript(font, "normal");
+          range.text = command.text;
+          break;
         case "styleByChar": {
-          const char = script === "normal" ? undefined : style(text, script);
+          const char = script === "normal" ? undefined : style(text, script, command.withSurrogatePairs);
           if (char !== undefined) {
             setScript(font, "normal");
             range.text = char;
+          } else if (script === "normal" && command.withSurrogatePairs) {
+            const math = toMathCharacter(text, font.bold === true, font.italic === true, command.sansSerif);
+            if (!math)
+              break;
+            if (math.bold)
+              font.bold = false;
+            if (math.italic)
+              font.italic = false;
+            range.text = math.text;
           }
           break;
         }
         case "unstyleByChar": {
           const plain = unstyle(text);
-          setScript(font, plain.script);
+          if (plain.math) {
+            if (plain.math.bold)
+              font.bold = true;
+            if (plain.math.italic)
+              font.italic = true;
+          } else {
+            setScript(font, plain.script);
+          }
           range.text = plain.char;
           break;
         }

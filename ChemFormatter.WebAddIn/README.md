@@ -11,13 +11,17 @@ A version of ChemFormatter built with Office.js. Unlike the VSTO add-ins, it is 
 
 | | Web add-in |
 |---|---|
-| Word | All features. "Small capitals" need WordApiDesktop 1.3; elsewhere the letter is made smaller. |
+| Word | All features. Small capitals are always Unicode characters, such as `ʟ`. "Style as char" converts formatted small capitals only with WordApiDesktop 1.3. |
 | PowerPoint | The same features. Requires PowerPointApi 1.8. |
-| Excel | Subscripts and superscripts become **Unicode characters**, such as `CH₃OH`, because Office.js cannot format a part of a cell. Italic, bold, and small letters are not applied in cells. A [message](#messages) says so. There is no "Style as char" button. |
+| Excel | Subscripts, superscripts, and small capitals become **Unicode characters**, such as `CH₃OH` and `ʟ-Ala`, because Office.js cannot format a part of a cell. Italic and bold are not applied in cells. A [message](#messages) says so. There is no "Style as char" button. |
 | Excel charts | Chart titles are not supported. |
 | NMR (Word) | A table converted to text continues the paragraph above only when the selection starts in that paragraph. |
 
 Word paragraphs are analyzed one at a time. The NMR format is saved in the same document property as in the VSTO add-in, so both can be used with the same document.
+
+## Unicode characters instead of formatting
+
+In Word and PowerPoint, the task pane has a setting to use Unicode characters, such as `CH₃OH`, instead of formatting. Another setting allows characters that take two UTF-16 code units, so that "Style as char" converts bold and italic characters too, such as `𝑡𝑒𝑟𝑡` and `𝟏𝐚`, and the superscript q becomes `𐞥`. A third one makes bold and italic sans-serif, such as `𝘵𝘦𝘳𝘵`. In all three applications, a setting reads 13CO2 as 13 molecules of CO₂ and not as ¹³CO₂. All are off by default. They also apply to the ribbon buttons, and are saved in the same way as the setting for [messages](#messages).
 
 ## Messages
 
@@ -76,7 +80,9 @@ To remove the add-in, run `npx office-addin-debugging stop dist/manifest.xml`. F
 
 ## Deployment
 
-To publish a new version, raise the version in `Version.cs` and merge it into `master`. `.github/workflows/web-addin.yml` then adds it to GitHub Pages as `https://k-ujihara.github.io/ChemFormatter/<version>/`. Merging does not change versions that are already published. The download page lists all versions. If the version is not raised, only the download page is updated, and the run shows a warning when the add-in has unpublished changes.
+To publish a new version, raise the version in `Version.cs` and merge it into `master`. `.github/workflows/web-addin.yml` then adds it to GitHub Pages as `https://k-ujihara.github.io/ChemFormatter/<version>/`. Merging does not change versions that are already published. The download page lists all versions. If the version is not raised, only the pages and the Google add-on are updated, and the run shows a warning when the add-in has unpublished changes.
+
+The same workflow publishes the built files of the [Google add-on](../ChemFormatter.GoogleAddOn/README.md) in `google/`. They are replaced at every merge that changes either add-in, also when the version is not raised.
 
 To publish changes with the same version number:
 
@@ -104,7 +110,7 @@ In PowerShell, run `$env:ADDIN_URL = 'https://example.com/chemformatter'` first.
 | `src/hosts` | Applies the results in each application |
 | `src/commands.ts`, `src/taskpane.ts`, `src/message.ts` | Ribbon buttons, task pane, and message dialog |
 | `src/settings.ts` | Settings of the user |
-| `site` | Download page |
+| `site` | Download page, and the page about the Google add-on |
 | `scripts` | Build, publishing, development server, manifest, and icons |
 
 The version comes from `Version.cs`, and the button labels from `ChemFormatter.Lib/Properties/Resources*.resx`. The rules are not shared with the C# code, so change both `ChemFormatter.Lib` and `src/core`.

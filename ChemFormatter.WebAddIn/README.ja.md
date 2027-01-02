@@ -11,13 +11,17 @@ Office.js で作った ChemFormatter です。VSTO アドインと違い、Windo
 
 | | Web アドイン |
 |---|---|
-| Word | すべての機能があります。小型大文字には WordApiDesktop 1.3 が必要で、使えない環境では文字を小さくします。 |
+| Word | すべての機能があります。小型大文字は、いつも `ʟ` のような Unicode の文字にします。「文字でスタイル」で小型大文字の書式を変換するには、WordApiDesktop 1.3 が必要です。 |
 | PowerPoint | 同じ機能があります。PowerPointApi 1.8 が必要です。 |
-| Excel | Office.js ではセル内の一部だけに書式を設定できないため、下付きと上付きは `CH₃OH` のような **Unicode の文字** に置き換えます。セルでは斜体、太字、小さい文字は設定しません。その旨は[メッセージ](#メッセージ)で確認できます。「文字でスタイル」のボタンはありません。 |
+| Excel | Office.js ではセル内の一部だけに書式を設定できないため、下付き、上付き、小型大文字は `CH₃OH` や `ʟ-Ala` のような **Unicode の文字** に置き換えます。セルでは斜体と太字は設定しません。その旨は[メッセージ](#メッセージ)で確認できます。「文字でスタイル」のボタンはありません。 |
 | Excel のグラフ | グラフのタイトルには対応していません。 |
 | NMR (Word) | 表を文章にするとき、上の段落に続けるのは、選択範囲がその段落から始まる場合だけです。 |
 
 Word では段落ごとに解析します。NMR の書式は VSTO アドインと同じ文書プロパティに保存するので、同じ文書で両方を使えます。
+
+## 書式の代わりに Unicode の文字を使う
+
+Word と PowerPoint では、作業ウィンドウの設定で、書式の代わりに `CH₃OH` のような Unicode の文字を使うようにできます。UTF-16 で 2 文字分になる文字も使う設定もあり、オンにすると、「文字でスタイル」で `𝑡𝑒𝑟𝑡` や `𝟏𝐚` のように太字と斜体の文字も変換し、上付きの q を `𐞥` にします。太字と斜体を `𝘵𝘦𝘳𝘵` のようなサンセリフ体にする設定もあります。どのアプリにも、13CO2 を ¹³CO₂ ではなく 13 個の CO₂ とする設定があります。どれも初期設定はオフです。リボンのボタンにも適用され、[メッセージ](#メッセージ)の設定と同じように保存されます。
 
 ## メッセージ
 
@@ -76,7 +80,9 @@ npx office-addin-debugging start dist/manifest.xml desktop --app word --no-debug
 
 ## 配布
 
-新しいバージョンを公開するには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/web-addin.yml` が、`https://k-ujihara.github.io/ChemFormatter/<version>/` として GitHub Pages に追加します。マージしても、公開済みのバージョンは変わりません。ダウンロードのページには、すべてのバージョンの一覧が載ります。バージョンを上げなかった場合は、ダウンロードのページだけを更新し、アドインに公開していない変更があれば実行結果に警告を表示します。
+新しいバージョンを公開するには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/web-addin.yml` が、`https://k-ujihara.github.io/ChemFormatter/<version>/` として GitHub Pages に追加します。マージしても、公開済みのバージョンは変わりません。ダウンロードのページには、すべてのバージョンの一覧が載ります。バージョンを上げなかった場合は、ページと Google アドオンだけを更新し、アドインに公開していない変更があれば実行結果に警告を表示します。
+
+同じワークフローが、[Google アドオン](../ChemFormatter.GoogleAddOn/README.ja.md)のビルド済みのファイルを `google/` に公開します。こちらは、どちらかのアドインの変更をマージするたびに、バージョンを上げなくても置き換わります。
 
 同じバージョン番号で変更を公開する手順は、次のとおりです。
 
@@ -104,7 +110,7 @@ PowerShell では、先に `$env:ADDIN_URL = 'https://example.com/chemformatter'
 | `src/hosts` | 各アプリケーションへの適用 |
 | `src/commands.ts`、`src/taskpane.ts`、`src/message.ts` | リボンのボタン、作業ウィンドウ、メッセージのダイアログ |
 | `src/settings.ts` | 利用者の設定 |
-| `site` | ダウンロードのページ |
+| `site` | ダウンロードのページと、Google アドオンのページ |
 | `scripts` | ビルド、公開、開発用サーバー、マニフェスト、アイコン |
 
 バージョンは `Version.cs` から、ボタンの表示名は `ChemFormatter.Lib/Properties/Resources*.resx` から取得します。解析の規則は C# のコードと共有していないので、変更するときは `ChemFormatter.Lib` と `src/core` の両方を直してください。

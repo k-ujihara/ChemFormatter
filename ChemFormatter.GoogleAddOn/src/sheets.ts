@@ -1,17 +1,13 @@
 import type { Analyzer, Command } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
-import { formatWithUnicode } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 
 type Range = GoogleAppsScript.Spreadsheet.Range;
 type RichText = GoogleAppsScript.Spreadsheet.RichTextValue;
 
-/** The font size of new spreadsheets, for text whose size cannot be read. */
-const DEFAULT_FONT_SIZE = 10;
-
 interface Cell { range: Range; row: number; column: number; richText: RichText; content: string }
 
 /**
- * Formats the text in the selected cells. Apps Script cannot make a part of a cell subscript or
- * superscript, so those become Unicode characters. Italic, bold, and font size are applied.
+ * Formats the text in the selected cells. Apps Script cannot make a part of a cell subscript
+ * or superscript, so the analyzer has to give Unicode characters for those (featuresWithCharacters). Italic and bold are applied.
  */
 export function format(analyze: Analyzer): "done" | "noCells" | "nothingFound" | "missingCharacters" {
   const cells = selectedCells();
@@ -20,19 +16,22 @@ export function format(analyze: Analyzer): "done" | "noCells" | "nothingFound" |
 
   // Everything is analyzed before the sheet is changed.
   const work = cells.map(cell => {
-    const { text, rest } = formatWithUnicode(cell.content, analyze);
-    const styles = rest.filter(isStyle);
-    return { cell, text, styles, missing: styles.length < rest.length };
+    const commands = analyze(cell.content);
+    const replacements = commands.filter(isReplacement);
+    const styles = commands.filter(isStyle);
+    return { cell, replacements, styles, missing: replacements.length + styles.length < commands.length };
   });
-  const changes = work.filter(({ cell, text, styles }) => text !== cell.content || styles.length > 0);
-  for (const { cell, text, styles } of changes)
-    cell.range.getCell(cell.row + 1, cell.column + 1).setRichTextValue(build(cell, text, styles));
+  const changes = work.filter(({ replacements, styles }) => replacements.length > 0 || styles.length > 0);
+  for (const { cell, replacements, styles } of changes)
+    cell.range.getCell(cell.row + 1, cell.column + 1).setRichTextValue(build(cell, replacements, styles));
   if (work.some(({ missing }) => missing))
     return "missingCharacters";
   return changes.length > 0 ? "done" : "nothingFound";
 }
 
-const isStyle = ({ kind }: Command) => kind === "italic" || kind === "bold" || kind === "smallCaps";
+type Replacement = Command & { kind: "replace" | "character" };
+const isReplacement = (command: Command): command is Replacement => command.kind === "replace" || command.kind === "character";
+const isStyle = ({ kind }: Command) => kind === "italic" || kind === "bold";
 
 /** Numbers, dates, and formulas are left alone. */
 function selectedCells(): Cell[] {
@@ -66,14 +65,23 @@ function selectedCells(): Cell[] {
   return cells;
 }
 
-function build({ range, row, column, richText, content }: Cell, text: string, styles: Command[]): RichText {
+function build({ richText, content }: Cell, replacements: Replacement[], styles: Command[]): RichText {
   const builder = richText.copy();
+  // What each code unit becomes. A character such as 𝑡 has two code units, which moves the text after it.
+  const units = content.split("");
+  for (const { start, length, text } of replacements)
+    for (let i = 0; i < length; i++)
+      units[start + i] = i < length - 1 ? text.charAt(i) : text.slice(i);
+  const positions = [0];
+  for (const unit of units)
+    positions.push(positions[positions.length - 1]! + unit.length);
+  const text = units.join("");
   if (text !== content) {
-    // This clears the formatting, which is put back. The new text has the same length.
+    // This clears the formatting, which is put back.
     builder.setText(text);
     for (const run of richText.getRuns()) {
-      const start = run.getStartIndex();
-      const end = run.getEndIndex();
+      const start = positions[run.getStartIndex()]!;
+      const end = positions[run.getEndIndex()]!;
       if (start >= end)
         continue;
       const link = run.getLinkUrl();
@@ -83,19 +91,22 @@ function build({ range, row, column, richText, content }: Cell, text: string, st
       builder.setTextStyle(start, end, run.getTextStyle());
     }
   }
-  for (const { kind, start, length } of styles) {
+  const setStyle = ({ start, length }: Command, kind: "bold" | "italic", value: boolean) => {
     const style = SpreadsheetApp.newTextStyle();
     if (kind === "italic")
-      style.setItalic(true);
-    else if (kind === "bold")
-      style.setBold(true);
-    else {
-      // There are no small capitals. The same as in PowerPoint, but the size has to be an integer.
-      const size = richText.getTextStyle(start, start + length).getFontSize()
-        ?? range.getCell(row + 1, column + 1).getFontSize() ?? DEFAULT_FONT_SIZE;
-      style.setFontSize(Math.max(1, Math.round(size * 0.8)));
-    }
-    builder.setTextStyle(start, start + length, style.build());
+      style.setItalic(value);
+    else
+      style.setBold(value);
+    builder.setTextStyle(positions[start]!, positions[start + length]!, style.build());
+  };
+  for (const command of styles)
+    setStyle(command, command.kind as "bold" | "italic", true);
+  for (const command of replacements) {
+    // The character has the style in itself.
+    if (command.kind === "character" && command.math?.bold)
+      setStyle(command, "bold", false);
+    if (command.kind === "character" && command.math?.italic)
+      setStyle(command, "italic", false);
   }
   return builder.build();
 }

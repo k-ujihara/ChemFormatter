@@ -41,10 +41,10 @@ namespace ChemFormatter
         public static string CopyrightText
             => typeof(About).Assembly.GetCustomAttribute<AssemblyCopyrightAttribute>().Copyright;
 
-        public static void Show()
-        {
-            var dialog = new AboutDialog();
+        public static void Show() => ShowDialog(new AboutDialog());
 
+        internal static void ShowDialog(Window dialog)
+        {
             // The Office window whose ribbon was clicked.
             var owner = GetActiveWindow();
             if (owner == IntPtr.Zero)

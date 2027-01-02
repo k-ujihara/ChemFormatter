@@ -18,7 +18,7 @@ const EN: Record<MessageKey | "done" | "working" | "instruction" | "settings" | 
   nothingFound: "There was nothing to format in the selection.",
   nmrNotRecognized: "The selection could not be read as NMR data.",
   cannotLocate: "Some characters could not be located in the document. Select a smaller part and try again.",
-  cellFormatting: "Some formatting was not applied. In Excel, add-ins cannot set italic, bold, or small letters for a part of a cell, and some characters have no subscript or superscript form.",
+  cellFormatting: "Some formatting was not applied. In Excel, add-ins cannot set italic or bold for a part of a cell, and some characters have no subscript or superscript form.",
   unexpected: "An unexpected error occurred. If you are editing a cell, finish editing and try again.",
 };
 
@@ -34,7 +34,7 @@ const JA: typeof EN = {
   nothingFound: "選択範囲に、書式を整える対象がありませんでした。",
   nmrNotRecognized: "選択範囲を NMR のデータとして読み取れませんでした。",
   cannotLocate: "文書内で位置を特定できない文字がありました。選択範囲を狭くして、もう一度お試しください。",
-  cellFormatting: "一部の書式は設定していません。Excel のアドインでは、セル内の一部だけを斜体、太字、小さい文字にできません。また、下付きや上付きの形がない文字もあります。",
+  cellFormatting: "一部の書式は設定していません。Excel のアドインでは、セル内の一部だけを斜体や太字にできません。また、下付きや上付きの形がない文字もあります。",
   unexpected: "予期しないエラーが発生しました。セルを編集中の場合は、編集を終えてからもう一度お試しください。",
 };
 

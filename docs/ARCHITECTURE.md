@@ -1,8 +1,8 @@
 # ChemFormatter Architecture
 
-ChemFormatter has two implementations: three VSTO add-ins for Word, Excel, and PowerPoint with a library that they share, and a web add-in written in TypeScript. This document describes the overall structure for people who change the code. For usage, see [README.md](../README.md).
+ChemFormatter has three versions: three VSTO add-ins for Word, Excel, and PowerPoint with a library that they share, a web add-in for the same applications, and an add-on for Google Docs, Google Sheets, and Google Slides. The web add-in and the Google add-on are written in TypeScript and share the analysis code, so the analysis is implemented twice: in C# and in TypeScript. This document describes the overall structure for people who change the code. For usage, see [README.md](../README.md).
 
-The sections up to "Build and installers" are about the VSTO add-ins. The web add-in has the same basic idea and is described in [Web add-in](#web-add-in).
+The sections up to "Build and installers" are about the VSTO add-ins. The other two have the same basic idea and are described in [Web add-in](#web-add-in) and [Google add-on](#google-add-on).
 
 ## Basic idea
 
@@ -52,7 +52,7 @@ flowchart TB
 
 | Location | Role |
 |---|---|
-| `ChemFormatter.Lib` | Analysis, command definitions, progress and About dialogs (WPF), icons, translations |
+| `ChemFormatter.Lib` | Analysis, command definitions, progress, settings, and About dialogs (WPF), icons, translations |
 | `ChemFormatter.WordAddIn` and the other two add-ins | Ribbon, reading the selection, applying commands |
 | `ChemFormatter.LibTests` | Unit tests of the shared library |
 | `Installer/ChemFormatter.Msi` | MSI package (WiX) |
@@ -60,6 +60,7 @@ flowchart TB
 | `Ribbon.ttinclude` | T4 template of the ribbon, shared by the three add-ins |
 | `Version.cs` | The only place where the version is defined, including that of the web add-in |
 | `ChemFormatter.WebAddIn` | Web add-in (Office.js). Not part of the solution. |
+| `ChemFormatter.GoogleAddOn` | Google add-on (Apps Script). Not part of the solution. |
 
 Everything except the web add-in targets .NET Framework 4.8.1.
 
@@ -109,16 +110,20 @@ Most analysis classes have a static `MakeCommand(string)`, which makes commands 
 | Chemical name | `ChemNameQuery` | Italic prefixes, stereodescriptors, and element symbols; D/L in small capitals |
 | Journal reference | `JournalReferenceQuery` | Italic journal names, bold or italic years and volumes (ACS, Nature, and IEEE styles) |
 | Optical rotation | `AlphaDQuery` | `a` to `α`, subscript, superscript, italic |
-| Style as characters | `StyleByCharQuery` | Converts between subscript/superscript formatting and Unicode characters |
+| Style as characters | `StyleByCharQuery` | Converts between subscript, superscript, small capital, and (with a setting) bold and italic formatting and Unicode characters |
 | NMR | `NMRSpectrumQuery` | Converts between a tab-separated table and running text |
 
-The regular expressions used by the first four are in `CommandFactory`.
+The regular expressions used by the first four are in `CommandFactory`. [FORMATTING_RULES.md](FORMATTING_RULES.md) describes the rules of all features, with examples.
 
-In ion formulas, one digit before the sign is ambiguous: it is a charge in Fe3+, but a number of atoms in NO3-. It is read as a charge unless the ion is listed in `SingleChargeIons`. To register an ion, add it there and to `src/core/ions.ts` of the web add-in, in the same position. A test of the web add-in checks that the two lists are equal.
+In ion formulas, a digit before the sign can be a charge, as in Fe3+, or a number of atoms, as in NO3-. `SingleChargeIons` and `src/core/ions.ts` of the web add-in decide, with the rules in [Ion formula](FORMATTING_RULES.md#ion-formula). Both files have the same lists, such as ligands and highest oxidation states, and a test of the web add-in checks that the lists are equal. `ChemFormatter.LibTests/Ions.tsv` has ions with the correct result, and the tests of both versions read it. To correct the reading of an ion, add it to this file first.
+
+`src/core/ambiguity.ts` and `AmbiguousIon.cs` find [ions with two readings](FORMATTING_RULES.md#ions-with-two-readings). The task pane of the web add-in and the sidebar of the Google add-on always show these warnings. The VSTO add-ins show them in a dialog after Ion Formula, only if the user turned this on in the settings dialog (Settings... on the ribbon). The default is off. `UserSettings` keeps the setting in the registry, under `HKEY_CURRENT_USER\Software\ChemFormatter`, so Word, Excel, and PowerPoint share it.
 
 ### Normalization and character positions
 
-`Utility.Normalize` replaces full-width letters and digits, en dashes, and so on with their plain counterparts to simplify analysis. It always converts **one character to one character**, so positions found by analysis are valid in the original document. A conversion that changes the number of characters would shift the formatting to the wrong place.
+`Utility.Normalize` replaces full-width letters and digits, and so on with their plain counterparts to simplify analysis. It always converts **one character to one character**, so positions found by analysis are valid in the original document. A conversion that changes the number of characters would shift the formatting to the wrong place.
+
+Minus signs, hyphens, and dashes are kept apart, because they [have different meanings](FORMATTING_RULES.md#steps-common-to-all-commands). In rules, use `Utility.Minus`, `Utility.Hyphen`, or `Utility.Range` (`MINUS`, `HYPHEN`, or `RANGE` in the web add-in) instead of `-`.
 
 Only "Style as characters" skips normalization, because it handles the Unicode characters themselves.
 
@@ -158,12 +163,28 @@ classDiagram
 The diagram shows only representative commands. All of them fall into three groups.
 
 - **Formatting**: `ItalicCommand`, `BoldCommand`, `SmallCapitalCommand`, `SubscriptCommand`, `SuperscriptCommand`, `ChangeScriptCommand`
-- **Replacing and converting characters**: `ReplaceStringCommand`, `StyleByCharCommand`, `UnstyleByCharCommand`
+- **Replacing and converting characters**: `ReplaceStringCommand`, `CharacterCommand`, `StyleByCharCommand`, `UnstyleByCharCommand`
 - **Editing**: `ChangeSelectionCommand`, `MoveToCommand`, `TypeTextCommand`, `TypeParagraphCommand`, `TypeBackspaceCommand`, `CopyAndPasteCommand`, `FontResetCommand`, `EnableItalicCommand`
 
 Positions count from 0 at the start of the selected text. Converting them to positions in the document is the job of the application side.
 
 The results of `ChangeScriptCommand` and `StyleByCharCommand` depend on the current formatting. Analysis does not know the formatting, so the application side decides.
+
+Commands other than those for NMR normally keep the length of the text. The exception is Unicode characters that take two UTF-16 code units, such as the italic 𝑡 and the superscript 𐞥, which are used only with a setting. `StyleByCharQuery` and `CharacterFormatting` therefore return the commands for characters last and in order from the end of the text, so that the positions of the remaining commands stay valid. Word changes the font of such a character to Cambria Math, so the Word add-ins set the original font again.
+
+### Unicode characters instead of formatting
+
+If the user turned on the setting for Unicode characters, `CharacterFormatting` (`src/core/unicode.ts` in TypeScript) changes the commands between analysis and application. It replaces the commands for subscripts, superscripts, and small capitals with `CharacterCommand`, which puts in a character such as ₃ and removes the subscript or superscript formatting. When a character does not exist in Unicode, such as the subscript D, the original command stays. The analysis rules do not know about the setting. Style as characters and NMR do not use it.
+
+The Google add-on has the same kind of setting for bold and italic. `withMathCharacters` in `src/core/unicode.ts` goes around the other conversion and replaces letters with characters such as 𝑡. It reads such characters as plain letters, so that the text can be formatted again.
+
+Small capitals do not depend on the setting. Every application replaces the letter with a character such as ʟ. `Utility.Normalize` reads ᴅ and ʟ as D and L, so that the text can be formatted again.
+
+The default is formatting. `UserSettings` keeps the setting in the registry, the web add-in in `localStorage`, and the Google add-on in the user properties of the script. Cells in the web add-in for Excel and in Google Sheets always use characters. In the Excel VSTO add-in, formulas and numbers are skipped when the setting is on, because a part of their text cannot be replaced.
+
+### Formulas without isotopes
+
+This setting is a part of the analysis. `ChemFormulaQuery` and `IonFormulaQuery` have a parameter that leaves out the mass numbers, and `src/core/features.ts` has a second set of features, `FEATURES_WITHOUT_ISOTOPES`. The caller reads the setting, so the analysis does not depend on where it is saved. It is kept in the same places as the setting for Unicode characters.
 
 ## Differences between the applications
 
@@ -172,7 +193,7 @@ The results of `ChangeScriptCommand` and `StyleByCharCommand` depend on the curr
 | Applying class | `WordApplyer` | `Applyer` | `Applyer` |
 | Operates on | `Selection` | `Characters` of a cell or shape | `TextRange.Characters` |
 | Selections handled | Text, table columns, shapes | Cells, shapes, chart titles | Text |
-| Small capitals | Sets `SmallCaps` and converts to lowercase | Font size × 0.8 | Font size × 0.8 |
+| Small capitals | Unicode character, such as ʟ | Unicode character (not in formulas) | Unicode character |
 | Progress dialog | Yes (except NMR) | Yes | No |
 | NMR | Supported | Not supported | Not supported |
 
@@ -195,6 +216,8 @@ The result is typed after the original text, and the original is deleted at the 
 
 `NMRFormat` selects the order of the output and whether *J* is italic. The Word add-in saves the selected format in the custom document property `NMR Format` and reads it when a document is opened. It does not write the property to a document that uses the default format and does not have the property yet.
 
+[FORMATTING_RULES.md](FORMATTING_RULES.md#nmr) describes which peaks are read.
+
 ## Ribbon and translations
 
 The ribbon code is generated from T4 templates.
@@ -211,7 +234,7 @@ The displayed texts are in `ChemFormatter.Lib/Properties/Resources*.resx`. Engli
 
 ## Build and installers
 
-`build.ps1` does everything from building to creating the installers.
+`build.ps1` does everything from building to creating the installers and the archive of the Google add-on.
 
 ```mermaid
 flowchart TD
@@ -222,11 +245,14 @@ flowchart TD
     M --> S["ChemFormatter.Setup<br/>ChemFormatterSetup-version.exe"]
     M --> A["artifacts"]
     S --> A
+    V --> Z
+    Z["npm test, export.mjs<br/>ChemFormatter-GoogleAddOn-version.zip"] --> A
     H["SHA256SUMS.txt"] --> A
 ```
 
 - Building the add-ins requires MSBuild from Visual Studio. The .NET SDK does not include the VSTO build tasks.
 - VSTO manifests must be signed. Unless a certificate is specified, `Directory.Build.targets` creates a self-signed key on the first build. The key is not in the repository.
+- `.github/workflows/release.yml` runs `build.ps1` when a new version in `Version.cs` is merged into `master`, and publishes the files as a release. The self-signed key is a new one for each release. This does not matter to users, because Office trusts add-ins in Program Files.
 - Building a VSTO project normally registers the add-in for the current user. `build.ps1` passes `RegisterAddIn=false` to prevent this.
 
 The setup program installs the following in order. It downloads the runtimes from Microsoft only when they are missing.
@@ -267,12 +293,24 @@ flowchart LR
 | Ribbon | T4 templates | `manifest.xml`, created by `scripts/manifest.mjs` |
 | Distribution | MSI and setup program | GitHub Pages |
 
-The two share only `Version.cs`, the button labels in `Resources*.resx`, and the images of the icons. **The analysis rules are written twice**, so change both. The NMR format is saved in the same document property, so both can be used with the same document.
+The two share only `Version.cs`, the button labels in `Resources*.resx`, and the images of the icons. **The analysis rules are written twice**, so change both. Shared test files check that both give the same results, as described below. The NMR format is saved in the same document property, so both can be used with the same document.
+
+### Checking that both versions agree
+
+The C# tests (`ChemFormatter.LibTests`) and the TypeScript tests (`ChemFormatter.WebAddIn/tests/core.test.ts`) read the same files, which have a text and the correct result in each line. If a change to only one version affects any of these texts, a test fails.
+
+| File in `ChemFormatter.LibTests` | Contents |
+|---|---|
+| `Formatting.tsv` | Chemical formulas, ion formulas, chemical names, references, and optical rotations. The formatting is written with tags such as `<sub>`. |
+| `Ions.tsv` | Single ions, with the result in Unicode characters |
+| `NmrPeaks.tsv` | Single NMR peaks, with the shift, integration, multiplicity, coupling constants, and comment that are read, or `not read` |
+
+When you change a rule, add a line to one of these files first, and then change both versions and [FORMATTING_RULES.md](FORMATTING_RULES.md). Tests of the web add-in check the examples in that document. The files do not cover the other features: the conversion of whole NMR spectra, sub-digits, conversion between styles and Unicode characters, and the warnings about ions have separate tests in each version. The Google add-on uses the TypeScript code itself.
 
 ### Differences in application
 
 - **Word**: Office.js cannot address text by position. `word-text.ts` searches for a character and takes the occurrence with the same number. If the numbers of occurrences do not match, it stops without formatting. Each paragraph is analyzed separately.
-- **Excel**: Office.js cannot format a part of a cell. `src/core/unicode.ts` replaces subscripts and superscripts with Unicode characters. Italic and bold are not applied in cells.
+- **Excel**: Office.js cannot format a part of a cell. `src/core/unicode.ts` replaces subscripts, superscripts, and small capitals with Unicode characters. Italic and bold are not applied in cells.
 - **PowerPoint**: `getSubstring` addresses text by position, as in the VSTO add-in.
 - **NMR**: instead of a list of editing commands, `src/core/nmr.ts` returns the converted text and the positions of the parts to copy with their formatting.
 - **Messages**: when a ribbon button cannot format the text, it shows the reason in a dialog only if the user turned this on in the task pane. The default is off. `src/settings.ts` saves the setting in `localStorage`, which the task pane and the page of the ribbon buttons share.
@@ -284,7 +322,7 @@ flowchart LR
     M["Merge into master"] --> A["GitHub Actions<br/>type check, tests"]
     A --> Q{"Is the version in<br/>Version.cs new?"}
     Q -->|"Yes"| N["Build and add<br/>the folder of the version"]
-    Q -->|"No"| L["Update only<br/>the download page"]
+    Q -->|"No"| L["Update only the pages<br/>and the Google add-on"]
     N --> B["gh-pages branch<br/>all versions"]
     L --> B
     B --> G["GitHub Pages"]
@@ -294,14 +332,44 @@ Each version has its own URL, such as `https://k-ujihara.github.io/ChemFormatter
 
 The `gh-pages` branch keeps the files of all versions. If it is deleted, add-ins of older versions stop working at the next deployment. For development and installation, see [ChemFormatter.WebAddIn](../ChemFormatter.WebAddIn/README.md).
 
+## Google add-on
+
+`ChemFormatter.GoogleAddOn` runs in Google Docs, Google Sheets, and Google Slides. It is an Apps Script, which runs on Google's servers. It imports the analysis from `ChemFormatter.WebAddIn/src/core`, so a change to the rules there applies to both.
+
+```mermaid
+flowchart LR
+    M["Extensions menu"] --> E["main-docs.ts, main-sheets.ts,<br/>main-slides.ts"]
+    B["Sidebar"] --> E
+    E --> A["addon.ts<br/>menu, sidebar, settings"]
+    A --> K["src/core of the web add-in<br/>analysis"]
+    E --> H["docs.ts, sheets.ts, slides.ts<br/>application"]
+    H -->|"Apps Script"| O["Document"]
+```
+
+`scripts/build.mjs` bundles the code into one `Code.js` for each application, because Apps Script does not load modules: `dist-docs`, `dist-sheets`, and `dist-slides`. Apps Script finds only functions at the top level, so the script also adds one for each command and setting. Each script asks only for access to its own kind of file.
+
+| | Google Docs | Google Sheets | Google Slides |
+|---|---|---|---|
+| Subscripts and superscripts | Formatting | Unicode characters | Formatting |
+| Italic and bold | Formatting, or Unicode characters with a setting | Formatting, or Unicode characters with a setting | Formatting, or Unicode characters with a setting |
+| Small capitals | Unicode character | Unicode character | Unicode character |
+| Style as characters | Supported | Not supported | Supported |
+| NMR | Supported | Not supported | Not supported |
+
+- **Google Sheets**: a script can make a part of a cell italic or bold, but not subscript or superscript. `src/core/unicode.ts` replaces those with characters, as in Excel cells in the web add-in.
+- **Messages**: the sidebar shows the result of each command and the warnings about ions. Commands in the menu show a message only when something could not be formatted.
+
+It is not yet on the Google Workspace Marketplace. Users paste the built files into Apps Script. They are in the archive of each release, which `build.ps1` creates. The workflow of the web add-in also publishes those of `master` on the [web page](https://k-ujihara.github.io/ChemFormatter/google.html). For installation and development, see [ChemFormatter.GoogleAddOn](../ChemFormatter.GoogleAddOn/README.md).
+
 ## Adding a feature
 
 1. Add an analysis class with `MakeCommand` to `ChemFormatter.Lib`.
-2. Add tests to `ChemFormatter.LibTests`.
+2. Add tests to `ChemFormatter.LibTests`. If the web add-in also has the feature, add its texts and correct results to `Formatting.tsv`, and the feature to the tests of both versions that read this file.
 3. If the existing commands are not enough, add one to `PCommand.cs` and handle it in all three applying classes. They ignore commands they do not know, so a missing case does not cause an error.
 4. Add an icon to `ChemFormatter.Lib/Resources` and texts to `Resources.resx` and `Resources.ja.resx`, and expose them in `CommonResourceManager`.
 5. Add the button to `Ribbon.ttinclude` and each `Ribbon.tt`, and regenerate `Ribbon.cs`.
 6. Add a click handler to each `ThisAddIn.cs` that passes the analysis function to `Fire`.
 7. For the web add-in, port the analysis to `src/core/analyzers.ts`, add it to `src/core/features.ts`, and add a button to `scripts/manifest.mjs` and `static/taskpane.html`. Add the icon to `scripts/New-Icons.ps1` and run it. The feature reaches users only after the version in `Version.cs` is raised and they install the add-in again.
+8. For the Google add-on, add the name of the feature and a function to `main-docs.ts`, `main-sheets.ts`, and `main-slides.ts`, whichever should have it, and the name of the function to `scripts/build.mjs`. The labels in the menu and the sidebar are in `src/strings.ts`.
 
-The applying classes and the ribbon of the VSTO add-ins have no automated tests, and the web add-in is tested with simulated Office objects, so check them in the actual Office applications.
+The applying classes and the ribbon of the VSTO add-ins have no automated tests, and the web add-in and the Google add-on are tested with simulated objects, so check them in the actual Office and Google applications.

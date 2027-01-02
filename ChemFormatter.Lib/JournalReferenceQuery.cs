@@ -27,12 +27,20 @@ namespace ChemFormatter
 {
     public static class JournalReferenceQuery
     {
-        const string RepName = @"(?<name>(\w+\.?)( \w+\.?)*)";
+        // A comma is a part of the name only before these. Otherwise it follows an author, as in J. Smith, J. Am. Chem. Soc.
+        const string AfterComma = @"Int\.? Ed\b|Part |Sect\b|Ser\b|Sci\.? (?:Ser|Ed)\b|Gen\.? Subj\b|Div\b|Perkin |Dalton |Faraday |Chem\.? Commun\b|Trends |[A-Z] [0-9]|[A-E]:|Funct\b|Genet\b|Cryst\.? Eng\b|Sulfur\b|(?:and )?Silicon\b|Surfactants\b|Deterg|Seifen?\b|Anstrichm|Nucleotides\b|Nanotubes\b|Carbon Nanostruct";
+        // A colon is a part of the name after an abbreviation or the letter of a section, as in J. Phys.: Condens. Matter and J. Photochem. Photobiol. B: Biol. Initials and et al. are shorter.
+        const string Colon = @"(?:(?<=[A-Za-z]{3}\.|(?:Sect\.?|Part|Ser\.?|,) [A-Z]|[a-z]{3}\. [A-E]): ?(?=[A-Z])|(?<=Sect\.? [A-Z]): ?(?=[a-z])|: (?=Proc\b|Struct\b)|(?<=Drug Targets): (?=[A-Z])|(?<=Tetrahedron): (?=Asymmetry\b))";
+        const string AfterDash = @"[Ee]ur\.? J\b|A European |Asian J\b|An Asian |(?:Lung|Cell|Heart|Renal|Endocrinol|Gastrointest|Regul)\b";
+        const string Word = @"\w+(?:(?:\.?" + Utility.Hyphen + @"|'|\.?/|\.(?=[A-Z]\.))\w+)*\.?";
+        const string Place = @"\([A-Z][A-Za-z]*(?:,? [A-Z][A-Za-z]*)*\)";
+        const string RepName = "(?<name>" + Word + "(?: (?:& )?" + Word + @"| ?[\-\u2010\u2013\u2014] ?(?=" + AfterDash + ")" + Word + @"|(?<=\(BBA\)) ?[\-\u2010\u2013\u2014] ?" + Word + "|, (?=" + AfterComma + ")" + Word + @"|(?<=Biophys\.? Acta), (?=[A-Z])" + Word + "|" + Colon + Word + "| " + Place + ")*)";
         const string RepYear = @"(?<year>\d\d\d\d)";
         const string RepMonth = @"(?<month>(January|February|March|April|May|June|July|August|September|October|November|December|Jan.|Feb.|Mar.|Apr.|May.|Jun.|Jul.|Aug.|Sept.|Oct.|Nov.|Dec.))";
-        const string RepVolume = @"(?<volume>(ED\-)?\d+)";
+        const string RepVolume = @"(?<volume>(ED" + Utility.Hyphen + @")?[A-Z]?\d+(" + Utility.Range + @"\d+)?)";
         const string RepNo = @"(?<no>\d+)";
-        const string RepPages = @"(?<pages>(A|e)?\d+(\-(A|e)?\d+)?)";
+        // Also 133ra56, 18A301, 797S-811S, 419-427 e414, Unit 5.20, ENEURO.0100-17.2017, and funk-0009-2016.
+        const string RepPages = @"(?<pages>Unit \d+(\.\d+)*|[A-Z]{3,}\.\d+" + Utility.Hyphen + @"\d+\.\d{4}|[A-Za-z]{2,8}" + Utility.Hyphen + @"\d{4}" + Utility.Hyphen + @"\d{4}|[A-Za-z]{0,4}\d+([A-Za-z]{1,2}\d+|[A-Z](?!\w))?(" + Utility.Range + @"[A-Za-z]{0,4}\d+([A-Z](?!\w))?)?([ .]e\d+)?)";
 
         // <i>J. Am. Chem. Soc.</i> <b>2001</b>, <i>123</i>, 4567-4569.
         const string RepACSStyle = RepName + " " + RepYear + @"\, " + RepVolume + @"(\(" + RepNo + @"\))?" + @"\, " + RepPages;

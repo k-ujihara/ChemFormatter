@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { FEATURES as PLAIN_FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { featuresWithCharacters, featuresWithMathCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import { format } from "../src/sheets.ts";
 import { FakeRichText, install, rich } from "./fake-sheets.ts";
 
-const cellOf = (text: string, feature: keyof typeof FEATURES) => {
+// As in src/addon.ts.
+const FEATURES = featuresWithCharacters(PLAIN_FEATURES);
+
+const cellOf = (text: string, feature: keyof typeof FEATURES, features = FEATURES) => {
   const grid = [[rich(text)]];
   install(grid, [[1, 1, 1, 1]]);
-  return [format(FEATURES[feature]), String(grid[0]![0])];
+  return [format(features[feature]), String(grid[0]![0])];
 };
 
 test("subscripts and superscripts become Unicode characters, and italic and bold are formatting", () => {
@@ -65,11 +69,9 @@ test("existing formatting and links are kept", () => {
   assert.equal(chars[2]!.size, 12);
 });
 
-test("small capitals reduce the font size to an integer", () => {
-  const grid = [[rich("L-phenylalanine", { size: 11 }), rich("L-phenylalanine")]];
-  install(grid, [[1, 1, 1, 2]]);
-  assert.equal(format(FEATURES.chemName), "done");
-  assert.deepEqual(grid[0]!.map(c => c.chars.slice(0, 2).map(({ size }) => size)), [[9, 11], [16, undefined]]);
+test("small capitals become Unicode characters, also when formatted again", () => {
+  assert.deepEqual(cellOf("L-phenylalanine", "chemName"), ["done", "ʟ-phenylalanine"]);
+  assert.deepEqual(cellOf("ʟ-phenylalanine", "chemName"), ["nothingFound", "ʟ-phenylalanine"]);
 });
 
 test("reports an empty selection and nothing to format", () => {
@@ -80,4 +82,28 @@ test("reports an empty selection and nothing to format", () => {
   install([[rich("CH3")]], [[5, 5, 2, 2]]);
   assert.equal(format(FEATURES.chemFormula), "noCells");
   assert.deepEqual(cellOf("abc", "chemFormula"), ["nothingFound", "abc"]);
+});
+
+test("bold and italic characters instead of formatting", () => {
+  const features = featuresWithMathCharacters(FEATURES);
+  assert.deepEqual(cellOf("t-BuOH + HC#CCH3", "chemFormula", features), ["done", "𝑡-BuOH + HC≡CCH₃"]);
+  assert.deepEqual(cellOf("𝑡-BuOH + CH₃OH", "chemFormula", features), ["nothingFound", "𝑡-BuOH + CH₃OH"]);
+  assert.deepEqual(cellOf("(2E,4Z)-hexa-2,4-diene", "chemName", features), ["done", "(2𝐸,4𝑍)-hexa-2,4-diene"]);
+  // Digits have no italic form, and periods and spaces have none at all.
+  assert.deepEqual(cellOf("J. Am. 2017", "citation", features)[0], "nothingFound");
+  assert.deepEqual(cellOf("J. Am. Chem. Soc. 2017, 123, 1.", "citation", features),
+    ["done", "𝐽<i>. </i>𝐴𝑚<i>. </i>𝐶ℎ𝑒𝑚<i>. </i>𝑆𝑜𝑐<i>.</i> 𝟐𝟎𝟏𝟕, <i>123</i>, 1."]);
+  assert.deepEqual(cellOf("t-BuOH", "chemFormula", featuresWithMathCharacters(FEATURES, true)), ["done", "𝘵-BuOH"]);
+  assert.deepEqual(cellOf("[a]D20 +25.5 (c 1.5)", "opticalRotation", features), ["missingCharacters", "[α]D²⁰ +25.5 (𝑐 1.5)"]);
+});
+
+test("formatting after a character with two code units stays in place", () => {
+  const text = new FakeRichText([...rich("t", { italic: true, color: "red" }).chars, ...rich("-Bu").chars, ...rich("OH", { color: "blue" }).chars]);
+  const grid = [[text]];
+  install(grid, [[1, 1, 1, 1]]);
+  format(featuresWithMathCharacters(FEATURES).chemFormula);
+  const { chars } = grid[0]![0]!;
+  assert.equal(chars.map(c => c.char).join(""), "𝑡-BuOH");
+  assert.deepEqual(chars.map(c => c.color), ["red", "red", undefined, undefined, undefined, "blue", "blue"]);
+  assert.ok(chars.every(c => !c.italic));
 });

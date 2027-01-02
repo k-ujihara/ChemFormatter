@@ -76,6 +76,16 @@ namespace ChemFormatter.ExcelAddIn
                             Range.Characters[save.Start + cmd.Start, cmd.Length].Text = cmd.Replacement;
                             save.Length += (cmd.Replacement.Length - cmd.Length);
                             break;
+                        case CharacterCommand cmd:
+                            SelectAndAction(save.Start, cmd, (chars) =>
+                            {
+                                chars.Text = cmd.Character;
+                                // Afterwards and for all chars, as with the bold and italic characters below.
+                                var inserted = Range.Characters[save.Start + cmd.Start, cmd.Character.Length];
+                                inserted.Font.Subscript = false;
+                                inserted.Font.Superscript = false;
+                            });
+                            break;
                         case ItalicCommand cmd:
                             SelectAndAction(save.Start, cmd, (chars) => chars.Font.Italic = true);
                             break;
@@ -83,13 +93,16 @@ namespace ChemFormatter.ExcelAddIn
                             SelectAndAction(save.Start, cmd, (chars) => chars.Font.Bold = true);
                             break;
                         case SmallCapitalCommand cmd:
+                            // Always a character such as ʟ, not formatting. The text of formulas cannot be changed.
+                            if (Range is Excel.Range cell && (cell.HasFormula || !(cell.Value2 is string)))
+                                break;
                             try
                             {
-                                double size = Range.Font.Size;
-                                SelectAndAction(save.Start, cmd, (chars) => chars.Font.Size = size * 0.8);
+                                SelectAndAction(save.Start, cmd, (chars) => chars.Text = StyleByCharQuery.ToSmallCapitals((string)chars.Text));
                             }
                             catch (Exception)
                             {
+                                // The rest is still formatted.
                             }
                             break;
                         case SubscriptCommand cmd:
@@ -137,43 +150,56 @@ namespace ChemFormatter.ExcelAddIn
                                 char oldChar = chars.Text[0];
                                 if (chars.Font.Subscript != false)
                                 {
-                                    if (!StyleByCharQuery.SubscriptConversionTable.TryGetValue(oldChar, out char newChar))
-                                        newChar = '\0';
-                                    if (newChar != '\0')
+                                    if (StyleByCharQuery.SubscriptConversionTable.TryGetValue(oldChar, out var subscript))
                                     {
                                         chars.Font.Superscript = false;
                                         chars.Font.Subscript = false;
-                                        chars.Text = new string(new char[] { newChar });
+                                        chars.Text = subscript;
                                     }
                                 }
                                 else if (chars.Font.Superscript != false)
                                 {
-                                    if (!StyleByCharQuery.SuperscriptConversionTable.TryGetValue(oldChar, out char newChar))
-                                        newChar = '\0';
-                                    if (newChar != '\0')
+                                    if (StyleByCharQuery.TryGetSuperscript(oldChar, cmd.WithSurrogatePairs, out var superscript))
                                     {
-                                        chars.Font.Superscript = false;
-                                        chars.Font.Subscript = false;
-                                        chars.Text = new string(new char[] { newChar });
+                                        chars.Text = superscript;
+                                        // Afterwards and for all chars, as with the bold and italic characters below.
+                                        var inserted = Range.Characters[save.Start + cmd.Start, superscript.Length];
+                                        inserted.Font.Superscript = false;
+                                        inserted.Font.Subscript = false;
                                     }
+                                }
+                                else if (cmd.WithSurrogatePairs && StyleByCharQuery.TryGetMathCharacter(oldChar, IsOn((object)chars.Font.Bold), IsOn((object)chars.Font.Italic), cmd.SansSerif, out var math))
+                                {
+                                    chars.Text = math.Text;
+                                    // Afterwards and for both chars. Otherwise, the second one can stay bold.
+                                    var inserted = Range.Characters[save.Start + cmd.Start, math.Text.Length];
+                                    if (math.Bold)
+                                        inserted.Font.Bold = false;
+                                    if (math.Italic)
+                                        inserted.Font.Italic = false;
                                 }
                             });
                             break;
                         case UnstyleByCharCommand cmd:
                             SelectAndAction(save.Start, cmd, (chars) =>
                             {
-                                char oldChar = chars.Text[0];
-                                if (StyleByCharQuery.SubscriptRevTable.ContainsKey(oldChar))
+                                if (StyleByCharQuery.MathRevTable.TryGetValue((string)chars.Text, out var math))
                                 {
-                                    char newChar = StyleByCharQuery.SubscriptRevTable[oldChar];
-                                    chars.Font.Subscript = true;
-                                    chars.Text = new string(new char[] { newChar });
+                                    if (math.Bold)
+                                        chars.Font.Bold = true;
+                                    if (math.Italic)
+                                        chars.Font.Italic = true;
+                                    chars.Text = math.Plain.ToString();
                                 }
-                                else if (StyleByCharQuery.SuperscriptRevTable.ContainsKey(oldChar))
+                                else if (StyleByCharQuery.SubscriptRevTable.TryGetValue((string)chars.Text, out char fromSubscript))
                                 {
-                                    char newChar = StyleByCharQuery.SuperscriptRevTable[oldChar];
+                                    chars.Font.Subscript = true;
+                                    chars.Text = fromSubscript.ToString();
+                                }
+                                else if (StyleByCharQuery.SuperscriptRevTable.TryGetValue((string)chars.Text, out char fromSuperscript))
+                                {
                                     chars.Font.Superscript = true;
-                                    chars.Text = new string(new char[] { newChar });
+                                    chars.Text = fromSuperscript.ToString();
                                 }
                             });
                             break;
@@ -185,6 +211,9 @@ namespace ChemFormatter.ExcelAddIn
                 RestoreSelection(save);
             }
         }
+
+        /// <summary>Cells have bool values, and shapes have MsoTriState.</summary>
+        private static bool IsOn(object value) => value is bool isOn ? isOn : value is Office.MsoTriState || value is int ? Convert.ToInt32(value) == (int)Office.MsoTriState.msoTrue : false;
 
         private void SelectAndAction(int start, RangeCommand command, Action<dynamic> action)
         {

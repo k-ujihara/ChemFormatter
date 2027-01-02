@@ -1,7 +1,8 @@
-dist/
+dist-docs/
 dist-sheets/
 dist-slides/
 node_modules/
 .clasp.json
+.clasp-docs.json
 .clasp-sheets.json
 .clasp-slides.json

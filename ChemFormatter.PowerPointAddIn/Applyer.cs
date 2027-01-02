@@ -70,6 +70,15 @@ namespace ChemFormatter.PowerPointAddIn
                                         range.Text = cmd.Replacement;
                                     });
                                 break;
+                            case CharacterCommand cmd:
+                                SelectAndAction(save.Start, cmd, (range) =>
+                                    {
+                                        range.Font.Subscript = Office.MsoTriState.msoFalse;
+                                        range.Font.Superscript = Office.MsoTriState.msoFalse;
+                                        range.Text = cmd.Character;
+                                        save.Length += cmd.Character.Length - cmd.Length;
+                                    });
+                                break;
                             case ItalicCommand cmd:
                                 SelectAndAction(save.Start, cmd, (range) => range.Font.Italic = Office.MsoTriState.msoTrue);
                                 break;
@@ -77,11 +86,8 @@ namespace ChemFormatter.PowerPointAddIn
                                 SelectAndAction(save.Start, cmd, (range) => range.Font.Bold = Office.MsoTriState.msoTrue);
                                 break;
                             case SmallCapitalCommand cmd:
-                                var normalFontSize = aw.Selection.TextRange.Characters(save.Start + cmd.Start + 1, 1).Font.Size;
-                                SelectAndAction(save.Start, cmd, (range) =>
-                                    {
-                                        range.Font.Size = normalFontSize * 0.8f; 
-                                    });
+                                // Always a character such as ʟ, not formatting.
+                                SelectAndAction(save.Start, cmd, (range) => range.Text = StyleByCharQuery.ToSmallCapitals(range.Text));
                                 break;
                             case SubscriptCommand cmd:
                                 SelectAndAction(save.Start, cmd, (range) => range.Font.Subscript = Office.MsoTriState.msoTrue);
@@ -122,43 +128,56 @@ namespace ChemFormatter.PowerPointAddIn
                                     char oldChar = chars.Text[0];
                                     if (chars.Font.Subscript == Office.MsoTriState.msoTrue)
                                     {
-                                        if (!StyleByCharQuery.SubscriptConversionTable.TryGetValue(oldChar, out char newChar))
-                                            newChar = '\0';
-                                        if (newChar != '\0')
+                                        if (StyleByCharQuery.SubscriptConversionTable.TryGetValue(oldChar, out var subscript))
                                         {
                                             chars.Font.Superscript = Office.MsoTriState.msoFalse;
                                             chars.Font.Subscript = Office.MsoTriState.msoFalse;
-                                            chars.Text = new string(new char[] { newChar });
+                                            chars.Text = subscript;
                                         }
                                     }
                                     else if (chars.Font.Superscript == Office.MsoTriState.msoTrue)
                                     {
-                                        if (!StyleByCharQuery.SuperscriptConversionTable.TryGetValue(oldChar, out char newChar))
-                                            newChar = '\0';
-                                        if (newChar != '\0')
+                                        if (StyleByCharQuery.TryGetSuperscript(oldChar, cmd.WithSurrogatePairs, out var superscript))
                                         {
                                             chars.Font.Superscript = Office.MsoTriState.msoFalse;
                                             chars.Font.Subscript = Office.MsoTriState.msoFalse;
-                                            chars.Text = new string(new char[] { newChar });
+                                            chars.Text = superscript;
+                                            save.Length += superscript.Length - 1;
                                         }
+                                    }
+                                    else if (cmd.WithSurrogatePairs && StyleByCharQuery.TryGetMathCharacter(oldChar, chars.Font.Bold == Office.MsoTriState.msoTrue, chars.Font.Italic == Office.MsoTriState.msoTrue, cmd.SansSerif, out var math))
+                                    {
+                                        if (math.Bold)
+                                            chars.Font.Bold = Office.MsoTriState.msoFalse;
+                                        if (math.Italic)
+                                            chars.Font.Italic = Office.MsoTriState.msoFalse;
+                                        chars.Text = math.Text;
+                                        save.Length += math.Text.Length - 1;
                                     }
                                 });
                                 break;
                             case UnstyleByCharCommand cmd:
                                 SelectAndAction(save.Start, cmd, (chars) =>
                                 {
-                                    char oldChar = chars.Text[0];
-                                    if (StyleByCharQuery.SubscriptRevTable.ContainsKey(oldChar))
+                                    if (StyleByCharQuery.MathRevTable.TryGetValue(chars.Text, out var math))
                                     {
-                                        char newChar = StyleByCharQuery.SubscriptRevTable[oldChar];
-                                        chars.Font.Subscript = Office.MsoTriState.msoTrue;
-                                        chars.Text = new string(new char[] { newChar });
+                                        if (math.Bold)
+                                            chars.Font.Bold = Office.MsoTriState.msoTrue;
+                                        if (math.Italic)
+                                            chars.Font.Italic = Office.MsoTriState.msoTrue;
+                                        chars.Text = math.Plain.ToString();
+                                        save.Length += 1 - cmd.Length;
                                     }
-                                    else if (StyleByCharQuery.SuperscriptRevTable.ContainsKey(oldChar))
+                                    else if (StyleByCharQuery.SubscriptRevTable.TryGetValue(chars.Text, out char fromSubscript))
                                     {
-                                        char newChar = StyleByCharQuery.SuperscriptRevTable[oldChar];
+                                        chars.Font.Subscript = Office.MsoTriState.msoTrue;
+                                        chars.Text = fromSubscript.ToString();
+                                    }
+                                    else if (StyleByCharQuery.SuperscriptRevTable.TryGetValue(chars.Text, out char fromSuperscript))
+                                    {
                                         chars.Font.Superscript = Office.MsoTriState.msoTrue;
-                                        chars.Text = new string(new char[] { newChar });
+                                        chars.Text = fromSuperscript.ToString();
+                                        save.Length += 1 - cmd.Length;
                                     }
                                 });
                                 break;

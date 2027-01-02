@@ -119,6 +119,7 @@
             this.tabAddIns = this.Factory.CreateRibbonTab();
             this.groupChemFormatter = this.Factory.CreateRibbonGroup();
             this.separatorAbout = this.Factory.CreateRibbonSeparator();
+            this.buttonSettings = this.Factory.CreateRibbonButton();
             this.buttonAbout = this.Factory.CreateRibbonButton();
 <#+ foreach (var e in ribbonButtons) { #>
             this.<#= e.Name #> = this.Factory.CreateRibbonButton();
@@ -150,6 +151,7 @@
             this.groupChemFormatter.Items.Add(this.dropDownNMRFormat);
 <#+ } #>
             this.groupChemFormatter.Items.Add(this.separatorAbout);
+            this.groupChemFormatter.Items.Add(this.buttonSettings);
             this.groupChemFormatter.Items.Add(this.buttonAbout);
             this.groupChemFormatter.Label = "ChemFormatter";
             this.groupChemFormatter.Name = "groupChemFormatter";
@@ -204,6 +206,15 @@
             // 
             this.separatorAbout.Name = "separatorAbout";
             // 
+            // buttonSettings
+            // 
+            this.buttonSettings.Label = CommonResourceManager.TextSettings;
+            this.buttonSettings.Name = "buttonSettings";
+            this.buttonSettings.OfficeImageId = "AdvancedFileProperties";
+            this.buttonSettings.Click += (sender, e) => SettingsWindow.Show();
+            this.buttonSettings.ShowLabel = true;
+            this.buttonSettings.ShowImage = true;
+            // 
             // buttonAbout
             // 
             this.buttonAbout.Label = CommonResourceManager.TextAbout;
@@ -229,6 +240,7 @@
         internal Microsoft.Office.Tools.Ribbon.RibbonTab tabAddIns;
         internal Microsoft.Office.Tools.Ribbon.RibbonGroup groupChemFormatter;
         internal Microsoft.Office.Tools.Ribbon.RibbonSeparator separatorAbout;
+        internal Microsoft.Office.Tools.Ribbon.RibbonButton buttonSettings;
         internal Microsoft.Office.Tools.Ribbon.RibbonButton buttonAbout;
 <#+ foreach (var e in ribbonButtons) { #>
         internal Microsoft.Office.Tools.Ribbon.RibbonButton <#= e.Name #>;

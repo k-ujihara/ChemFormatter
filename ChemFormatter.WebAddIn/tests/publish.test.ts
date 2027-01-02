@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+// @ts-ignore: plain JavaScript
+import { exportFiles } from "../../ChemFormatter.GoogleAddOn/scripts/export.mjs";
 // @ts-ignore: plain JavaScript
 import { version } from "../scripts/build.mjs";
 // @ts-ignore: plain JavaScript
@@ -25,6 +27,9 @@ test("a published version never changes, and the site gives the latest one", asy
   assert.ok((await read("index.html")).includes(version));
   assert.ok(!(await read("index.html")).includes("{{"));
   assert.ok((await read("index.html")).includes(`${version} (latest)`));
+  // The two pages link to each other.
+  assert.ok((await read("index.html")).includes('href="google.html"'));
+  assert.ok((await read("google.html")).includes('href="index.html"'));
 
   await writeFile(join(site, version, "taskpane.js"), "published");
   await writeFile(join(site, "index.html"), "old");
@@ -56,4 +61,25 @@ test("a published version never changes, and the site gives the latest one", asy
   assert.ok(page.includes(` https://k-ujihara.github.io/ChemFormatter/${version}/manifest.xml\ndone`));
   for (const [, url] of page.matchAll(/href="([\d.]+\/[^"]+)"/g))
     await readFile(join(site, url!));
+});
+
+test("the page about the Google add-on links to every built file", async t => {
+  const site = await mkdtemp(join(tmpdir(), "chemformatter-site-"));
+  const source = await mkdtemp(join(tmpdir(), "chemformatter-google-"));
+  t.after(() => Promise.all([site, source].map(folder => rm(folder, { recursive: true, force: true }))));
+  const expected: string[] = [];
+  for (const app of ["docs", "sheets", "slides"]) {
+    await mkdir(join(source, `dist-${app}`));
+    for (const name of ["Code.js", "appsscript.json", "sidebar.html"]) {
+      await writeFile(join(source, `dist-${app}`, name), `${app} ${name}`);
+      expected.push(`google/${app}/${name}.txt`);
+    }
+  }
+  await exportFiles(join(site, "google"), source);
+
+  const page = await readFile(new URL("../site/google.html", import.meta.url), "utf8");
+  const links = [...page.matchAll(/href="(google\/[^"]+)"/g)].map(m => m[1]!);
+  assert.deepEqual(links.sort(), expected.sort());
+  for (const link of links)
+    assert.equal(await readFile(join(site, link), "utf8"), link.replace(/^google\/(\w+)\/(.+)\.txt$/, "$1 $2"));
 });

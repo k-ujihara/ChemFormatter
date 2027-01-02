@@ -28,6 +28,8 @@ export class FakeRange {
     const set = (style: Partial<Char>) => { chars.forEach(c => Object.assign(c, style)); };
     return {
       setItalic: (italic: boolean) => set({ italic }),
+      isItalic: () => get("italic"),
+      isBold: () => get("bold"),
       setBold: (bold: boolean) => set({ bold }),
       getFontSize: () => get("size"),
       setFontSize: (size: number) => set({ size }),

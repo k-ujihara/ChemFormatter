@@ -150,6 +150,9 @@
   <data name="TextNMRSpec" xml:space="preserve">
     <value>NMR Spec</value>
   </data>
+  <data name="TextOK" xml:space="preserve">
+    <value>OK</value>
+  </data>
   <data name="TextOpticalRotation" xml:space="preserve">
     <value>Optical Rotation</value>
   </data>
@@ -165,10 +168,55 @@
   <data name="TextProgressLoading" xml:space="preserve">
     <value>Loading...</value>
   </data>
+  <data name="TextSettings" xml:space="preserve">
+    <value>Settings...</value>
+  </data>
+  <data name="TextSettingsUseSurrogatePairs" xml:space="preserve">
+    <value>Also use Unicode characters that take two UTF-16 code units, such as bold and italic 𝑡𝑒𝑟𝑡 and 𝟏𝐚 (only with Style as char) and superscript q</value>
+  </data>
+  <data name="TextSettingsUseSurrogatePairsNote" xml:space="preserve">
+    <value>Some programs count such a character as two. A search for normal letters may not find these characters, and some fonts do not have them.</value>
+  </data>
+  <data name="TextSettingsIgnoreIsotopes" xml:space="preserve">
+    <value>Do not read isotopes in formulas: 13CO2 is 13 molecules of CO₂, not ¹³CO₂</value>
+  </data>
+  <data name="TextSettingsIgnoreIsotopesNote" xml:space="preserve">
+    <value>This applies to Chem Formula and Ion Formula. Chem Name still reads isotopes, as in [13C]glucose.</value>
+  </data>
+  <data name="TextSettingsShowWarnings" xml:space="preserve">
+    <value>Show a warning when an ion formula is ambiguous</value>
+  </data>
+  <data name="TextSettingsShowWarningsNote" xml:space="preserve">
+    <value>After Ion Formula, a dialog lists ions with another likely reading, such as N3-, and dashes where a charge would be, as in BF4–.</value>
+  </data>
+  <data name="TextSettingsTitle" xml:space="preserve">
+    <value>ChemFormatter Settings</value>
+  </data>
+  <data name="TextSettingsUseSansSerif" xml:space="preserve">
+    <value>Use sans-serif characters for bold and italic, such as 𝘵𝘦𝘳𝘵 and 𝟭𝗮</value>
+  </data>
+  <data name="TextSettingsUseSansSerifNote" xml:space="preserve">
+    <value>They look better with fonts such as Arial. Unicode has no sans-serif italic Greek letters, so those are serif.</value>
+  </data>
+  <data name="TextSettingsUseUnicode" xml:space="preserve">
+    <value>Use Unicode characters for subscripts and superscripts, such as CH₃OH</value>
+  </data>
+  <data name="TextSettingsUseUnicodeNote" xml:space="preserve">
+    <value>Characters that do not exist in Unicode, such as the subscript D of [α]D, are formatted. This setting does not change Style as char.</value>
+  </data>
   <data name="TextStyleAsChar" xml:space="preserve">
     <value>Style as char</value>
   </data>
   <data name="TextSubDigitsChange" xml:space="preserve">
     <value>Sub. Digit Change</value>
+  </data>
+  <data name="TextWarningDash" xml:space="preserve">
+    <value>The "{1}" in {0} is a dash or a hyphen, so it was not read as a charge. If it is a charge, change it to a minus sign (−) or -.</value>
+  </data>
+  <data name="TextWarningIon" xml:space="preserve">
+    <value>{0} was read as {1}. It could also be {2}.</value>
+  </data>
+  <data name="TextWarningMore" xml:space="preserve">
+    <value>Ambiguous ions not shown: {0}.</value>
   </data>
 </root>

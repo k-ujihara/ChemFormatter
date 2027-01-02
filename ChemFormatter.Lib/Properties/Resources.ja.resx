@@ -150,6 +150,9 @@
   <data name="TextNMRSpec" xml:space="preserve">
     <value>NMR書式設定</value>
   </data>
+  <data name="TextOK" xml:space="preserve">
+    <value>OK</value>
+  </data>
   <data name="TextOpticalRotation" xml:space="preserve">
     <value>比旋光度</value>
   </data>
@@ -165,10 +168,55 @@
   <data name="TextProgressLoading" xml:space="preserve">
     <value>読み込んでいます...</value>
   </data>
+  <data name="TextSettings" xml:space="preserve">
+    <value>設定...</value>
+  </data>
+  <data name="TextSettingsUseSurrogatePairs" xml:space="preserve">
+    <value>UTF-16 で 2 文字分になる Unicode の文字も使う (「文字でスタイル」での太字と斜体の 𝑡𝑒𝑟𝑡、𝟏𝐚 や、上付きの q など)</value>
+  </data>
+  <data name="TextSettingsUseSurrogatePairsNote" xml:space="preserve">
+    <value>この文字を 2 文字と数えるソフトウェアもあります。通常の文字で検索しても見つからないことや、フォントに含まれていないことがあります。</value>
+  </data>
+  <data name="TextSettingsIgnoreIsotopes" xml:space="preserve">
+    <value>化学式とイオン式で同位体を認識しない (13CO2 は、¹³CO₂ ではなく 13 個の CO₂)</value>
+  </data>
+  <data name="TextSettingsIgnoreIsotopesNote" xml:space="preserve">
+    <value>「化合物名」では、この設定でも [13C]glucose のような同位体を認識します。</value>
+  </data>
+  <data name="TextSettingsShowWarnings" xml:space="preserve">
+    <value>イオン式の読み方があいまいなときに警告を表示する</value>
+  </data>
+  <data name="TextSettingsShowWarningsNote" xml:space="preserve">
+    <value>「イオン式」の実行後、N3- のように別の読み方もありそうなイオンと、BF4– のように電荷の位置にあるダッシュを、ダイアログで知らせます。</value>
+  </data>
+  <data name="TextSettingsTitle" xml:space="preserve">
+    <value>ChemFormatter の設定</value>
+  </data>
+  <data name="TextSettingsUseSansSerif" xml:space="preserve">
+    <value>太字と斜体にサンセリフ体の文字を使う (𝘵𝘦𝘳𝘵、𝟭𝗮 など)</value>
+  </data>
+  <data name="TextSettingsUseSansSerifNote" xml:space="preserve">
+    <value>Arial やゴシック体のフォントになじみます。斜体だけのギリシャ文字は Unicode にサンセリフ体がないので、セリフ体を使います。</value>
+  </data>
+  <data name="TextSettingsUseUnicode" xml:space="preserve">
+    <value>下付きと上付きに、書式の代わりに Unicode の文字を使う (CH₃OH など)</value>
+  </data>
+  <data name="TextSettingsUseUnicodeNote" xml:space="preserve">
+    <value>[α]D の下付きの D のように Unicode にない文字は、書式で表します。「文字でスタイル」の動作は変わりません。</value>
+  </data>
   <data name="TextStyleAsChar" xml:space="preserve">
     <value>文字でスタイル</value>
   </data>
   <data name="TextSubDigitsChange" xml:space="preserve">
     <value>添字の上下</value>
+  </data>
+  <data name="TextWarningDash" xml:space="preserve">
+    <value>{0} の「{1}」はダッシュかハイフンなので、電荷にしませんでした。電荷なら、マイナス (−) か半角の - に直してください。</value>
+  </data>
+  <data name="TextWarningIon" xml:space="preserve">
+    <value>{0} を {1} としました。{2} の可能性もあります。</value>
+  </data>
+  <data name="TextWarningMore" xml:space="preserve">
+    <value>ほかに {0} 種類のイオンがあいまいです。</value>
   </data>
 </root>

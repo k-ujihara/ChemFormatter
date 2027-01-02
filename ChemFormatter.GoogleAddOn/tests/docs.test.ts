@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { FEATURES, featuresWithSurrogatePairs } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { featuresWithCharacters, featuresWithMathCharacters, withCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import { format } from "../src/docs.ts";
 import { FakeContainer, FakeText, image, install, partial, whole } from "./fake-docs.ts";
 
@@ -59,18 +60,36 @@ test("replaced characters keep their formatting", () => {
   assert.equal(String(alone), "≡");
 });
 
-test("small capitals are made smaller, also when the size comes from the style", () => {
-  const sizeOf = (own: number | null, heading: string, sizes: Record<string, number>) => {
-    const text = new FakeText("L-Ala", own);
-    install([whole(new FakeContainer("PARAGRAPH", [text], heading))], sizes);
+test("small capitals are characters of the same size, also when formatted again", () => {
+  const text = new FakeText("DL-Ala, D-gluco-hexose", 10);
+  install([whole(text)]);
+  for (let i = 0; i < 2; i++) {
     format(FEATURES.chemName);
-    assert.equal(text.chars[1]!.size, own);
-    return text.chars[0]!.size;
-  };
-  assert.equal(sizeOf(10, "NORMAL", {}), 8);
-  assert.equal(sizeOf(null, "HEADING1", { HEADING1: 20, NORMAL: 10 }), 16);
-  assert.equal(sizeOf(null, "HEADING1", { NORMAL: 10 }), 8);
-  assert.equal(sizeOf(null, "NORMAL", {}), 11 * 0.8);
+    assert.equal(String(text), "ᴅʟ-Ala, ᴅ-<i>gluco</i>-hexose");
+  }
+  assert.ok(text.chars.every(c => c.size === 10));
+});
+
+test("characters instead of formatting", () => {
+  const features = featuresWithCharacters(FEATURES);
+  const text = new FakeText("L-Ala, CH3, [a]D20 +25", 10);
+  install([whole(text)]);
+  format(FEATURES.chemFormula);
+  for (const name of ["chemName", "chemFormula", "opticalRotation"] as const)
+    format(features[name]);
+  assert.equal(String(text), "ʟ-Ala, CH₃, [α]<sub>D</sub>²⁰ +25");
+  format(features.styleAsChar);
+  assert.equal(String(text), "ʟ-Ala, CH<sub>3</sub>, [α]<sub>D</sub><sup>20</sup> +25");
+});
+
+test("characters with two code units instead of formatting", () => {
+  const text = new FakeText("aqbqc");
+  install([whole(text)]);
+  format(() => [{ kind: "superscript", start: 1, length: 1 }]);
+  format(withCharacters(() => [{ kind: "superscript", start: 1, length: 1 }, { kind: "italic", start: 2, length: 1 }, { kind: "superscript", start: 3, length: 1 }], true));
+  assert.equal(String(text), "a𐞥<i>b</i>𐞥c");
+  format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
+  assert.equal(String(text), "a<sup>q</sup><i>b</i><sup>q</sup>c");
 });
 
 test("tells when there is nothing to do", () => {
@@ -111,4 +130,46 @@ test("style as characters and back", () => {
   assert.equal(String(text), "SO₄²⁻");
   format(FEATURES.styleAsChar);
   assert.equal(String(text), "SO<sub>4</sub><sup>2-</sup>");
+});
+
+test("italic letters as characters and back", () => {
+  const text = new FakeText("t-Bu, N-x");
+  install([whole(text)]);
+  format(FEATURES.chemName);
+  Object.assign(text.chars[0]!, { color: "red" });
+  format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
+  assert.equal(String(text), "𝑡-Bu, 𝑁-x");
+  assert.deepEqual(text.chars.slice(0, 3).map(c => c.color), ["red", "red", undefined]);
+  format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
+  assert.equal(String(text), "<i>t</i>-Bu, <i>N</i>-x");
+});
+
+test("bold and bold italic characters", () => {
+  const text = new FakeText("1a2b");
+  text.chars.forEach((c, i) => { c.bold = true; c.italic = i > 1; });
+  install([whole(text)]);
+  format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
+  assert.equal(String(text), "𝟏𝐚<i>𝟐</i>𝒃");
+  format(featuresWithSurrogatePairs(FEATURES).styleAsChar);
+  assert.deepEqual(text.chars.map(c => [c.char, c.bold, c.italic]), [["1", true, false], ["a", true, false], ["2", true, true], ["b", true, true]]);
+});
+
+test("bold and italic characters instead of formatting", () => {
+  const run = (content: string, feature: keyof typeof FEATURES, features: typeof FEATURES) => {
+    const range = new FakeText(content);
+    install([whole(range)]);
+    return [format(features[feature]), String(range)];
+  };
+  const features = featuresWithMathCharacters(FEATURES);
+  assert.deepEqual(run("t-BuOH, CH3OH, t-BuOK", "chemFormula", features).at(-1), "𝑡-BuOH, CH<sub>3</sub>OH, 𝑡-BuOK");
+  assert.deepEqual(run("t-BuOH, CH3OH", "chemFormula", featuresWithMathCharacters(featuresWithCharacters(FEATURES), true)).at(-1), "𝘵-BuOH, CH₃OH");
+  assert.deepEqual(run("(2𝐸,4Z)-hexa-2,4-diene", "chemName", features).at(-1), "(2𝐸,4𝑍)-hexa-2,4-diene");
+  assert.deepEqual(run("J. Org. Chem. 2017, 82, 1.", "citation", features).at(-1), "𝐽<i>. </i>𝑂𝑟𝑔<i>. </i>𝐶ℎ𝑒𝑚<i>.</i> 𝟐𝟎𝟏𝟕, <i>82</i>, 1.");
+  // Without the italic formatting that was there before.
+  const italic = new FakeText("t-BuOH");
+  italic.setItalic(0, 0, true);
+  const range = italic;
+  install([whole(range)]);
+  format(features.chemFormula);
+  assert.equal(String(italic), "𝑡-BuOH");
 });

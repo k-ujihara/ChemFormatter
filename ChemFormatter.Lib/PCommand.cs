@@ -20,6 +20,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Collections.Generic;
+
 namespace ChemFormatter
 {
     public class ChangeSelectionCommand : RangeCommand
@@ -56,7 +58,13 @@ namespace ChemFormatter
 
     public class CopyAndPasteCommand : RangeCommand
     {
-        public CopyAndPasteCommand(int start, int length) : base(start, length) { }
+        /// <summary>Italic, subscript, and superscript commands to apply to the copy. The positions are in the copy.</summary>
+        public IReadOnlyList<RangeCommand> Formats { get; }
+
+        public CopyAndPasteCommand(int start, int length, IReadOnlyList<RangeCommand> formats = null) : base(start, length)
+        {
+            this.Formats = formats ?? new RangeCommand[0];
+        }
     }
 
     public class ReplaceStringCommand : RangeCommand
@@ -69,13 +77,37 @@ namespace ChemFormatter
         }
     }
 
+    /// <summary>
+    /// Replaces a character with one that has the style in itself, such as ₃. The subscript or superscript formatting is removed.
+    /// Both can have two chars, so these are the last commands, in order from the end of the text.
+    /// </summary>
+    public class CharacterCommand : RangeCommand
+    {
+        public string Character { get; }
+
+        public CharacterCommand(int start, int length, string character) : base(start, length)
+        {
+            this.Character = character;
+        }
+    }
+
     public class EnableItalicCommand : PCommand
     {
     }
 
     public class StyleByCharCommand : RangeCommand
     {
-        public StyleByCharCommand(int start, int length) : base(start, length) { }
+        /// <summary>Whether to use characters with two chars: bold and italic characters, and superscripts such as q.</summary>
+        public bool WithSurrogatePairs { get; }
+
+        /// <summary>Whether to use sans-serif characters for bold and italic.</summary>
+        public bool SansSerif { get; }
+
+        public StyleByCharCommand(int start, int length, bool withSurrogatePairs, bool sansSerif) : base(start, length)
+        {
+            this.SansSerif = sansSerif;
+            this.WithSurrogatePairs = withSurrogatePairs;
+        }
     }
 
     public class UnstyleByCharCommand : RangeCommand

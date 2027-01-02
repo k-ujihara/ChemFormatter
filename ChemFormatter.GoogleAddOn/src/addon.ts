@@ -1,6 +1,9 @@
 // What the scripts for Google Docs, Google Sheets, and Google Slides share: the menu, the sidebar, and a check of the runtime.
-import { FEATURES } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { describe, featuresWithWarnings } from "../../ChemFormatter.WebAddIn/src/core/ambiguity.ts";
+import type { AmbiguousIon } from "../../ChemFormatter.WebAddIn/src/core/ambiguity.ts";
+import { FEATURES, FEATURES_WITHOUT_ISOTOPES, featuresWithSurrogatePairs } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
 import type { FeatureName } from "../../ChemFormatter.WebAddIn/src/core/features.ts";
+import { featuresWithCharacters, featuresWithMathCharacters } from "../../ChemFormatter.WebAddIn/src/core/unicode.ts";
 import type { Command } from "../../ChemFormatter.WebAddIn/src/core/commands.ts";
 import { textsFor } from "./strings.ts";
 import type { TextKey } from "./strings.ts";
@@ -8,23 +11,94 @@ import type { TextKey } from "./strings.ts";
 export interface Host<Name extends TextKey> {
   names: readonly Name[];
   getUi(): GoogleAppsScript.Base.Ui;
-  /** Returns the key of what to tell the user. */
-  run(name: Name): TextKey;
+  /** Formats with the given features. Returns the key of what to tell the user. */
+  run(name: Name, features: typeof FEATURES): TextKey;
   /** Shows a message about a command that was chosen in the menu. */
   notify(text: string): void;
   instruction: TextKey;
+  /** Whether subscripts and superscripts can be formatted, so that the user can choose between formatting and characters. */
+  canFormatScripts: boolean;
   /** Adds more items after the commands. */
   extendMenu?(menu: GoogleAppsScript.Base.Menu): void;
   /** The choices in the sidebar. Without this, the sidebar has only buttons. */
   nmrFormats?(): { labels: string[]; current: string };
 }
 
+const USE_CHARACTERS_PROPERTY = "Use Characters";
+const USE_MATH_CHARACTERS_PROPERTY = "Use Math Characters";
+const USE_SURROGATE_PAIRS_PROPERTY = "Use Surrogate Pairs";
+const USE_SANS_SERIF_PROPERTY = "Use Sans Serif";
+const IGNORE_ISOTOPES_PROPERTY = "Ignore Isotopes";
+
+/** The settings of the user. The default is false. */
+function getSettings() {
+  const properties = PropertiesService.getUserProperties().getProperties();
+  const isOn = (name: string) => properties[name] === "true";
+  return { useCharacters: isOn(USE_CHARACTERS_PROPERTY), useMathCharacters: isOn(USE_MATH_CHARACTERS_PROPERTY), useSurrogatePairs: isOn(USE_SURROGATE_PAIRS_PROPERTY), useSansSerif: isOn(USE_SANS_SERIF_PROPERTY), ignoreIsotopes: isOn(IGNORE_ISOTOPES_PROPERTY) };
+}
+
+/** Adds the ions that the user should check to ambiguous. */
+function featuresWithSettings(canFormatScripts: boolean, ambiguous?: AmbiguousIon[]): typeof FEATURES {
+  const { useCharacters, useMathCharacters, useSurrogatePairs, useSansSerif, ignoreIsotopes } = getSettings();
+  let features = ignoreIsotopes ? FEATURES_WITHOUT_ISOTOPES : FEATURES;
+  if (ambiguous)
+    features = featuresWithWarnings(ambiguous, features);
+  if (!canFormatScripts)
+    features = featuresWithCharacters(features);
+  else if (useCharacters)
+    features = featuresWithCharacters(features, useSurrogatePairs);
+  if (useMathCharacters)
+    features = featuresWithMathCharacters(features, useSansSerif);
+  return useSurrogatePairs ? featuresWithSurrogatePairs(features, useSansSerif) : features;
+}
+
+/** Saves for the user whether to use Unicode characters instead of formatting for subscripts, superscripts, and small capitals. */
+export function setUseCharacters(value: boolean): void {
+  PropertiesService.getUserProperties().setProperty(USE_CHARACTERS_PROPERTY, String(value));
+}
+
+/** Saves for the user whether to use Unicode characters such as 𝑡 instead of formatting for bold and italic. */
+export function setUseMathCharacters(value: boolean): void {
+  PropertiesService.getUserProperties().setProperty(USE_MATH_CHARACTERS_PROPERTY, String(value));
+}
+
+/** Saves for the user whether to use characters with two UTF-16 code units: bold and italic ones with Style as char, and superscripts such as q. */
+export function setUseSurrogatePairs(value: boolean): void {
+  PropertiesService.getUserProperties().setProperty(USE_SURROGATE_PAIRS_PROPERTY, String(value));
+}
+
+/** Saves for the user whether bold and italic characters are sans-serif. */
+export function setUseSansSerif(value: boolean): void {
+  PropertiesService.getUserProperties().setProperty(USE_SANS_SERIF_PROPERTY, String(value));
+}
+
+/** Saves for the user whether formulas are read without mass numbers, so that 13CO2 is 13 molecules of CO2. */
+export function setIgnoreIsotopes(value: boolean): void {
+  PropertiesService.getUserProperties().setProperty(IGNORE_ISOTOPES_PROPERTY, String(value));
+}
+
 export const texts = () => textsFor(Session.getActiveUserLocale());
 
+/** The function that saves the setting, its label, and the current value. */
+function sidebarSettings(canFormatScripts: boolean): [string, string, boolean][] {
+  const t = texts();
+  const { useCharacters, useMathCharacters, useSurrogatePairs, useSansSerif, ignoreIsotopes } = getSettings();
+  const mathCharacters: [string, string, boolean] = ["setUseMathCharacters", t.useMathCharacters, useMathCharacters];
+  const sansSerif: [string, string, boolean] = ["setUseSansSerif", t.useSansSerif, useSansSerif];
+  const isotopes: [string, string, boolean] = ["setIgnoreIsotopes", t.ignoreIsotopes, ignoreIsotopes];
+  return !canFormatScripts ? [mathCharacters, sansSerif, isotopes] : [
+    ["setUseCharacters", t.useCharacters, useCharacters],
+    mathCharacters,
+    ["setUseSurrogatePairs", t.useSurrogatePairs, useSurrogatePairs],
+    sansSerif,
+    isotopes,
+  ];
+}
+
 export function createAddOn<Name extends TextKey>(host: Host<Name>) {
-  function run(name: Name): TextKey {
+  function run(name: Name, ambiguous?: AmbiguousIon[]): TextKey {
     const start = Date.now();
-    const result = host.run(name);
+    const result = host.run(name, featuresWithSettings(host.canFormatScripts, ambiguous));
     console.log(`${name}: ${result}, ${Date.now() - start} ms`);
     return result;
   }
@@ -50,7 +124,9 @@ export function createAddOn<Name extends TextKey>(host: Host<Name>) {
       const known = host.names.find(n => n === name);
       if (!known)
         throw new Error(`Unknown feature: ${name}`);
-      return texts()[run(known)];
+      const ambiguous: AmbiguousIon[] = [];
+      const result = run(known, ambiguous);
+      return [texts()[result], ...describe(ambiguous, Session.getActiveUserLocale())].join("\n");
     },
 
     showSidebar(): void {
@@ -64,6 +140,7 @@ export function createAddOn<Name extends TextKey>(host: Host<Name>) {
         nmrFormat: t.nmrFormat,
         nmrFormats: formats?.labels ?? [],
         currentNmrFormat: formats?.current ?? "",
+        settings: sidebarSettings(host.canFormatScripts),
       });
       host.getUi().showSidebar(template.evaluate().setTitle("ChemFormatter"));
     },

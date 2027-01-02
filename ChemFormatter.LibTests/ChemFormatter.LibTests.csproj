@@ -13,6 +13,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Formatting.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Ions.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="NmrPeaks.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\docs\FORMATTING_RULES.md" Link="FORMATTING_RULES.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ChemFormatter.Lib\ChemFormatter.Lib.csproj" />
   </ItemGroup>
 

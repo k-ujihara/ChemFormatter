@@ -156,7 +156,7 @@ namespace ChemFormatter.WordAddIn
                         try
                         {
                             shape.TextFrame.TextRange.Select();
-                            Fire(makeCommand);
+                            Fire(makeCommand, normalize);
                         }
                         catch (Exception)
                         {
@@ -177,7 +177,7 @@ namespace ChemFormatter.WordAddIn
 
                         sel.SetRange(cell.Range.Start, cell.Range.End);
                         sel.Select();
-                        Fire(makeCommand);
+                        Fire(makeCommand, normalize);
                     }
                     if (firstCell != null)
                         sel.SetRange(firstCell.Range.Start, lastCell.Range.End);
@@ -190,7 +190,12 @@ namespace ChemFormatter.WordAddIn
                     if (text[text.Length - 1] == '\a')
                         text = text.Substring(0, text.Length - 1);
                     if (normalize)
+                    {
                         text = Utility.Normalize(text);
+                        // Without normalization, the command is Style as char, which converts between characters and formatting.
+                        if (UserSettings.Default.UseUnicodeCharacters)
+                            makeCommand = CharacterFormatting.WithCharacters(makeCommand);
+                    }
                     var commands = makeCommand(text);
                     WordApplyer.Apply(commands);
                     break;
@@ -205,12 +210,15 @@ namespace ChemFormatter.WordAddIn
 
         internal void ButtonChemFormular_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)
         {
-            Fire(ChemFormulaQuery.MakeCommand);
+            var ignoreIsotopes = UserSettings.Default.IgnoreIsotopes;
+            Fire(text => ChemFormulaQuery.MakeCommand(text, ignoreIsotopes));
         }
 
         internal void ButtonIonFormular_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)
         {
-            Fire(IonFormulaQuery.MakeCommand);
+            var warnings = new IonFormulaWarnings();
+            Fire(warnings.MakeCommand);
+            warnings.Show();
         }
 
         internal void ButtonChemName_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)

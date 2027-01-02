@@ -42,8 +42,11 @@ export async function locate(
     const piece = pieces[index];
     if (!piece)
       throw new UserMessage("cannotLocate");
-    const offset = position - piece.start;
-    const char = piece.text[offset]!;
+    let offset = position - piece.start;
+    // The second code unit of a character
+    if (offset > 0 && piece.text.codePointAt(offset - 1)! > 0xffff)
+      offset--;
+    const char = String.fromCodePoint(piece.text.codePointAt(offset)!);
     const key = `${index}:${char}`;
     let search = searches.get(key);
     if (!search) {
@@ -54,7 +57,12 @@ export async function locate(
     return { search, nth: count(piece.text.slice(0, offset), char) };
   };
 
-  const ends = parts.map(({ start, length }) => ({ first: request(start), last: request(start + length - 1), length }));
+  const ends = parts.map(({ start, length }) => {
+    const first = request(start);
+    // One character can have two code units.
+    const isSingle = length === first.search.char.length;
+    return { first, last: isSingle ? first : request(start + length - 1), isSingle };
+  });
   await context.sync();
 
   const found = new Map([...searches.values()].map(search => {
@@ -65,9 +73,9 @@ export async function locate(
       throw new UserMessage("cannotLocate");
     return [search, ranges];
   }));
-  return ends.map(({ first, last, length }) => {
+  return ends.map(({ first, last, isSingle }) => {
     const range = found.get(first.search)![first.nth]!;
-    return length === 1 ? range : range.expandTo(found.get(last.search)![last.nth]!);
+    return isSingle ? range : range.expandTo(found.get(last.search)![last.nth]!);
   });
 }
 

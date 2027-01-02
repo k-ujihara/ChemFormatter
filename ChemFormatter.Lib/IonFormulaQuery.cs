@@ -26,11 +26,19 @@ namespace ChemFormatter
 {
     public static class IonFormulaQuery
     {        
-        public static IEnumerable<PCommand> MakeCommand(string text)
+        public static IEnumerable<PCommand> MakeCommand(string text) => MakeCommand(text, false);
+
+        /// <param name="ignoreIsotopes">As in <see cref="ChemFormulaQuery.MakeCommand(string, bool)"/>.</param>
+        public static IEnumerable<PCommand> MakeCommand(string text, bool ignoreIsotopes)
         {
             var commands = new List<PCommand>();
 
             CommandFactory.AddSubscriptCommands(commands, text);
+            CommandFactory.AddOxidationStateCommands(commands, text);
+            if (!ignoreIsotopes)
+                CommandFactory.AddMassNumberCommands(commands, text);
+            CommandFactory.AddHapticityCommands(commands, text);
+            CommandFactory.AddFluorinatedArylCommands(commands, text);
             CommandFactory.AddIonCommands(commands, text);
             CommandFactory.AddTripleBondCommands(commands, text);
 

@@ -26,6 +26,16 @@ test("text to a table and back keeps comments and surrounding text", () => {
   assert.ok(textOf(doc, 1).chars.every(c => c.size === 14));
 });
 
+test("coupling constants with names are formatted", () => {
+  const doc = body("7.6 (1H, dd, J1 = J2 = 7.7 Hz), 7.3 (1H, d, 3J6,7 = 3.5 Hz)\nnext");
+  const text = textOf(doc, 0);
+  install([partial(text, 0, text.getText().length - 1)]);
+  assert.equal(run(), "done");
+  assert.equal(String(doc), "7.6\t1H\tdd\t<i>J1</i> = <i>J2</i> = 7.7 Hz\t\n7.3\t1H\td\t<sup>3</sup><i>J</i><sub>6,7</sub> = 3.5 Hz\t\nnext");
+  assert.equal(run(), "done");
+  assert.equal(String(doc), "7.6 (1H, dd, <i>J1</i> = <i>J2</i> = 7.7 Hz), 7.3 (1H, d, <sup>3</sup><i>J</i><sub>6,7</sub> = 3.5 Hz)\nnext");
+});
+
 test("a table continues the paragraph above when the selection starts there", () => {
   const doc = body("NMR δ \n1.4\t1H\n1.9\t3H\nnext");
   install([partial(textOf(doc, 0), 4, 5), whole(doc.children[1]), whole(doc.children[2])]);

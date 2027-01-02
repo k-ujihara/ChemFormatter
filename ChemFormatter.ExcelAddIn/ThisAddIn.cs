@@ -107,9 +107,17 @@ namespace ChemFormatter.ExcelAddIn
 
         private static void FormatIt(dynamic range, Func<string, IEnumerable<PCommand>> commandMaker, bool normalize)
         {
+            // Without normalization, the command is Style as char, which converts between characters and formatting.
+            var useCharacters = normalize && UserSettings.Default.UseUnicodeCharacters;
+            // The text of formulas and numbers cannot be changed. An error would also stop the formatting of the other cells.
+            if ((useCharacters || !normalize) && range is Excel.Range cell && (cell.HasFormula || !(cell.Value2 is string)))
+                return;
+
             string text = range.Text;
             if (normalize)
                 text = Utility.Normalize(text);
+            if (useCharacters)
+                commandMaker = CharacterFormatting.WithCharacters(commandMaker);
             var commands = commandMaker(text);
             var applyer = new Applyer() { Range = range };
             applyer.Apply(commands);
@@ -140,12 +148,15 @@ namespace ChemFormatter.ExcelAddIn
 
         internal void ButtonChemFormular_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)
         {
-            Fire(ChemFormulaQuery.MakeCommand);
+            var ignoreIsotopes = UserSettings.Default.IgnoreIsotopes;
+            Fire(text => ChemFormulaQuery.MakeCommand(text, ignoreIsotopes));
         }
 
         internal void ButtonIonFormular_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)
         {
-            Fire(IonFormulaQuery.MakeCommand);
+            var warnings = new IonFormulaWarnings();
+            Fire(warnings.MakeCommand);
+            warnings.Show();
         }
 
         internal void ButtonChemName_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)

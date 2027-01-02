@@ -8,7 +8,7 @@ using System.Security;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyProduct("ChemFormatter.WordAddIn")]
-[assembly: AssemblyCopyright("Copyright © 2004-2026 Kazuya Ujihara")]
+[assembly: AssemblyCopyright("Copyright © 2004-2027 Kazuya Ujihara")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 [assembly: ComVisible(false)]

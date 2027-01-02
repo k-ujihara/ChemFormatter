@@ -23,7 +23,12 @@ namespace ChemFormatter.PowerPointAddIn
         {
             var text = Globals.ThisAddIn.Application.ActiveWindow.Selection.TextRange.Text;
             if (normalize)
+            {
                 text = Utility.Normalize(text);
+                // Without normalization, the command is Style as char, which converts between characters and formatting.
+                if (UserSettings.Default.UseUnicodeCharacters)
+                    makeCommand = CharacterFormatting.WithCharacters(makeCommand);
+            }
             var commands = makeCommand(text);
             Applyer.Apply(commands);
         }
@@ -35,12 +40,15 @@ namespace ChemFormatter.PowerPointAddIn
 
         internal void ButtonChemFormular_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)
         {
-            Fire(ChemFormulaQuery.MakeCommand);
+            var ignoreIsotopes = UserSettings.Default.IgnoreIsotopes;
+            Fire(text => ChemFormulaQuery.MakeCommand(text, ignoreIsotopes));
         }
 
         internal void ButtonIonFormular_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)
         {
-            Fire(IonFormulaQuery.MakeCommand);
+            var warnings = new IonFormulaWarnings();
+            Fire(warnings.MakeCommand);
+            warnings.Show();
         }
 
         internal void ButtonChemName_Click(object sender, Microsoft.Office.Tools.Ribbon.RibbonControlEventArgs e)

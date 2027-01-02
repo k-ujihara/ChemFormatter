@@ -3,8 +3,8 @@ import { formatWithUnicode } from "../core/unicode.ts";
 import { UserMessage } from "../errors.ts";
 
 /**
- * Excel add-ins cannot format a part of the text in a cell, so subscripts and superscripts become
- * Unicode characters. Text in a shape can be italic or bold, but not subscript or superscript.
+ * Excel add-ins cannot format a part of the text in a cell, so subscripts, superscripts, and
+ * small capitals become Unicode characters. Text in a shape can be italic or bold, but not subscript or superscript.
  */
 export async function format(analyze: Analyzer): Promise<void> {
   await Excel.run(async context => {
@@ -21,7 +21,7 @@ export async function format(analyze: Analyzer): Promise<void> {
 
 async function formatShape(context: Excel.RequestContext, shape: Excel.Shape, analyze: Analyzer) {
   const range = shape.textFrame.textRange;
-  range.load("text,font/size");
+  range.load("text");
   await context.sync();
   const { text, rest } = formatWithUnicode(range.text, analyze);
 
@@ -39,8 +39,6 @@ async function formatShape(context: Excel.RequestContext, shape: Excel.Shape, an
       font.italic = true;
     else if (kind === "bold")
       font.bold = true;
-    else if (kind === "smallCaps" && range.font.size)
-      font.size = range.font.size * 0.8;
     else {
       skipped = true;
       continue;

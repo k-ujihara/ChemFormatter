@@ -160,6 +160,15 @@ namespace ChemFormatter.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to OK.
+        /// </summary>
+        public static string TextOK {
+            get {
+                return ResourceManager.GetString("TextOK", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Optical Rotation.
         /// </summary>
         public static string TextOpticalRotation {
@@ -205,6 +214,114 @@ namespace ChemFormatter.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Settings....
+        /// </summary>
+        public static string TextSettings {
+            get {
+                return ResourceManager.GetString("TextSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Do not read isotopes in formulas: 13CO2 is 13 molecules of CO₂, not ¹³CO₂.
+        /// </summary>
+        public static string TextSettingsIgnoreIsotopes {
+            get {
+                return ResourceManager.GetString("TextSettingsIgnoreIsotopes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This applies to Chem Formula and Ion Formula. Chem Name still reads isotopes, as in [13C]glucose..
+        /// </summary>
+        public static string TextSettingsIgnoreIsotopesNote {
+            get {
+                return ResourceManager.GetString("TextSettingsIgnoreIsotopesNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show a warning when an ion formula is ambiguous.
+        /// </summary>
+        public static string TextSettingsShowWarnings {
+            get {
+                return ResourceManager.GetString("TextSettingsShowWarnings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to After Ion Formula, a dialog lists ions with another likely reading, such as N3-, and dashes where a charge would be, as in BF4–..
+        /// </summary>
+        public static string TextSettingsShowWarningsNote {
+            get {
+                return ResourceManager.GetString("TextSettingsShowWarningsNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ChemFormatter Settings.
+        /// </summary>
+        public static string TextSettingsTitle {
+            get {
+                return ResourceManager.GetString("TextSettingsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use sans-serif characters for bold and italic, such as 𝘵𝘦𝘳𝘵 and 𝟭𝗮.
+        /// </summary>
+        public static string TextSettingsUseSansSerif {
+            get {
+                return ResourceManager.GetString("TextSettingsUseSansSerif", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They look better with fonts such as Arial. Unicode has no sans-serif italic Greek letters, so those are serif..
+        /// </summary>
+        public static string TextSettingsUseSansSerifNote {
+            get {
+                return ResourceManager.GetString("TextSettingsUseSansSerifNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Also use Unicode characters that take two UTF-16 code units, such as bold and italic 𝑡𝑒𝑟𝑡 and 𝟏𝐚 (only with Style as char) and superscript q.
+        /// </summary>
+        public static string TextSettingsUseSurrogatePairs {
+            get {
+                return ResourceManager.GetString("TextSettingsUseSurrogatePairs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some programs count such a character as two. A search for normal letters may not find these characters, and some fonts do not have them..
+        /// </summary>
+        public static string TextSettingsUseSurrogatePairsNote {
+            get {
+                return ResourceManager.GetString("TextSettingsUseSurrogatePairsNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use Unicode characters for subscripts and superscripts, such as CH₃OH.
+        /// </summary>
+        public static string TextSettingsUseUnicode {
+            get {
+                return ResourceManager.GetString("TextSettingsUseUnicode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Characters that do not exist in Unicode, such as the subscript D of [α]D, are formatted. This setting does not change Style as char..
+        /// </summary>
+        public static string TextSettingsUseUnicodeNote {
+            get {
+                return ResourceManager.GetString("TextSettingsUseUnicodeNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Style as char.
         /// </summary>
         public static string TextStyleAsChar {
@@ -219,6 +336,33 @@ namespace ChemFormatter.Properties {
         public static string TextSubDigitsChange {
             get {
                 return ResourceManager.GetString("TextSubDigitsChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The &quot;{1}&quot; in {0} is a dash or a hyphen, so it was not read as a charge. If it is a charge, change it to a minus sign (−) or -..
+        /// </summary>
+        public static string TextWarningDash {
+            get {
+                return ResourceManager.GetString("TextWarningDash", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was read as {1}. It could also be {2}..
+        /// </summary>
+        public static string TextWarningIon {
+            get {
+                return ResourceManager.GetString("TextWarningIon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ambiguous ions not shown: {0}..
+        /// </summary>
+        public static string TextWarningMore {
+            get {
+                return ResourceManager.GetString("TextWarningMore", resourceCulture);
             }
         }
     }
