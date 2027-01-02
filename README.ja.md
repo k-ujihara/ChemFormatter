@@ -39,27 +39,27 @@ https://k-ujihara.github.io/ChemFormatter/ を開き、お使いの環境の手�
 
 ### Google アドオン
 
-Google Workspace Marketplace ではまだ公開しておらず、リリースにも含まれていません。現在は、Node.js でビルドし、Apps Script としてドキュメント、スプレッドシート、プレゼンテーションに追加します。手順と 3 つのアプリケーションでの違いは、https://k-ujihara.github.io/ChemFormatter/google.html (英語) を参照してください。日本語の手順と開発方法は、[ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
+Google Workspace Marketplace ではまだ公開していません。現在は、[Releases](https://github.com/k-ujihara/ChemFormatter/releases) から `ChemFormatter-GoogleAddOn-<version>.zip` をダウンロードし、中のコードを、ドキュメント、スプレッドシート、プレゼンテーションの Apps Script に貼り付けて追加します。このファイルがあるのは 4.1.0 からです。手順と 3 つのアプリケーションでの違いは、https://k-ujihara.github.io/ChemFormatter/google.html (英語) を参照してください。日本語の手順と開発方法は、[ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
 
 ### 古いバージョン
 
 - VSTO アドイン: Windows の「設定」でインストール済みのバージョンをアンインストールしてから、[Releases](https://github.com/k-ujihara/ChemFormatter/releases) で古いバージョンのインストーラーをダウンロードします。
 - Web アドイン: Web ページの [Versions](https://k-ujihara.github.io/ChemFormatter/#versions) でバージョンを選びます。インストール済みのバージョンを先に外す必要はありません。
-- Google アドオン: [Releases](https://github.com/k-ujihara/ChemFormatter/releases) にある古いバージョンのソースコードをビルドし、Apps Script のファイルを置き換えます。アドオンが含まれるのは 4.1.0 からです。
+- Google アドオン: [Releases](https://github.com/k-ujihara/ChemFormatter/releases) で古いバージョンの `ChemFormatter-GoogleAddOn-<version>.zip` をダウンロードし、Apps Script のファイルの内容を置き換えます。
 
 ## ビルド
 
-Visual Studio 2022 以降 (「Office/SharePoint 開発」ワークロードを含む) と .NET SDK が必要です。
+Visual Studio 2022 以降 (「Office/SharePoint 開発」ワークロードを含む)、.NET SDK、Node.js 22.18 以降が必要です。
 
 ```
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-テストを実行し、`artifacts` にインストーラーを作成します。バージョンは `Version.cs` で定義しています。VSTO マニフェストには、最初のビルドで作成する自己署名証明書で署名します。自分の証明書を使うには `-CertificateThumbprint` を指定します。インストーラー自体には署名しません。
+テストを実行し、`artifacts` にインストーラーと Google アドオンのアーカイブを作成します。バージョンは `Version.cs` で定義しています。VSTO マニフェストには、最初のビルドで作成する自己署名証明書で署名します。自分の証明書を使うには `-CertificateThumbprint` を指定します。インストーラー自体には署名しません。
 
 コードの構造は[アーキテクチャーの説明](docs/ARCHITECTURE.ja.md)を、どの部分にどの書式を付けるかを決めるアルゴリズムは[書式の規則](docs/FORMATTING_RULES.ja.md)を参照してください。
 
-Web アドインと Google アドオンは、それぞれ別にビルドします。[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) と [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
+Web アドインは別にビルドします。Google アドオンだけをビルドすることもできます。[ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.ja.md) と [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
 
 ## 使い方
 

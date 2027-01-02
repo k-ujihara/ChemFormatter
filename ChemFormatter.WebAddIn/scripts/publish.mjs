@@ -2,17 +2,20 @@
 //
 //   index.html, style.css                     the download page, always updated
 //   google.html                               the page about the Google add-on, always updated
+//   google/docs/, google/sheets/, ...         the built files of the Google add-on to paste, always updated
 //   manifest.xml, install.cmd, uninstall.cmd  for the latest version
 //   4.0.0/, 4.1.0/, ...                       the files of each version, never changed, and its install.cmd
 //
 // The manifest that a user has points to the folder of one version, so the add-in does not change
 // until the user installs a newer one. To publish changes, raise the version in Version.cs.
 // --replace publishes the current version again.
+// Build ChemFormatter.GoogleAddOn first.
 import { existsSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { exportFiles } from "../../ChemFormatter.GoogleAddOn/scripts/export.mjs";
 import { buildAddin, version as currentVersion } from "./build.mjs";
 import { createInstallScript, createUninstallScript } from "./installer.mjs";
 
@@ -94,6 +97,8 @@ async function warnIfChanged(published, version) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!process.argv[2])
     throw new Error("Usage: node scripts/publish.mjs <folder> [--replace]");
-  const written = await publish(resolve(process.argv[2]), currentVersion, process.argv[3] === "--replace");
-  console.log(written ? `Published ${currentVersion}.` : `${currentVersion} was already published. Only the download page was updated.`);
+  const site = resolve(process.argv[2]);
+  const written = await publish(site, currentVersion, process.argv[3] === "--replace");
+  await exportFiles(join(site, "google"));
+  console.log(written ? `Published ${currentVersion}.` : `${currentVersion} was already published. Only the pages and the Google add-on were updated.`);
 }

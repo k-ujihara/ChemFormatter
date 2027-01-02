@@ -39,27 +39,27 @@ Open https://k-ujihara.github.io/ChemFormatter/ and follow the instructions for 
 
 ### Google add-on
 
-The add-on is not yet on the Google Workspace Marketplace, and is not included in the releases. For now, build it with Node.js and add it to a document, spreadsheet, or presentation as an Apps Script. For the steps and the differences between the three applications, see https://k-ujihara.github.io/ChemFormatter/google.html. For development, see [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
+The add-on is not yet on the Google Workspace Marketplace. For now, download `ChemFormatter-GoogleAddOn-<version>.zip` from [Releases](https://github.com/k-ujihara/ChemFormatter/releases), and paste its code into the Apps Script of a document, spreadsheet, or presentation. Version 4.1.0 is the first one with this file. For the steps and the differences between the three applications, see https://k-ujihara.github.io/ChemFormatter/google.html. For development, see [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
 
 ### Older versions
 
 - VSTO add-in: uninstall the installed version in Windows Settings, and then download the installer of the older version from [Releases](https://github.com/k-ujihara/ChemFormatter/releases).
 - Web add-in: choose the version in [Versions](https://k-ujihara.github.io/ChemFormatter/#versions) on the web page. You do not need to remove the installed version first.
-- Google add-on: build the source code of the older version, which is in [Releases](https://github.com/k-ujihara/ChemFormatter/releases), and replace the files of the Apps Script. Version 4.1.0 is the first one with the add-on.
+- Google add-on: download `ChemFormatter-GoogleAddOn-<version>.zip` of the older version from [Releases](https://github.com/k-ujihara/ChemFormatter/releases), and replace the contents of the files in Apps Script.
 
 ## Build
 
-Visual Studio 2022 or later with the "Office/SharePoint development" workload and the .NET SDK are required.
+Visual Studio 2022 or later with the "Office/SharePoint development" workload, the .NET SDK, and Node.js 22.18 or later are required.
 
 ```
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-This runs the tests and creates the installers in `artifacts`. The version is defined in `Version.cs`. The VSTO manifests are signed with a self-signed certificate created on the first build; use `-CertificateThumbprint` to sign them with your own. The installers themselves are not signed.
+This runs the tests and creates the installers and the archive of the Google add-on in `artifacts`. The version is defined in `Version.cs`. The VSTO manifests are signed with a self-signed certificate created on the first build; use `-CertificateThumbprint` to sign them with your own. The installers themselves are not signed.
 
 For the structure of the code, see [Architecture](docs/ARCHITECTURE.md). For the algorithm that decides which part of a text gets which formatting, see [Formatting rules](docs/FORMATTING_RULES.md).
 
-The web add-in and the Google add-on are built separately. See [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md) and [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
+The web add-in is built separately. The Google add-on can also be built on its own. See [ChemFormatter.WebAddIn](ChemFormatter.WebAddIn/README.md) and [ChemFormatter.GoogleAddOn](ChemFormatter.GoogleAddOn/README.md).
 
 ## How to Use
 

@@ -80,7 +80,9 @@ npx office-addin-debugging start dist/manifest.xml desktop --app word --no-debug
 
 ## 配布
 
-新しいバージョンを公開するには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/web-addin.yml` が、`https://k-ujihara.github.io/ChemFormatter/<version>/` として GitHub Pages に追加します。マージしても、公開済みのバージョンは変わりません。ダウンロードのページには、すべてのバージョンの一覧が載ります。バージョンを上げなかった場合は、ダウンロードのページだけを更新し、アドインに公開していない変更があれば実行結果に警告を表示します。
+新しいバージョンを公開するには、`Version.cs` のバージョンを上げて `master` にマージします。`.github/workflows/web-addin.yml` が、`https://k-ujihara.github.io/ChemFormatter/<version>/` として GitHub Pages に追加します。マージしても、公開済みのバージョンは変わりません。ダウンロードのページには、すべてのバージョンの一覧が載ります。バージョンを上げなかった場合は、ページと Google アドオンだけを更新し、アドインに公開していない変更があれば実行結果に警告を表示します。
+
+同じワークフローが、[Google アドオン](../ChemFormatter.GoogleAddOn/README.ja.md)のビルド済みのファイルを `google/` に公開します。こちらは、どちらかのアドインの変更をマージするたびに、バージョンを上げなくても置き換わります。
 
 同じバージョン番号で変更を公開する手順は、次のとおりです。
 

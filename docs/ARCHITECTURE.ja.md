@@ -232,7 +232,7 @@ flowchart LR
 
 ## ビルドとインストーラー
 
-`build.ps1` が、ビルドからインストーラーの作成までを行います。
+`build.ps1` が、ビルドから、インストーラーと Google アドオンのアーカイブの作成までを行います。
 
 ```mermaid
 flowchart TD
@@ -243,6 +243,8 @@ flowchart TD
     M --> S["ChemFormatter.Setup<br/>ChemFormatterSetup-バージョン.exe"]
     M --> A["artifacts"]
     S --> A
+    V --> Z
+    Z["npm test、export.mjs<br/>ChemFormatter-GoogleAddOn-バージョン.zip"] --> A
     H["SHA256SUMS.txt"] --> A
 ```
 
@@ -317,7 +319,7 @@ flowchart LR
     M["master へのマージ"] --> A["GitHub Actions<br/>型チェック、テスト"]
     A --> Q{"Version.cs の<br/>バージョンは新しいか"}
     Q -->|"はい"| N["ビルドして、バージョンの<br/>フォルダーを追加"]
-    Q -->|"いいえ"| L["ダウンロードの<br/>ページだけを更新"]
+    Q -->|"いいえ"| L["ページと Google アドオン<br/>だけを更新"]
     N --> B["gh-pages ブランチ<br/>全バージョン"]
     L --> B
     B --> G["GitHub Pages"]
@@ -354,7 +356,7 @@ Apps Script はモジュールを読み込めないので、`scripts/build.mjs` 
 - **Google スプレッドシート**: スクリプトは、セル内の一部を斜体や太字にできますが、下付きや上付きにはできません。Web アドインの Excel のセルと同じように、`src/core/unicode.ts` が文字に置き換えます。
 - **メッセージ**: サイドバーは、各コマンドの結果とイオンの警告を表示します。メニューのコマンドは、書式を設定できなかったものがあるときだけ、メッセージを表示します。
 
-Google Workspace Marketplace では、まだ公開していません。インストールと開発の方法は [ChemFormatter.GoogleAddOn](../ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
+Google Workspace Marketplace では、まだ公開していません。利用者は、ビルド済みのファイルを Apps Script に貼り付けます。ファイルは、`build.ps1` が作る各リリースのアーカイブにあります。Web アドインのワークフローも、`master` のものを [Web ページ](https://k-ujihara.github.io/ChemFormatter/google.html)に公開します。インストールと開発の方法は [ChemFormatter.GoogleAddOn](../ChemFormatter.GoogleAddOn/README.ja.md) を参照してください。
 
 ## 機能を追加するとき
 

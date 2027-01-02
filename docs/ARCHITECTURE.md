@@ -232,7 +232,7 @@ The displayed texts are in `ChemFormatter.Lib/Properties/Resources*.resx`. Engli
 
 ## Build and installers
 
-`build.ps1` does everything from building to creating the installers.
+`build.ps1` does everything from building to creating the installers and the archive of the Google add-on.
 
 ```mermaid
 flowchart TD
@@ -243,6 +243,8 @@ flowchart TD
     M --> S["ChemFormatter.Setup<br/>ChemFormatterSetup-version.exe"]
     M --> A["artifacts"]
     S --> A
+    V --> Z
+    Z["npm test, export.mjs<br/>ChemFormatter-GoogleAddOn-version.zip"] --> A
     H["SHA256SUMS.txt"] --> A
 ```
 
@@ -317,7 +319,7 @@ flowchart LR
     M["Merge into master"] --> A["GitHub Actions<br/>type check, tests"]
     A --> Q{"Is the version in<br/>Version.cs new?"}
     Q -->|"Yes"| N["Build and add<br/>the folder of the version"]
-    Q -->|"No"| L["Update only<br/>the download page"]
+    Q -->|"No"| L["Update only the pages<br/>and the Google add-on"]
     N --> B["gh-pages branch<br/>all versions"]
     L --> B
     B --> G["GitHub Pages"]
@@ -354,7 +356,7 @@ flowchart LR
 - **Google Sheets**: a script can make a part of a cell italic or bold, but not subscript or superscript. `src/core/unicode.ts` replaces those with characters, as in Excel cells in the web add-in.
 - **Messages**: the sidebar shows the result of each command and the warnings about ions. Commands in the menu show a message only when something could not be formatted.
 
-It is not yet on the Google Workspace Marketplace. For installation and development, see [ChemFormatter.GoogleAddOn](../ChemFormatter.GoogleAddOn/README.md).
+It is not yet on the Google Workspace Marketplace. Users paste the built files into Apps Script. They are in the archive of each release, which `build.ps1` creates. The workflow of the web add-in also publishes those of `master` on the [web page](https://k-ujihara.github.io/ChemFormatter/google.html). For installation and development, see [ChemFormatter.GoogleAddOn](../ChemFormatter.GoogleAddOn/README.md).
 
 ## Adding a feature
 
