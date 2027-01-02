@@ -355,4 +355,52 @@ test("Excel: cells", async () => {
   await excel.format(FEATURES.subDigits);
   assert.deepEqual(writes, ["0,0:CH₃OH", "1,1:'R1"]);
   await rejects(excel.format(FEATURES.chemName), "nothingFound");
+
+  const format = async (text: string, feature: keyof typeof FEATURES, sansSerif = false) => {
+    values.splice(0, 2, [text]);
+    formulas.splice(0, 2, [text]);
+    writes.length = 0;
+    await excel.format(FEATURES[feature], sansSerif);
+    return writes.join();
+  };
+  // Italic and bold become characters, whose number of code units is different.
+  assert.equal(await format("t-BuOH and t-BuOH", "chemFormula"), "0,0:𝑡-BuOH and 𝑡-BuOH");
+  assert.equal(await format("t-BuOH", "chemFormula", true), "0,0:𝘵-BuOH");
+  // The style of characters that were made before can be changed.
+  assert.equal(await format("𝑡-BuOH", "chemFormula", true), "0,0:𝘵-BuOH");
+  await rejects(format("𝑡-BuOH", "chemFormula"), "nothingFound");
+  // Unicode has no italic digits and periods, which is not reported when the rest was formatted.
+  assert.equal(await format("J. Am. Chem. Soc. 2020, 142, 1234", "citation"), "0,0:𝐽. 𝐴𝑚. 𝐶ℎ𝑒𝑚. 𝑆𝑜𝑐. 𝟐𝟎𝟐𝟎, 142, 1234");
+  // A missing subscript is reported, after the rest was formatted.
+  await rejects(format("[a]D20 +25.5", "opticalRotation"), "cellFormatting");
+  assert.match(writes.join(), /²⁰/);
+});
+
+test("Excel: bold and italic in shapes are formatting, or characters with the setting", async () => {
+  const run = async (original: string, feature: keyof typeof FEATURES, mathInShapes: boolean) => {
+    const chars = original.split("").map(char => ({ char, italic: false, bold: false }));
+    const range = {
+      load() {}, text: original,
+      getSubstring: (start: number, length: number) => ({
+        font: {
+          set italic(value: boolean) { chars.slice(start, start + length).forEach(c => { c.italic = value; }); },
+          set bold(value: boolean) { chars.slice(start, start + length).forEach(c => { c.bold = value; }); },
+        },
+        set text(value: string) { chars.splice(start, length, ...value.split("").map(char => ({ ...chars[start]!, char }))); },
+      }),
+    };
+    const shape = { load() {}, isNullObject: false, textFrame: { textRange: range } };
+    Object.assign(globalThis, {
+      Office: { context: { requirements: { isSetSupported: () => true } } },
+      Excel: { run: (f: (c: unknown) => unknown) => f({ sync: async () => {}, workbook: { getActiveShapeOrNullObject: () => shape } }) },
+    });
+    await excel.format(FEATURES[feature], false, mathInShapes);
+    const marked = (kind: "italic" | "bold") => chars.filter(c => c[kind]).map(c => c.char).join("");
+    return [chars.map(c => c.char).join(""), marked("italic"), marked("bold")];
+  };
+  assert.deepEqual(await run("t-BuOH, t-BuLi, CH3OH", "chemFormula", false), ["t-BuOH, t-BuLi, CH₃OH", "tt", ""]);
+  assert.deepEqual(await run("t-BuOH, t-BuLi, CH3OH", "chemFormula", true), ["𝑡-BuOH, 𝑡-BuLi, CH₃OH", "", ""]);
+  // What has no character is still formatted.
+  assert.deepEqual(await run("Org. Lett. 2020, 22, 1234", "citation", true), ["𝑂𝑟𝑔. 𝐿𝑒𝑡𝑡. 𝟐𝟎𝟐𝟎, 22, 1234", ". .22", ""]);
+  await rejects(run("water", "chemFormula", true), "nothingFound");
 });

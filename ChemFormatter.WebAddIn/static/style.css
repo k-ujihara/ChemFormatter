@@ -10,6 +10,8 @@ button img { width: 24px; height: 24px; }
 select { font: inherit; padding: 4px; max-width: 100%; }
 #status { min-height: 3em; line-height: 1.5; white-space: pre-line; }
 fieldset { margin: 0; padding: 8px 10px; border: 1px solid #d1d1d1; border-radius: 4px; }
+fieldset label { display: flex; align-items: flex-start; gap: 6px; margin: 6px 0; }
+fieldset input { flex: none; margin: 3px 0 0; }
 footer { margin-top: 24px; font-size: 12px; color: #616161; }
 footer p { margin: 4px 0; }
 pre { padding: 10px; overflow-x: auto; font: 12px Consolas, Menlo, monospace; background: #f5f5f5; border-radius: 4px; }

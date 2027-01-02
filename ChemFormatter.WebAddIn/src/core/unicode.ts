@@ -143,14 +143,28 @@ export interface UnicodeResult {
 }
 
 /**
- * Formats with Unicode subscripts, superscripts, and small capitals instead of fonts, for Excel cells, where
- * add-ins cannot format a part of the text. The result has the same length as the original,
- * because those add-ins have no setting for characters with two code units.
+ * Formats with Unicode subscripts, superscripts, and small capitals instead of fonts. The result has the same length as
+ * the original, so the positions of the remaining commands are valid in it.
  */
-export function formatWithUnicode(original: string, analyze: Analyzer): UnicodeResult {
+export const formatWithUnicode = (original: string, analyze: Analyzer): UnicodeResult =>
+  replaceCharacters(original, withCharacters(analyze)(original));
+
+/** Uses Unicode characters for everything that has one: subscripts, superscripts, small capitals, bold, and italic. */
+export const withAllCharacters = (analyze: Analyzer, sansSerif = false): Analyzer =>
+  withMathCharacters(withCharacters(analyze, true), sansSerif);
+
+/**
+ * Also uses Unicode characters for bold and italic, such as 𝑡, for Excel cells, where add-ins cannot format a part of the text.
+ * The length can change, so the positions of the remaining commands are those in the original.
+ */
+export const formatWithAllCharacters = (original: string, analyze: Analyzer, sansSerif = false): UnicodeResult =>
+  replaceCharacters(original, withAllCharacters(analyze, sansSerif)(original));
+
+/** Commands that change the length come last and from the end of the text, so the positions stay valid. */
+function replaceCharacters(original: string, commands: Command[]): UnicodeResult {
   const chars = original.split("");
   const rest: Command[] = [];
-  for (const command of withCharacters(analyze)(original)) {
+  for (const command of commands) {
     if (command.kind === "replace" || command.kind === "character")
       chars.splice(command.start, command.length, ...command.text.split(""));
     else

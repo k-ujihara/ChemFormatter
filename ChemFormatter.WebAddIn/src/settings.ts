@@ -6,6 +6,7 @@ const SHOW_DIALOG = "showDialog";
 const USE_CHARACTERS = "useCharacters";
 const USE_SURROGATE_PAIRS = "useSurrogatePairs";
 const USE_SANS_SERIF = "useSansSerif";
+const USE_MATH_CHARACTERS = "useMathCharacters";
 const IGNORE_ISOTOPES = "ignoreIsotopes";
 
 /** The default is false. */
@@ -39,9 +40,13 @@ export const setUseCharacters = (value: boolean) => setFlag(USE_CHARACTERS, valu
 export const getUseSurrogatePairs = () => getFlag(USE_SURROGATE_PAIRS);
 export const setUseSurrogatePairs = (value: boolean) => setFlag(USE_SURROGATE_PAIRS, value);
 
-/** Whether Style as char uses sans-serif characters for bold and italic. */
+/** Whether Style as char, and Excel, use sans-serif characters for bold and italic. */
 export const getUseSansSerif = () => getFlag(USE_SANS_SERIF);
 export const setUseSansSerif = (value: boolean) => setFlag(USE_SANS_SERIF, value);
+
+/** Whether to use Unicode characters such as 𝑡 instead of bold and italic formatting in shapes in Excel. Cells always use them. */
+export const getUseMathCharacters = () => getFlag(USE_MATH_CHARACTERS);
+export const setUseMathCharacters = (value: boolean) => setFlag(USE_MATH_CHARACTERS, value);
 
 /** Whether formulas are read without mass numbers, so that 13CO2 is 13 molecules of CO2. */
 export const getIgnoreIsotopes = () => getFlag(IGNORE_ISOTOPES);
